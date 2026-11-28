@@ -135,6 +135,31 @@ table.dt td.c{text-align:center}
 .md .x{width:34px;height:34px;border:0;border-radius:10px;background:var(--acs);color:var(--ac);font-size:16px;cursor:pointer}
 .md .bd2{overflow:auto;padding:4px 18px 18px;display:flex;flex-direction:column;gap:10px}
 .md .ft{padding:12px 18px 16px;display:flex;gap:8px;justify-content:flex-end;border-top:1px solid var(--line)}
+/* ការរៀបចំទំព័រ */
+.md.ps{width:min(100%,460px)}
+.md.ps .psr{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;color:var(--muted);font:700 13px inherit;font-family:inherit;cursor:pointer;padding:6px}
+.md.ps .psr svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.md.ps .pst{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;font-weight:700;margin-top:4px}
+.md.ps .pst svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.md.ps .pst i{flex:1;height:1px;background:var(--line)}
+.pg4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.pg4 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:62px;border:0;border-radius:14px;background:var(--in);color:var(--text);font-family:inherit;cursor:pointer;padding:8px 2px;transition:background .2s,transform .12s}
+.pg4 button:active{transform:scale(.95)}
+.pg4 button b{font-size:13.5px}.pg4 button small{font-size:12px;color:var(--muted)}
+.pg4 button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pg4 button.on{background:#2563eb;color:#fff}.pg4 button.on small{color:rgba(255,255,255,.85)}
+.psrow{display:flex;align-items:center;gap:10px}
+.psrow>label{width:64px;font-size:14px;font-weight:800;color:var(--text);flex:none;margin:0}
+.stp{display:flex;align-items:center;gap:6px;flex:none}
+.stp button{width:38px;height:38px;border:0;border-radius:11px;background:var(--in);color:var(--text);font:800 18px inherit;font-family:inherit;cursor:pointer}
+.stp button:active{transform:scale(.92)}
+.stp .val{min-width:92px;height:38px;border-radius:11px;background:var(--in);display:flex;align-items:center;justify-content:center;gap:6px;padding:0 8px}
+.stp .val b{font-size:15px}.stp .val span{font-size:12px;color:var(--muted)}
+.psrow .note{font-size:12px;color:var(--muted);line-height:1.35}
+.pscnt{border-top:1px solid var(--line);padding-top:10px}
+.pscnt b{font-size:19px;color:#3b82f6}
+.psinfo{border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+
 .ask{width:min(92vw,360px);text-align:center;padding:26px 22px 20px}
 .ask .q{font-size:15.5px;font-weight:700;line-height:1.7;margin-bottom:18px}
 .ask .bt{display:flex;gap:10px}.ask .bt .btn{flex:1;justify-content:center;height:44px}
@@ -312,7 +337,7 @@ select{font-family:'Battambang',sans-serif!important}
   <div class="gc ahd">
     <h1><svg viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v14H6.5A1.5 1.5 0 0 0 5 18.5z"/><path d="M5 18.5A1.5 1.5 0 0 0 6.5 20H19v-3M9 7h6M9 10h4"/></svg>សៀវភៅរដ្ឋបាល</h1>
     <div class="sp"></div>
-    <span class="hs"><label>ឆ្នាំ</label><select class="fc" id="selYear" onchange="reload()"></select></span>
+    <input type="hidden" id="selYear">
     <span class="hs" id="clsPill" style="display:none"><label>ថ្នាក់</label><select class="fc" id="selClass" onchange="reload()"></select></span>
     <span class="dbst" id="dbst"><i></i><b></b></span>
     <button class="b1" onclick="openPv(TABS[TAB].k)"><svg class="i" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>បោះពុម្ព</button>
@@ -1134,7 +1159,7 @@ function newData(){return{info:{},insp:[],tech:[],meet:[],sup:[],par:[],plan:[],
 function norm(d){const n=newData();Object.keys(n).forEach(k=>{if(d&&d[k]!==undefined&&d[k]!==null)n[k]=d[k]});if(!n.info||typeof n.info!=='object')n.info={};return n}
 function loadOf(c){try{return norm(JSON.parse(localStorage.getItem(keyOf(c))||'null'))}catch(e){return newData()}}
 const hasRecs=d=>['insp','tech','meet','sup','par','plan','inv'].some(k=>(d[k]||[]).length)||Object.values(d.info||{}).some(Boolean);
-function setDb(cls,msg){const e=$('dbst');if(!e)return;e.className='dbst '+(cls||'');e.querySelector('b').textContent=msg||''}
+function setDb(cls,msg){const e=$('dbst');if(!e)return;if(cls!=='err'){e.style.display='none';return}e.style.display='';e.className='dbst '+(cls||'');e.querySelector('b').textContent=msg||''}
 let _dbT=null,_dbHas=false;
 function saveNow(){try{localStorage.setItem(keyOf(CUR.cls),JSON.stringify(D))}catch(e){toast('⚠️ ទំហំផ្ទុកពេញ')}dbPush()}
 function dbPush(){
@@ -1301,7 +1326,7 @@ function sigT(iso,title){
 }
 function sigD(){
   const pp=isoParts(GL.pDate);
-  return `<div class="sg" style="min-width:32%"><div class="tt">បានឃើញ និងឯកភាព</div><div class="tt">${esc(dirTitleTxt())}</div>${pp?`<div style="font-size:.92em">${esc(solarTxt(pp))}</div>`:''}${gapP('4.4em')}<div style="font-weight:700">${dirNameHtml()}</div></div>`;
+  return `<div class="sg" style="min-width:32%;margin-top:3.8em"><div class="tt">បានឃើញ និងឯកភាព</div><div class="tt">${esc(dirTitleTxt())}</div>${pp?`<div style="font-size:.92em">${esc(solarTxt(pp))}</div>`:''}${gapP('4.4em')}<div style="font-weight:700">${dirNameHtml()}</div></div>`;
 }
 const signIso=def=>D.signDate||(def?todayIso():'');
 const byDate=a=>a.map((r,i)=>[r,i]).sort((x,y)=>(x[0].date||'9999').localeCompare(y[0].date||'9999')||x[1]-y[1]).map(x=>x[0]);
@@ -1583,7 +1608,19 @@ async function doPdf(){
 /* ===== boot ===== */
 function initYears(){
   const y=new Date().getFullYear(),m=new Date().getMonth(),base=m>=8?y:y-1,ys=$('selYear');
-  for(let i=base+1;i>=base-5;i--){const o=document.createElement('option');o.value=i+'-'+(i+1);o.textContent=toKh(i+'-'+(i+1));if(i===base)o.selected=true;ys.appendChild(o)}
+  ys.value=base+'-'+(base+1);
+}
+/* ឆ្នាំសិក្សា = ឆ្នាំដែលបង្កើតថ្នាក់ (staff_class_list.school_year) */
+let _clsRows=null;
+const nrmC=t=>String(t||'').toLowerCase().replace(/[០-៩]/g,d=>'០១២៣៤៥៦៧៨៩'.indexOf(d)).replace(/^(ថ្នាក់ទី|ថ្នាក់)|[\s()（）]/g,'');
+async function resolveYear(){
+  try{
+    if(_clsRows===null&&sb){let pw='';try{pw=localStorage.getItem('krou_pw')||''}catch(e){}
+      const {data}=await sb.rpc('staff_class_list',{p_u:USER.username||'',p_p:pw});
+      _clsRows=(data&&!data.error&&data.rows)||[]}
+    const n=nrmC(CUR.cls),rs=(_clsRows||[]).filter(r=>nrmC(r.name)===n&&r.school_year);
+    if(rs.length){rs.sort((a,b)=>String(b.school_year).localeCompare(String(a.school_year)));$('selYear').value=String(rs[0].school_year)}
+  }catch(e){}
 }
 async function initClasses(){
   const cs=$('selClass');
@@ -1607,7 +1644,7 @@ async function loadStudents(){
   }catch(e){STUDENTS=[]}
 }
 async function reload(){
-  CUR.year=$('selYear').value;CUR.cls=$('selClass').value;
+  CUR.cls=$('selClass').value;await resolveYear();CUR.year=$('selYear').value;
   try{localStorage.setItem('ab_lastClass',CUR.cls)}catch(e){}
   FS=null;D=loadOf(CUR.cls);_dbHas=false;
   renderEd();
