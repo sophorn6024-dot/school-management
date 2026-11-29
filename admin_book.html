@@ -1469,7 +1469,10 @@ function renderPv(){
   const p=GL.page;
   $('pvSign').innerHTML=IC.cal+'<span>'+esc(D.signDate?dLabel(D.signDate):'ជ្រើសថ្ងៃ')+'</span>';
   $('pvPd').innerHTML=IC.cal+'<span>'+esc(GL.pDate?dLabel(GL.pDate):'មិនដាក់')+'</span>';
-  $('pvInfo').innerHTML='<span>'+esc(infoLabel())+'</span>'+IC2.chev;
+  /* បង្ហាញតែពេលត្រូវការ៖ សេចក្ដីជូនដំណឹង (ភូមិ/ឃុំ/ស្រុក/ខេត្ត) ឬពេលរកមិនឃើញឈ្មោះគ្រូ */
+  const needInfo=PV.k==='par'||(PV.k!=='meet'&&(!!D.info.teacher||!teacherName()));
+  $('pvInfo').style.display=needInfo?'':'none';if(!needInfo)closeInfo();
+  $('pvInfo').innerHTML='<span>'+esc(PV.k==='par'?infoLabel():'បំពេញឈ្មោះគ្រូ')+'</span>'+IC2.chev;
   $('setDot').style.display=['office','school','place','mt','mb','ms','fz','paper','or','lh'].some(k=>p[k]!==PAGE0[k])?'inline-block':'none';
   $('pvz').innerHTML=REPS[PV.k]().join('<div style="height:18px"></div>');
   setPgStyle();fitScreen();
@@ -1483,6 +1486,8 @@ function toggleInfo(e){
   const ro=(a,b)=>`<div class="ro"><span>${a}</span><span>${esc(b||'—')}</span></div>`;
   const hl=PROF&&(PROF.school_name||PROF.office||PROF.cluster||PROF.dept)?schoolHeadLines(PROF):[GL.page.office,GL.page.school];
   const f=(k,l,full)=>`<div class="${full?'full':''}"><label>${l}</label><input class="fc" value="${esc(D.info[k]||'')}" oninput="setInfo('${k}',this.value)"></div>`;
+  if(PV.k!=='par'){p.innerHTML=`<h5>ឈ្មោះគ្រូទទួលបន្ទុកថ្នាក់ (បង្ហាញក្នុងហត្ថលេខា)</h5><div class="ef">${f('teacher','ឈ្មោះគ្រូ',1)}</div>`;p.style.display='block';
+    const r=$('pvInfo').getBoundingClientRect();p.style.top=(r.bottom+6)+'px';p.style.left=Math.max(8,Math.min(r.left,window.innerWidth-p.offsetWidth-8))+'px';return}
   p.innerHTML=`<h5>ព័ត៌មានពីប្រវត្តិរូប/សាលា (បង្ហាញក្នុងក្បាលសៀវភៅ)</h5>${hl.map((x,i)=>ro('បន្ទាត់ទី '+toKh(i+1),x)).join('')}${ro('ថ្នាក់','ថ្នាក់ទី'+clsKh())}${ro('ឆ្នាំសិក្សា',yrTxt())}
    <h5 style="margin-top:12px">បំពេញបន្ថែម (ប្រើក្នុងសេចក្ដីជូនដំណឹង)</h5><div class="ef">${f('village','ភូមិ')}${f('commune','ឃុំ')}${f('district','ស្រុក')}${f('province','ខេត្ត')}${f('teacher','ឈ្មោះគ្រូទទួលបន្ទុកថ្នាក់ (បើមិនត្រូវ)',1)}</div>`;
   p.style.display='block';
