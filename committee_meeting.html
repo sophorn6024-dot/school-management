@@ -185,6 +185,19 @@ table.dt td.mt{text-align:center;color:#64748b;font-style:italic}
 .br>.hl{position:absolute;top:0;border-top:2px solid var(--cl)}
 .br>i.ar{position:absolute;top:calc(1.2em - 6px);left:50%;transform:translateX(-50%);border:5px solid transparent;border-top:6px solid var(--cl);border-bottom:0}
 .br2>.br{padding-left:.35em;padding-right:.35em}
+/* រចនាសម្ព័ន្ធ ទម្រង់ទី២ (តារាង គ្មានរូបថត) */
+.c2{width:100%}
+.c2top{width:70%;margin:0 auto;border:2px solid var(--cd);border-radius:var(--rad);overflow:hidden;background:var(--cb)}
+.c2h{background:var(--c1);color:#fff;text-align:center;font-weight:700;padding:.25em .5em}
+.c2n{text-align:center;font-weight:700;padding:.3em .5em 0}.c2d{text-align:center;color:var(--dut);font-size:.85em;padding:0 .6em .4em}
+.c2stem{width:0;height:1.1em;margin:0 auto;border-left:2px solid var(--cl)}
+.c2cols{display:flex;gap:.8em;align-items:stretch}
+.c2col{flex:1 1 0;min-width:0;border:2px solid var(--cd);border-radius:var(--rad);overflow:hidden;background:var(--cb);display:flex;flex-direction:column}
+.c2col .c2h{background:var(--c2)}
+.c2t{width:100%;border-collapse:collapse;font-size:.88em;margin-top:.3em}
+.c2t th{background:var(--cp);border-top:1px solid var(--cd);border-bottom:1px solid var(--cd);padding:.2em .3em;font-weight:700}
+.c2t td{border-top:1px solid var(--cd);padding:.25em .4em;vertical-align:middle;line-height:1.5}
+.c2t td.n{width:12%;text-align:center}.c2t td.nm{font-weight:700;width:34%}.c2t td.dd{color:var(--dut);font-size:.9em}
 /* dialogs & misc */
 .ov{position:fixed;inset:0;z-index:200;background:rgba(10,18,32,.55);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;padding:16px}
 .ov.show{display:flex}
@@ -433,6 +446,7 @@ select{font-family:'Battambang',sans-serif!important}
     <button class="btn" onclick="closePv()"><svg class="i" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>ត្រឡប់</button>
     <button class="btn" id="pvXls" onclick="doExcel()"><svg class="i" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>ទាញយក Excel</button>
     <select class="fc" id="pvTheme" onchange="setTheme(this.value)"><option value="modern">ទំនើប</option><option value="classic">ក្លាសិក</option><option value="mono">សខ្មៅ</option><option value="gold">មាស</option><option value="green">បៃតង</option></select>
+    <select class="fc" id="pvLay" onchange="setLayout(this.value)"><option value="1">ប្លង់ ១ · មានរូបថត</option><option value="2">ប្លង់ ២ · តារាងអក្សរ</option></select>
     <select class="fc" id="pvMtg" onchange="PV.mtg=this.value;renderPv()"></select>
     <select class="fc" id="pvScope" onchange="PV.scope=this.value;renderPv()"></select>
     <span class="lb">ថ្ងៃអ្នកធ្វើចុះហត្ថលេខា</span><button class="fc" id="pvSign" onclick="pickSign()" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px"></button>
@@ -1721,8 +1735,17 @@ function docChart(){
       return `<div class="kd"><i class="ar"></i>${cardH(m,'k3',du,'សមាជិក')}</div>`;
     }).join('');
     let body='';
+    const L2=(d.layout==='2');
+    const rowsH=(arr,vi)=>arr.map((p,j)=>{const m=p.m;let du;if(vi===0)du=DUTIES[3+(j%3)];else if(vi===1)du=DUTIES[6+(j%3)];else du=DUTIES[3+(p.idx%6)];
+      return `<tr><td class="n">${toKh(j+1)}</td><td class="nm">${m&&m.name?esc(m.name):'.....................'}</td><td class="dd">${esc((m&&m.duty)||du)}</td></tr>`}).join('');
+    const tblH=(arr,vi)=>arr.length?`<table class="c2t"><tr><th>ល.រ</th><th>ឈ្មោះសមាជិក</th><th>ភារកិច្ច</th></tr>${rowsH(arr,vi)}</table>`:'';
+    const nmH=m=>m&&m.name?esc(m.name):'...........................';
     const chairH=`<div class="cw1">${cardH(A.chair,'k1',DUTIES[0],'ប្រធាន គ.គ.ថ.')}</div>`;
-    if(A.br.length){
+    if(L2){
+      const top=`<div class="c2top"><div class="c2h">ប្រធាន គ.គ.ថ.</div><div class="c2n">${nmH(A.chair)}</div><div class="c2d">${esc((A.chair&&A.chair.duty)||DUTIES[0])}</div></div>`;
+      if(A.br.length)body=`<div class="c2">${top}<div class="c2stem"></div><div class="c2cols">${A.br.map((b,vi)=>`<div class="c2col"><div class="c2h">អនុប្រធាន</div><div class="c2n">${nmH(b.v)}</div><div class="c2d">${esc((b.v&&b.v.duty)||DUTIES[1+vi])}</div>${tblH(b.kids,vi)}</div>`).join('')}</div></div>`;
+      else body=`<div class="c2">${top}<div class="c2stem"></div><div class="c2col">${tblH(A.direct,2)}</div></div>`;
+    }else if(A.br.length){
       const n=A.br.length;
       body=`<div class="dtk">${chairH}<div class="stem"></div><div class="br2">${A.br.map((b,vi)=>`<div class="br" style="position:relative;padding-top:1.2em"><i class="ar"></i><div class="vl"></div><div class="hl" style="${n===1?'display:none;':''}${vi===0?'left:50%;right:0':vi===n-1?'left:0;right:50%':'left:0;right:0'}"></div>${cardH(b.v,'k2',DUTIES[1+Math.min(vi,1)],'អនុប្រធាន')}${b.kids.length?`<div class="stem"></div><div class="kids">${kidsHtml(b.kids,vi)}</div>`:''}</div>`).join('')}</div></div>`;
     }else{
@@ -1733,8 +1756,7 @@ function docChart(){
       <div class="org">${orgHtml()}</div>
       <div class="dtl" style="margin-top:.1em">រចនាសម្ព័ន្ធគណៈកម្មការគ្រប់គ្រងថ្នាក់រៀន ថ្នាក់ទី${esc(toKh(c))}</div><div class="yr">ឆ្នាំសិក្សា ${yrTxt()}</div>
       <div class="chart">${body}</div>
-      <div style="display:flex;justify-content:flex-end;margin-top:1em"><div class="sg" style="min-width:48%"><div>${esc(lunarOf(sd))}</div><div>${esc(solarTxt(sp))}</div>
-      <div class="tt" style="color:#1d4ed8;font-weight:700">${esc(dirTitleTxt())}</div>${gapP('3.2em')}<div style="color:#1d4ed8;font-weight:700">${dirNameHtml()}</div></div></div>`;
+      ${signBlock(c,d)}`;
     return sheet(html,'one',th);
   });
 }
@@ -1746,12 +1768,11 @@ function openPv(type){
   $('ed').style.display='none';$('pv').style.display='block';window.scrollTo(0,0);
   const h=classesFor();
   $('pvScope').innerHTML=(CLASSES.length>1?`<option value="all">ទាំងអស់ (${toKh(Math.max(h.length,1))})</option>`:'')+CLASSES.map(c=>`<option value="${esc(c)}">ថ្នាក់ទី ${esc(toKh(c))}</option>`).join('');
-  $('pvScope').value=CUR.cls;$('pvTheme').value=D.theme||'modern';
+  $('pvScope').value=CUR.cls;$('pvTheme').value=D.theme||'modern';$('pvLay').value=D.layout||'1';
   renderMtgOpts();enhanceAll($('pvbar'));
   const vis=(el,v)=>{(el._cs||el).style.display=v?'':'none';if(el._cs)el.style.display='none'};
   $('pvXls').style.display=(type==='chart')?'none':'';
-  vis($('pvTheme'),type==='chart');vis($('pvMtg'),type==='minutes');vis($('pvScope'),CLASSES.length>1);
-  $('pvPd').style.display=type==='chart'?'none':'';$('pvPd').previousElementSibling.style.display=type==='chart'?'none':'';
+  vis($('pvTheme'),type==='chart');vis($('pvLay'),type==='chart');vis($('pvMtg'),type==='minutes');vis($('pvScope'),CLASSES.length>1);
   renderPv();
 }
 function closePv(){if(window.__direct){try{window.top.close()}catch(e){}setTimeout(function(){try{window.top.location.href='index.html#reportsHub'}catch(e){location.href='index.html#reportsHub'}},250);return}$('pv').style.display='none';$('ed').style.display='block';renderTab()}
@@ -1782,6 +1803,7 @@ function fitScreen(){
 }
 window.addEventListener('resize',()=>{if($('pv').style.display==='block')fitScreen()});
 function setTheme(v){D.theme=v;saveNow();renderPv()}
+function setLayout(v){D.layout=v==='2'?'2':'1';saveNow();renderPv()}
 function pickSign(){openCal('✍ ថ្ងៃខែហត្ថលេខា · អ្នកធ្វើ',D.signDate||todayIso(),true,v=>{D.signDate=v;saveNow();renderPv()})}
 function pickPd(){openCal('✍ ថ្ងៃខែហត្ថលេខា · នាយកសាលា',GL.pDate,true,v=>{GL.pDate=v;saveG();renderPv()})}
 
