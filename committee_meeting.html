@@ -1623,7 +1623,7 @@ function signBlock(cls,d,opts){
   const tn=teacherOf(cls,d);
   const left=`<div class="sg" style="min-width:34%;margin-top:.9em">
     <div style="visibility:hidden" aria-hidden="true">${esc(lunarOf(sd))}</div>
-    <div>${pp?esc(solarTxt(pp)):esc(solarBlank())}</div>
+    <div>${pp?esc(solarTxt(pp)):(opts.pEmpty?'&nbsp;':esc(solarBlank()))}</div>
     <div class="tt" style="color:#1d4ed8">${opts.pTitle||dirTitleTxt()}</div>${gapP('4.4em')}
     <div style="font-weight:700">${dirNameHtml()}</div></div>`;
   const right=`<div class="sg">
@@ -1756,7 +1756,7 @@ function docChart(){
       <div class="org">${orgHtml()}</div>
       <div class="dtl" style="margin-top:.1em">រចនាសម្ព័ន្ធគណៈកម្មការគ្រប់គ្រងថ្នាក់រៀន ថ្នាក់ទី${esc(toKh(c))}</div><div class="yr">ឆ្នាំសិក្សា ${yrTxt()}</div>
       <div class="chart${L2?' l2':''}">${body}</div>
-      ${signBlock(c,d,{pTitle:'បានឃើញ និងឯកភាព<br>'+dirTitleTxt(),tTitle:L2?'រៀបចំដោយ<br>គ្រូទទួលបន្ទុកថ្នាក់':''})}`;
+      ${signBlock(c,d,{pEmpty:true,pTitle:'បានឃើញ និងឯកភាព<br>'+dirTitleTxt(),tTitle:L2?'រៀបចំដោយ<br>គ្រូទទួលបន្ទុកថ្នាក់':''})}`;
     return sheet(html,'one',th);
   });
 }
