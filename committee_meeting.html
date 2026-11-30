@@ -185,19 +185,18 @@ table.dt td.mt{text-align:center;color:#64748b;font-style:italic}
 .br>.hl{position:absolute;top:0;border-top:2px solid var(--cl)}
 .br>i.ar{position:absolute;top:calc(1.2em - 6px);left:50%;transform:translateX(-50%);border:5px solid transparent;border-top:6px solid var(--cl);border-bottom:0}
 .br2>.br{padding-left:.35em;padding-right:.35em}
-/* រចនាសម្ព័ន្ធ ទម្រង់ទី២ (តារាង គ្មានរូបថត) */
-.c2{width:100%}
-.c2top{width:70%;margin:0 auto;border:2px solid var(--cd);border-radius:var(--rad);overflow:hidden;background:var(--cb)}
-.c2h{background:var(--c1);color:#fff;text-align:center;font-weight:700;padding:.25em .5em}
-.c2n{text-align:center;font-weight:700;padding:.3em .5em 0}.c2d{text-align:center;color:var(--dut);font-size:.85em;padding:0 .6em .4em}
-.c2stem{width:0;height:1.1em;margin:0 auto;border-left:2px solid var(--cl)}
-.c2cols{display:flex;gap:.8em;align-items:stretch}
-.c2col{flex:1 1 0;min-width:0;border:2px solid var(--cd);border-radius:var(--rad);overflow:hidden;background:var(--cb);display:flex;flex-direction:column}
-.c2col .c2h{background:var(--c2)}
-.c2t{width:100%;border-collapse:collapse;font-size:.88em;margin-top:.3em}
-.c2t th{background:var(--cp);border-top:1px solid var(--cd);border-bottom:1px solid var(--cd);padding:.2em .3em;font-weight:700}
-.c2t td{border-top:1px solid var(--cd);padding:.25em .4em;vertical-align:middle;line-height:1.5}
-.c2t td.n{width:12%;text-align:center}.c2t td.nm{font-weight:700;width:34%}.c2t td.dd{color:var(--dut);font-size:.9em}
+/* រចនាសម្ព័ន្ធ ទម្រង់ទី២ · សមាជិកតម្រៀបបញ្ឈរ មានខ្សែភ្ជាប់ */
+.l2gap{height:.9em;margin:0 0 0 .6em;width:calc(50% - .6em);border-left:2px solid var(--cl);border-right:2px solid var(--cl);border-bottom:2px solid var(--cl);box-sizing:border-box}
+.l2kids{margin-left:2.2em}
+.l2k{position:relative;margin-top:.9em}.l2k:first-child{margin-top:0}
+.l2k:before{content:'';position:absolute;left:-1.6em;top:-.9em;width:1.4em;height:calc(.9em + 50%);border-left:2px solid var(--cl);border-bottom:2px solid var(--cl);box-sizing:border-box}
+.l2k:first-child:before{top:0;height:50%}
+.l2k:not(:last-child):after{content:'';position:absolute;left:-1.6em;top:50%;bottom:-.9em;border-left:2px solid var(--cl)}
+.l2k i.ar{position:absolute;left:-.45em;top:calc(50% - 5px);border:5px solid transparent;border-left:6px solid var(--cl);border-right:0}
+.chart.l2 .cd .bd{display:grid;grid-template-columns:auto 1fr;column-gap:.6em;align-items:center;padding:.45em .55em;text-align:center}
+.chart.l2 .cd .pp{grid-row:1/3;width:4.4em;height:5.4em;border-radius:.2em;margin:0}
+.chart.l2 .cd .pp img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.chart.l2 .cd .nm{align-self:end}.chart.l2 .cd .du{align-self:start}
 /* dialogs & misc */
 .ov{position:fixed;inset:0;z-index:200;background:rgba(10,18,32,.55);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;padding:16px}
 .ov.show{display:flex}
@@ -446,7 +445,7 @@ select{font-family:'Battambang',sans-serif!important}
     <button class="btn" onclick="closePv()"><svg class="i" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>ត្រឡប់</button>
     <button class="btn" id="pvXls" onclick="doExcel()"><svg class="i" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>ទាញយក Excel</button>
     <select class="fc" id="pvTheme" onchange="setTheme(this.value)"><option value="modern">ទំនើប</option><option value="classic">ក្លាសិក</option><option value="mono">សខ្មៅ</option><option value="gold">មាស</option><option value="green">បៃតង</option></select>
-    <select class="fc" id="pvLay" onchange="setLayout(this.value)"><option value="1">ប្លង់ ១ · មានរូបថត</option><option value="2">ប្លង់ ២ · តារាងអក្សរ</option></select>
+    <select class="fc" id="pvLay" onchange="setLayout(this.value)"><option value="1">ប្លង់ ១ · មានរូបថត</option><option value="2">ប្លង់ ២ · សមាជិកតម្រៀបបញ្ឈរ</option></select>
     <select class="fc" id="pvMtg" onchange="PV.mtg=this.value;renderPv()"></select>
     <select class="fc" id="pvScope" onchange="PV.scope=this.value;renderPv()"></select>
     <span class="lb">ថ្ងៃអ្នកធ្វើចុះហត្ថលេខា</span><button class="fc" id="pvSign" onclick="pickSign()" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px"></button>
@@ -1736,15 +1735,12 @@ function docChart(){
     }).join('');
     let body='';
     const L2=(d.layout==='2');
-    const rowsH=(arr,vi)=>arr.map((p,j)=>{const m=p.m;let du;if(vi===0)du=DUTIES[3+(j%3)];else if(vi===1)du=DUTIES[6+(j%3)];else du=DUTIES[3+(p.idx%6)];
-      return `<tr><td class="n">${toKh(j+1)}</td><td class="nm">${m&&m.name?esc(m.name):'.....................'}</td><td class="dd">${esc((m&&m.duty)||du)}</td></tr>`}).join('');
-    const tblH=(arr,vi)=>arr.length?`<table class="c2t"><tr><th>ល.រ</th><th>ឈ្មោះសមាជិក</th><th>ភារកិច្ច</th></tr>${rowsH(arr,vi)}</table>`:'';
     const nmH=m=>m&&m.name?esc(m.name):'...........................';
     const chairH=`<div class="cw1">${cardH(A.chair,'k1',DUTIES[0],'ប្រធាន គ.គ.ថ.')}</div>`;
-    if(L2){
-      const top=`<div class="c2top"><div class="c2h">ប្រធាន គ.គ.ថ.</div><div class="c2n">${nmH(A.chair)}</div><div class="c2d">${esc((A.chair&&A.chair.duty)||DUTIES[0])}</div></div>`;
-      if(A.br.length)body=`<div class="c2">${top}<div class="c2stem"></div><div class="c2cols">${A.br.map((b,vi)=>`<div class="c2col"><div class="c2h">អនុប្រធាន</div><div class="c2n">${nmH(b.v)}</div><div class="c2d">${esc((b.v&&b.v.duty)||DUTIES[1+vi])}</div>${tblH(b.kids,vi)}</div>`).join('')}</div></div>`;
-      else body=`<div class="c2">${top}<div class="c2stem"></div><div class="c2col">${tblH(A.direct,2)}</div></div>`;
+    if(L2&&A.br.length){
+      const n=A.br.length;
+      body=`<div class="dtk">${chairH}<div class="stem"></div><div class="br2">${A.br.map((b,vi)=>`<div class="br" style="position:relative;padding-top:1.2em"><i class="ar"></i><div class="vl"></div><div class="hl" style="${n===1?'display:none;':''}${vi===0?'left:50%;right:0':vi===n-1?'left:0;right:50%':'left:0;right:0'}"></div>
+        ${cardH(b.v,'k2',(b.v&&b.v.duty)||DUTIES[1+vi],'អនុប្រធាន')}${b.kids.length?`<div class="l2gap"></div><div class="l2kids">${b.kids.map((p,j)=>{const du=vi===0?DUTIES[3+(j%3)]:vi===1?DUTIES[6+(j%3)]:DUTIES[3+(p.idx%6)];return `<div class="l2k"><i class="ar"></i>${cardH(p.m,'k3',du,'សមាជិក')}</div>`}).join('')}</div>`:''}</div>`).join('')}</div></div>`;
     }else if(A.br.length){
       const n=A.br.length;
       body=`<div class="dtk">${chairH}<div class="stem"></div><div class="br2">${A.br.map((b,vi)=>`<div class="br" style="position:relative;padding-top:1.2em"><i class="ar"></i><div class="vl"></div><div class="hl" style="${n===1?'display:none;':''}${vi===0?'left:50%;right:0':vi===n-1?'left:0;right:50%':'left:0;right:0'}"></div>${cardH(b.v,'k2',DUTIES[1+Math.min(vi,1)],'អនុប្រធាន')}${b.kids.length?`<div class="stem"></div><div class="kids">${kidsHtml(b.kids,vi)}</div>`:''}</div>`).join('')}</div></div>`;
@@ -1755,8 +1751,8 @@ function docChart(){
     const html=`<div class="kh1 moul">ព្រះរាជាណាចក្រកម្ពុជា</div><div class="kh2 moul">ជាតិ សាសនា ព្រះមហាក្សត្រ</div><div class="orn">❖</div>
       <div class="org">${orgHtml()}</div>
       <div class="dtl" style="margin-top:.1em">រចនាសម្ព័ន្ធគណៈកម្មការគ្រប់គ្រងថ្នាក់រៀន ថ្នាក់ទី${esc(toKh(c))}</div><div class="yr">ឆ្នាំសិក្សា ${yrTxt()}</div>
-      <div class="chart">${body}</div>
-      ${signBlock(c,d)}`;
+      <div class="chart${L2?' l2':''}">${body}</div>
+      ${signBlock(c,d,{pTitle:'បានឃើញ និងឯកភាព<br>'+dirTitleTxt(),tTitle:L2?'រៀបចំដោយ<br>គ្រូទទួលបន្ទុកថ្នាក់':''})}`;
     return sheet(html,'one',th);
   });
 }
