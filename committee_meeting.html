@@ -1872,7 +1872,10 @@ async function doPdf(){
     if(document.fonts&&document.fonts.ready)await document.fonts.ready;
     const {jsPDF}=window.jspdf,dm=pgDim(),PW=dm[0],PH=dm[1],pdf=new jsPDF({orientation:PW>PH?'l':'p',unit:'mm',format:[Math.min(PW,PH),Math.max(PW,PH)]});let first=true;
     for(const sh of document.querySelectorAll('.sheet')){
-      const c=await html2canvas(sh,{scale:2.4,backgroundColor:'#fff',useCORS:true,onclone:fixModernColors});
+      /* ថតពីច្បាប់ចម្លងក្រៅអេក្រង់ ទំហំពិត គ្មាន zoom/scroll/ស្រមោល → ហត្ថលេខា និងត្រា នៅត្រង់កន្លែងដូចក្នុងទំព័រមើលមុន */
+      const host=document.createElement('div');host.style.cssText='position:fixed;left:-20000px;top:0;margin:0;padding:0;background:#fff;pointer-events:none';
+      const cl=sh.cloneNode(true);cl.style.boxShadow='none';cl.style.margin='0';cl.style.zoom='';host.appendChild(cl);document.body.appendChild(host);
+      let c;try{c=await html2canvas(cl,{scale:2.4,backgroundColor:'#fff',useCORS:true,scrollX:0,scrollY:0,x:0,y:0,width:cl.offsetWidth,height:cl.offsetHeight,windowWidth:Math.max(cl.offsetWidth,document.documentElement.clientWidth),windowHeight:Math.max(cl.offsetHeight,document.documentElement.clientHeight),onclone:fixModernColors})}finally{host.remove()}
       const pageH=c.width*PH/PW,one=sh.classList.contains('one');
       const n=one?1:Math.max(1,Math.ceil(c.height/pageH-0.02));
       for(let k=0;k<n;k++){
