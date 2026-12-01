@@ -206,15 +206,18 @@ table.dt td.mt{text-align:center;color:#64748b;font-style:italic}
 .invw{width:100%}
 .copy{box-sizing:border-box;overflow:hidden;position:relative}
 .copy+.copy{border-top:1px dashed #94a3b8}
-.cin{line-height:1.5;font-size:1.08em}
+.cin{line-height:1.5;font-size:1.08em;display:flow-root}
 .cin .kh1{font-size:1.15em;line-height:1.5}.cin .kh2{font-size:.95em;line-height:1.5}.cin .orn{font-size:.8em;line-height:1;text-align:center}
+.ivh,.ivn>div:first-child,.ivi td{font-family:'Moul',serif;font-weight:400;font-size:.88em;line-height:1.7}
+.ivh b,.ivn b{font-weight:400}
 .ivh{margin-top:.4em}
 .ivn{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-top:.2em}
-.ivt{text-decoration:underline;font-size:1.1em;text-align:center}
+.ivt{text-decoration:underline;font-size:1em;text-align:center}
 .ivp{text-indent:2.2em;margin:.5em 0 .2em;text-align:justify}
-.ivi{border-collapse:collapse;margin-left:3em}.ivi td{padding:.05em .5em .05em 0;vertical-align:top;font-weight:700}
+.ivi{border-collapse:collapse;margin-left:3em}.ivi td{padding:.05em .5em .05em 0;vertical-align:top}
 .ivi td:nth-child(2){white-space:nowrap;padding-right:1.2em}
-.ivs{width:56%;margin:.3em 0 0 auto;text-align:center;line-height:1.5}.ivs .tt{font-family:'Moul',serif;font-weight:400}
+.ivst{margin-top:-2.45em;position:relative;z-index:1}.ivs .tt{position:relative;z-index:2}
+.ivs{width:56%;margin:.3em 0 0 auto;text-align:center;line-height:1.5}.ivs .tt{font-family:'Moul',serif;font-weight:400;font-size:.95em}
 /* dialogs & misc */
 .ov{position:fixed;inset:0;z-index:200;background:rgba(10,18,32,.55);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;padding:16px}
 .ov.show{display:flex}
@@ -1798,7 +1801,7 @@ function docInvite(){
     <tr><td>-</td><td>កាលបរិច្ឆេទ៖</td><td>${invDateTxt(v.date)}</td></tr>
     <tr><td>-</td><td>ពេលម៉ោង៖</td><td>${v.time?esc(v.time):'<span class="dots">..............</span>'}</td></tr>
     <tr><td>-</td><td>ទីកន្លែង៖</td><td>${esc(v.place||schoolName())}</td></tr></table>
-    <div class="ivs"><div>${esc(lunarOf(sd))}</div><div>${esc(solarTxt(sp))}</div><div class="tt">${esc(dirTitleTxt())}</div>${gapP('3.4em')}<div style="font-weight:700">${dirNameHtml()}</div></div>`;
+    <div class="ivs sg"><div>${esc(lunarOf(sd))}</div><div>${esc(solarTxt(sp))}</div><div class="tt">${esc(dirTitleTxt())}</div><div class="ivst">${gapP('3.4em')}</div><div style="font-weight:700">${dirNameHtml()}</div></div>`;
     const copy=`<div class="copy" style="height:${hmm}mm"><div class="cin">${body}</div></div>`;
     return sheet(`<div class="invw">${A4?copy+copy:copy}</div>`,'inv');
   });
