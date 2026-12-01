@@ -1795,7 +1795,7 @@ function docInvite(){
     const d=dataOf(c),v=invCfgOf(d),sd=GL.pDate||d.signDate||todayIso(),sp=isoParts(sd);
     const body=`<div class="kh1 moul">ព្រះរាជាណាចក្រកម្ពុជា</div><div class="kh2 moul">ជាតិ សាសនា ព្រះមហាក្សត្រ</div><div class="orn">❖</div>
     <div class="ivh"><b>${esc(schoolName())}</b></div>
-    <div class="ivn"><div><b>លេខ</b> ${v.no?esc(v.no):'<span class="dots">...............</span>'} ${esc(v.code||'')}</div><div class="ivt moul">លិខិតអញ្ជើញ</div><div></div></div>
+    <div class="ivn"><div style="white-space:nowrap"><b>លេខ</b> ${v.no?esc(v.no):'<span class="dots" style="min-width:0;letter-spacing:.04em">...............</span>'}${esc(v.code||'')}</div><div class="ivt moul">លិខិតអញ្ជើញ</div><div></div></div>
     <p class="ivp">ខ្ញុំបាទ/នាងខ្ញុំ ជា${esc(dirTitleTxt())} លោកគ្រូ អ្នកគ្រូ នៃ${esc(schoolName())} សូមគោរពអញ្ជើញដល់ មាតាបិតា និងអាណាព្យាបាលសិស្សថ្នាក់ទី${esc(clsPar(c))} ដើម្បីចូលរួមក្នុងការប្រជុំស្តីពី ៖</p>
     <table class="ivi"><tr><td>-</td><td>គោលបំណង៖</td><td>${v.purpose?nl2br(v.purpose):'<span class="dots">.......................................</span>'}</td></tr>
     <tr><td>-</td><td>កាលបរិច្ឆេទ៖</td><td>${invDateTxt(v.date)}</td></tr>
