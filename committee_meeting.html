@@ -201,6 +201,20 @@ table.dt td.mt{text-align:center;color:#64748b;font-style:italic}
 .chart.l2 .cd .pp{grid-row:1/3;width:4.4em;height:5.4em;border-radius:.2em;margin:0}
 .chart.l2 .cd .pp img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
 .chart.l2 .cd .nm{align-self:end}.chart.l2 .cd .du{align-self:start}
+/* លិខិតអញ្ជើញ */
+.sheet.inv{min-height:0}
+.invw{width:100%}
+.copy{box-sizing:border-box;overflow:hidden;position:relative}
+.copy+.copy{border-top:1px dashed #94a3b8}
+.cin{line-height:1.5;font-size:1.08em}
+.cin .kh1{font-size:1.15em;line-height:1.5}.cin .kh2{font-size:.95em;line-height:1.5}.cin .orn{font-size:.8em;line-height:1;text-align:center}
+.ivh{margin-top:.4em}
+.ivn{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-top:.2em}
+.ivt{text-decoration:underline;font-size:1.1em;text-align:center}
+.ivp{text-indent:2.2em;margin:.5em 0 .2em;text-align:justify}
+.ivi{border-collapse:collapse;margin-left:3em}.ivi td{padding:.05em .5em .05em 0;vertical-align:top;font-weight:700}
+.ivi td:nth-child(2){white-space:nowrap;padding-right:1.2em}
+.ivs{width:56%;margin:.3em 0 0 auto;text-align:center;line-height:1.5}.ivs .tt{font-family:'Moul',serif;font-weight:400}
 /* dialogs & misc */
 .ov{position:fixed;inset:0;z-index:200;background:rgba(10,18,32,.55);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;padding:16px}
 .ov.show{display:flex}
@@ -431,6 +445,7 @@ select{font-family:'Battambang',sans-serif!important}
         <button class="btn" onclick="openPv('list')"><svg class="i" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>បញ្ជីរួម</button>
         <button class="btn" onclick="openPv('letter')"><svg class="i" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>លិខិតបង្គាប់ការ</button>
         <button class="btn" onclick="openPv('minutes')"><svg class="i" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>កំណត់ហេតុប្រជុំ</button>
+        <button class="btn" onclick="openPv('invite')"><svg class="i" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>លិខិតអញ្ជើញ</button>
         <button class="btn" onclick="openPv('chart')"><svg class="i" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>រចនាសម្ព័ន្ធ</button>
         <button class="btn x" onclick="doExcel()"><svg class="i" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Excel</button>
       </div>
@@ -450,6 +465,8 @@ select{font-family:'Battambang',sans-serif!important}
     <button class="btn" id="pvXls" onclick="doExcel()"><svg class="i" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>ទាញយក Excel</button>
     <select class="fc" id="pvTheme" onchange="setTheme(this.value)"><option value="modern">ទំនើប</option><option value="classic">ក្លាសិក</option><option value="mono">សខ្មៅ</option><option value="gold">មាស</option><option value="green">បៃតង</option></select>
     <select class="fc" id="pvLay" onchange="setLayout(this.value)"><option value="1">ប្លង់ ១ · មានរូបថត</option><option value="2">ប្លង់ ២ · សមាជិកតម្រៀបបញ្ឈរ</option></select>
+    <select class="fc" id="pvIp" onchange="setInvPaper(this.value)"><option value="A5">A5 · ១ ច្បាប់</option><option value="A4">A4 · ២ ច្បាប់</option></select>
+    <button class="btn" id="pvIe" onclick="openInv()" style="display:none">✎ កែខ្លឹមសារ</button>
     <select class="fc" id="pvMtg" onchange="PV.mtg=this.value;renderPv()"></select>
     <select class="fc" id="pvScope" onchange="PV.scope=this.value;renderPv()"></select>
     <span class="lb">ថ្ងៃអ្នកធ្វើចុះហត្ថលេខា</span><button class="fc" id="pvSign" onclick="pickSign()" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px"></button>
@@ -1607,8 +1624,13 @@ function teacherOf(cls,d){
   return (u&&u.teacher_name)||(!IS_ADMIN&&USER.teacher_name)||'';
 }
 const PAPERS={A4:[210,297],F4:[216,330]};
-function pgDim(p){p=p||GL.page;const d=PAPERS[p.paper]||PAPERS.A4;return p.or==='L'?[d[1],d[0]]:[d[0],d[1]]}
-function pgVars(){const p=GL.page,d=pgDim(p);return `--mt:${p.mt}mm;--mb:${p.mb}mm;--ms:${p.ms}mm;--fz:${(p.fz/100).toFixed(3)};--pw:${d[0]}mm;--ph:${d[1]}mm;--lh:${p.lh?(p.lh/100).toFixed(2):'1.75'}`}
+const INV0={no:'',code:'បស.កពល',purpose:'ចូលរួមបង្កើតគណៈកម្មការគ្រប់គ្រងថ្នាក់រៀន និងតួនាទីសំខាន់ៗរបស់អាណាព្យាបាល',date:'',time:'៧:០០ នាទី ព្រឹក',place:''};
+const invCfgOf=d=>Object.assign({},INV0,(d&&d.invite)||{});
+const invPaper=()=>GL.invPaper==='A4'?'A4':'A5';
+function pgDim(p){
+  if(!p&&PV.type==='invite'&&$('pv')&&$('pv').style.display==='block')return invPaper()==='A4'?[210,297]:[210,148];
+  p=p||GL.page;const d=PAPERS[p.paper]||PAPERS.A4;return p.or==='L'?[d[1],d[0]]:[d[0],d[1]]}
+function pgVars(){const p=GL.page,d=pgDim();return `--mt:${p.mt}mm;--mb:${p.mb}mm;--ms:${p.ms}mm;--fz:${(p.fz/100).toFixed(3)};--pw:${d[0]}mm;--ph:${d[1]}mm;--lh:${p.lh?(p.lh/100).toFixed(2):'1.75'}`}
 function sheet(inner,cls,th){return `<div class="sheet ${cls||''}" ${th?`data-th="${th}"`:''} style="${pgVars()}"><div class="inner">${inner}</div></div>`}
 function head(title,sub){
   const p=GL.page;
@@ -1760,7 +1782,28 @@ function docChart(){
     return sheet(html,'one',th);
   });
 }
-const DOCS={list:docList,letter:docLetter,minutes:docMinutes,chart:docChart};
+const nl2br=t=>esc(t).replace(/\n/g,'<br>');
+const clsPar=c=>toKh(c).replace(/^([០-៩]+)(.+)$/,'$1($2)');
+function invDateTxt(iso){const q=isoParts(iso);if(!q)return '<span class="dots">..........................</span>';const w=new Date(q[0],q[1]-1,q[2]).getDay();return 'ថ្ងៃ'+DOW[w]+' ទី'+kn(q[2])+' ខែ'+GM[q[1]-1]+' ឆ្នាំ'+kn(q[0])}
+function docInvite(){
+  const A4=invPaper()==='A4',pg=GL.page;
+  const hmm=A4?(297-pg.mt-pg.mb)/2:(148-pg.mt-pg.mb);
+  return scopeList().map(c=>{
+    const d=dataOf(c),v=invCfgOf(d),sd=GL.pDate||d.signDate||todayIso(),sp=isoParts(sd);
+    const body=`<div class="kh1 moul">ព្រះរាជាណាចក្រកម្ពុជា</div><div class="kh2 moul">ជាតិ សាសនា ព្រះមហាក្សត្រ</div><div class="orn">❖</div>
+    <div class="ivh"><b>${esc(schoolName())}</b></div>
+    <div class="ivn"><div><b>លេខ</b> ${v.no?esc(v.no):'<span class="dots">...............</span>'} ${esc(v.code||'')}</div><div class="ivt moul">លិខិតអញ្ជើញ</div><div></div></div>
+    <p class="ivp">ខ្ញុំបាទ/នាងខ្ញុំ ជា${esc(dirTitleTxt())} លោកគ្រូ អ្នកគ្រូ នៃ${esc(schoolName())} សូមគោរពអញ្ជើញដល់ មាតាបិតា និងអាណាព្យាបាលសិស្សថ្នាក់ទី${esc(clsPar(c))} ដើម្បីចូលរួមក្នុងការប្រជុំស្តីពី ៖</p>
+    <table class="ivi"><tr><td>-</td><td>គោលបំណង៖</td><td>${v.purpose?nl2br(v.purpose):'<span class="dots">.......................................</span>'}</td></tr>
+    <tr><td>-</td><td>កាលបរិច្ឆេទ៖</td><td>${invDateTxt(v.date)}</td></tr>
+    <tr><td>-</td><td>ពេលម៉ោង៖</td><td>${v.time?esc(v.time):'<span class="dots">..............</span>'}</td></tr>
+    <tr><td>-</td><td>ទីកន្លែង៖</td><td>${esc(v.place||schoolName())}</td></tr></table>
+    <div class="ivs"><div>${esc(lunarOf(sd))}</div><div>${esc(solarTxt(sp))}</div><div class="tt">${esc(dirTitleTxt())}</div>${gapP('3.4em')}<div style="font-weight:700">${dirNameHtml()}</div></div>`;
+    const copy=`<div class="copy" style="height:${hmm}mm"><div class="cin">${body}</div></div>`;
+    return sheet(`<div class="invw">${A4?copy+copy:copy}</div>`,'inv');
+  });
+}
+const DOCS={list:docList,letter:docLetter,minutes:docMinutes,chart:docChart,invite:docInvite};
 
 /* ===== preview ===== */
 function openPv(type){
@@ -1771,8 +1814,10 @@ function openPv(type){
   $('pvScope').value=CUR.cls;$('pvTheme').value=D.theme||'modern';$('pvLay').value=D.layout||'1';
   renderMtgOpts();enhanceAll($('pvbar'));
   const vis=(el,v)=>{(el._cs||el).style.display=v?'':'none';if(el._cs)el.style.display='none'};
-  $('pvXls').style.display=(type==='chart')?'none':'';
-  vis($('pvTheme'),type==='chart');vis($('pvLay'),type==='chart');vis($('pvMtg'),type==='minutes');vis($('pvScope'),CLASSES.length>1);
+  $('pvXls').style.display=(type==='chart'||type==='invite')?'none':'';
+  vis($('pvTheme'),type==='chart');vis($('pvLay'),type==='chart');
+  const inv=type==='invite';$('pvIp').value=invPaper();if($('pvIp')._cs)csSync($('pvIp'));vis($('pvIp'),inv);$('pvIe').style.display=inv?'':'none';
+  $('pvSign').style.display=inv?'none':'inline-flex';$('pvSign').previousElementSibling.style.display=inv?'none':'';vis($('pvMtg'),type==='minutes');vis($('pvScope'),CLASSES.length>1);
   renderPv();
 }
 function closePv(){if(window.__direct){try{window.top.close()}catch(e){}setTimeout(function(){try{window.top.location.href='index.html#reportsHub'}catch(e){location.href='index.html#reportsHub'}},250);return}$('pv').style.display='none';$('ed').style.display='block';renderTab()}
@@ -1784,7 +1829,7 @@ function renderPv(){
   $('setDot').style.display=['office','school','place','mt','mb','ms','fz','paper','or','lh'].some(k=>p[k]!==PAGE0[k])?'inline-block':'none';
   const sheets=DOCS[PV.type]();
   $('pvz').innerHTML=sheets.join('<div style="height:18px"></div>');
-  setPgStyle();fitScreen();
+  setPgStyle();fitScreen();if(PV.type==='invite')fitInv();
 }
 function renderMtgOpts(){
   const mt=$('pvMtg');
@@ -1794,7 +1839,7 @@ function renderMtgOpts(){
 }
 function setPgStyle(){
   let s=$('pgStyle');if(!s){s=document.createElement('style');s.id='pgStyle';document.head.appendChild(s)}
-  const p=GL.page;const d=pgDim(p);s.textContent=`@media print{@page{size:${d[0]}mm ${d[1]}mm;margin:${p.mt}mm ${p.ms}mm ${p.mb}mm}}`;
+  const p=GL.page;const d=pgDim();s.textContent=`@media print{@page{size:${d[0]}mm ${d[1]}mm;margin:${p.mt}mm ${p.ms}mm ${p.mb}mm}}`;
 }
 function fitScreen(){
   const z=$('pvz');if(!z)return;z.style.zoom='';
@@ -1802,6 +1847,29 @@ function fitScreen(){
   if(window.innerWidth<pwpx+36){z.style.zoom=(w/pwpx).toFixed(3)}
 }
 window.addEventListener('resize',()=>{if($('pv').style.display==='block')fitScreen()});
+function setInvPaper(v){GL.invPaper=v==='A4'?'A4':'A5';saveG();renderPv();if($('pvIp')._cs)csSync($('pvIp'))}
+let _ivDate='';
+function openInv(){
+  const d=D,v=invCfgOf(d);_ivDate=v.date||'';
+  $('md').className='md';
+  $('md').innerHTML=`<header><h4>កែខ្លឹមសារលិខិតអញ្ជើញ · ថ្នាក់ទី ${esc(toKh(CUR.cls))}</h4><button class="x" onclick="closeMd()">✕</button></header>
+  <div class="bd2">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label>លេខលិខិត <small>(ទទេ = ចំណុចចំហ)</small></label><input class="fc" id="ivNo" style="width:100%"></div><div><label>អក្សរកាត់សាលា</label><input class="fc" id="ivCode" style="width:100%"></div></div>
+    <div><label>គោលបំណង</label><textarea class="fc" id="ivPur" rows="3" style="width:100%;height:auto;padding:8px 10px"></textarea></div>
+    <div><label>កាលបរិច្ឆេទ</label><button class="fc" id="ivDate" type="button" onclick="pickIvDate()" style="width:100%;text-align:left;cursor:pointer"></button></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label>ពេលម៉ោង</label><input class="fc" id="ivTime" style="width:100%"></div><div><label>ទីកន្លែង</label><input class="fc" id="ivPlace" style="width:100%" placeholder="${esc(schoolName())}"></div></div>
+    <div class="hint">ខ្លឹមសារនេះរក្សាទុកតាមថ្នាក់នីមួយៗ។ ថ្ងៃខែនៃលិខិត និងហត្ថលេខា ប្រើ «ថ្ងៃនាយកចុះហត្ថលេខា» នៅរបារខាងលើ។</div>
+  </div>
+  <div class="ft"><button class="btn gh" onclick="closeMd()">បោះបង់</button><button class="btn pri" onclick="saveInv()">រក្សាទុក</button></div>`;
+  $('ivNo').value=v.no;$('ivCode').value=v.code;$('ivPur').value=v.purpose;$('ivTime').value=v.time;$('ivPlace').value=v.place;
+  $('ivDate').textContent=_ivDate?dLabel(_ivDate):'ជ្រើសថ្ងៃ';
+  $('ov').classList.add('show');
+}
+function pickIvDate(){openCal('📅 កាលបរិច្ឆេទប្រជុំ',_ivDate,true,x=>{_ivDate=x;const b=$('ivDate');if(b)b.textContent=x?dLabel(x):'ជ្រើសថ្ងៃ'})}
+function saveInv(){
+  D.invite={no:$('ivNo').value.trim(),code:$('ivCode').value.trim(),purpose:$('ivPur').value.trim(),date:_ivDate,time:$('ivTime').value.trim(),place:$('ivPlace').value.trim()};
+  saveNow();closeMd();renderPv();toast('✓ បានរក្សាទុក');
+}
 function setTheme(v){D.theme=v;saveNow();renderPv()}
 function setLayout(v){D.layout=v==='2'?'2':'1';saveNow();renderPv()}
 function pickSign(){openCal('✍ ថ្ងៃខែហត្ថលេខា · អ្នកធ្វើ',D.signDate||todayIso(),true,v=>{D.signDate=v;saveNow();renderPv()})}
@@ -1863,8 +1931,15 @@ function fitAll(){
     for(let i=0;i<8;i++){inn.style.zoom=z;inn.style.width=(wmm/z)+'mm';const h=inn.scrollHeight*z;if(h<=target)break;z*=target/h*.985}
   });
 }
+function fitInv(){
+  document.querySelectorAll('#pvz .copy').forEach(box=>{
+    const c=box.firstElementChild;if(!c)return;
+    c.style.transform='';c.style.width='';let z=1;
+    for(let i=0;i<8;i++){c.style.transformOrigin='0 0';c.style.transform=z<1?'scale('+z+')':'';c.style.width=(100/z)+'%';const h=c.scrollHeight*z,t=box.clientHeight-2;if(h<=t)break;z*=t/h*.985}
+  });
+}
 function unfit(){document.querySelectorAll('.sheet .inner').forEach(i=>{i.style.zoom='';i.style.width=''})}
-window.addEventListener('beforeprint',()=>{if($('pv').style.display==='block')fitAll()});
+window.addEventListener('beforeprint',()=>{if($('pv').style.display==='block'){fitAll();fitInv()}});
 window.addEventListener('afterprint',unfit);
 function doPrint(){window.focus();setTimeout(()=>{try{window.print()}catch(e){window.parent.print()}},100)}
 /* html2canvas 1.4.1 មិនស្គាល់ color(...)/color-mix() — បម្លែងជា rgba() មុនគូរ */
@@ -1958,7 +2033,7 @@ async function reload(){
   loadG();initSelectors();await initClasses();enhanceAll($('ed'));
   if(!CLASSES.length){CLASSES=['—'];$('selClass').innerHTML='<option value="—">—</option>'}
   await reload();loadUsers();loadSignAssets();
-  try{const v=new URLSearchParams(location.search).get('view');if(['list','letter','minutes','chart'].includes(v)){window.__direct=true;openPv(v);try{parent.postMessage({type:'VIEW_READY'},'*')}catch(e){}}}catch(e){}
+  try{const v=new URLSearchParams(location.search).get('view');if(['list','letter','minutes','chart','invite'].includes(v)){window.__direct=true;openPv(v);try{parent.postMessage({type:'VIEW_READY'},'*')}catch(e){}}}catch(e){}
 })();
 
 </script>
