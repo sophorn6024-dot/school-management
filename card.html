@@ -331,7 +331,7 @@ async function stRows(grades){
     .cd2 .card-qr { left:5.8mm; bottom:2mm; width:13mm; height:13mm; }
     .cd2-sign { position:absolute; right:1.5mm; bottom:0; width:44mm; text-align:center; z-index:2; }
     .cd2-sch { font-family:'Moul',serif; font-size:6.4px; color:#1f4fa3; line-height:1.5; }
-    .cd2 .sig-date { font-size:4.8px; line-height:1.35; color:#1f3a8a !important; font-weight:600; }
+    .cd2 .sig-date { font-size:7px; line-height:1.35; color:#1f3a8a !important; font-weight:600; }
     .cd2 .sig-stamp-wrapper { position:relative; min-height:24mm; margin-top:0; }
     .cd2-role { font-family:'Moul',serif; font-size:7px; color:#1f4fa3; line-height:1.5; position:relative; z-index:2; }
     .cd2-dir { font-family:'Moul',serif; font-size:7px; color:#1f3a8a; line-height:1.5; position:relative; z-index:2; }
@@ -501,7 +501,7 @@ async function stRows(grades){
     .qr-on .card-qr { display: block; }
     .qr-on .card-bottom-signature { padding-left: 9mm; }
     .signature-box { display: flex; flex-direction: column; align-items: center; position: relative; width: 44mm; text-align: center; }
-    .sig-date { font-family: inherit; font-weight: 700; font-size: 6.4px; color: #000 !important; line-height: 1.2; white-space: nowrap; text-align: center; }
+    .sig-date { font-family: inherit; font-weight: 700; font-size: 7.5px; color: #000 !important; line-height: 1.2; white-space: nowrap; text-align: center; }
 
     .sig-stamp-wrapper {
       position: relative; display: flex; flex-direction: column; align-items: center;
@@ -1994,7 +1994,7 @@ function getAutoKhmerDate() {
   const p = signParts();
   let lun = '&nbsp;';
   try { lun = lunarLine(sdInfo(p.y, p.m, p.d)); } catch(e) {}
-  return '<div class="sig-date" style="font-size:6px;">' + lun + '</div><div class="sig-date">' + solarLine(p.y, p.m, p.d, true) + '</div>';
+  return '<div class="sig-date" style="font-size:6.5px;white-space:normal;">' + lun + '</div><div class="sig-date">' + solarLine(p.y, p.m, p.d, true) + '</div>';
 }
 function renderSignLabel() {
   const el = document.getElementById('signLabel'); if (!el) return;
