@@ -1791,7 +1791,9 @@ const clsPar=c=>toKh(c).replace(/^([០-៩]+)(.+)$/,'$1($2)');
 function invDateTxt(iso){const q=isoParts(iso);if(!q)return '<span class="dots">..........................</span>';const w=new Date(q[0],q[1]-1,q[2]).getDay();return 'ថ្ងៃ'+DOW[w]+' ទី'+kn(q[2])+' ខែ'+GM[q[1]-1]+' ឆ្នាំ'+kn(q[0])}
 function docInvite(){
   const A4=invPaper()==='A4',pg=GL.page;
-  const hmm=A4?(297-pg.mt-pg.mb)/2:(148-pg.mt-pg.mb);
+  const hmm=148-pg.mt-pg.mb;
+  /* A4: កាត់ត្រង់កណ្តាលទំព័រ (148.5មម) · ច្បាប់ទី២ មានគែមលើ (mt) ដូចច្បាប់ទី១ */
+  const st1=A4?'height:'+(148.5-pg.mt)+'mm;padding-bottom:'+pg.mb+'mm':'height:'+hmm+'mm',st2='height:'+(148.5-pg.mb)+'mm;padding-top:'+pg.mt+'mm';
   return scopeList().map(c=>{
     const d=dataOf(c),v=invCfgOf(d),sd=GL.pDate||d.signDate||todayIso(),sp=isoParts(sd);
     const body=`<div class="kh1 moul">ព្រះរាជាណាចក្រកម្ពុជា</div><div class="kh2 moul">ជាតិ សាសនា ព្រះមហាក្សត្រ</div><div class="orn">❖</div>
@@ -1803,8 +1805,8 @@ function docInvite(){
     <tr><td>-</td><td>ពេលម៉ោង៖</td><td>${v.time?esc(v.time):'<span class="dots">..............</span>'}</td></tr>
     <tr><td>-</td><td>ទីកន្លែង៖</td><td>${esc(v.place||schoolName())}</td></tr></table>
     <div class="ivs sg"><div>${esc(lunarOf(sd))}</div><div>${esc(solarTxt(sp))}</div><div class="tt">${esc(dirTitleTxt())}</div><div class="ivst">${gapP('3.4em')}</div><div style="font-weight:700">${dirNameHtml()}</div></div>`;
-    const copy=`<div class="copy" style="height:${hmm}mm"><div class="cin">${body}</div></div>`;
-    return sheet(`<div class="invw">${A4?copy+copy:copy}</div>`,'inv');
+    const cp=st=>`<div class="copy" style="${st}"><div class="cin">${body}</div></div>`;
+    return sheet(`<div class="invw">${A4?cp(st1)+cp(st2):cp(st1)}</div>`,'inv');
   });
 }
 const DOCS={list:docList,letter:docLetter,minutes:docMinutes,chart:docChart,invite:docInvite};
@@ -1939,7 +1941,7 @@ function fitInv(){
   document.querySelectorAll('#pvz .copy').forEach(box=>{
     const c=box.firstElementChild;if(!c)return;
     c.style.transform='';c.style.width='';c.style.removeProperty('--z');let z=1;
-    for(let i=0;i<8;i++){c.style.setProperty('--z',z);c.style.transformOrigin='0 0';c.style.transform=z<1?'scale('+z+')':'';c.style.width=(100/z)+'%';const h=c.scrollHeight*z,t=box.clientHeight-2;if(h<=t)break;z*=t/h*.985}
+    for(let i=0;i<8;i++){c.style.setProperty('--z',z);c.style.transformOrigin='0 0';c.style.transform=z<1?'scale('+z+')':'';c.style.width=(100/z)+'%';const cs=getComputedStyle(box),h=c.scrollHeight*z,t=box.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-2;if(h<=t)break;z*=t/h*.985}
   });
 }
 function unfit(){document.querySelectorAll('.sheet .inner').forEach(i=>{i.style.zoom='';i.style.width='';i.style.removeProperty('--z')})}
