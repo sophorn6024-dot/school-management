@@ -1219,11 +1219,12 @@ function dirNameHtml(){
   const n=((PROF&&PROF.director_name)||'').trim()||GL.page.principal;
   return n?esc(n):DOTS;
 }
+const STAMP_MM=34; /* ទំហំត្រាស្តង់ដា (មម) ដូចគ្នាគ្រប់របាយការណ៍ · មិនរួមតាមការបង្រួមទំព័រ */
 function gapP(h){
   const m=STAMP_META;
   if(!m)return '<div class="gap"'+(h?' style="height:'+h+'"':'')+'></div>';
-  const K=34/m.d,mb=Math.max(0,(m.h-(m.y+m.d))*K);
-  return '<div class="stamp-space" style="margin-bottom:'+mb+'mm"><div class="stamp-circle"><img alt="" src="'+m.url+'" style="width:'+(m.w*K)+'mm;left:'+(-m.x*K)+'mm;top:'+(-m.y*K)+'mm"></div></div>';
+  const K=STAMP_MM/m.d,mb=Math.max(0,(m.h-(m.y+m.d))*K),Z=v=>'calc('+v+'mm / var(--z,1))';
+  return '<div class="stamp-space" style="margin-bottom:'+Z(mb)+'"><div class="stamp-circle" style="width:'+Z(STAMP_MM)+';height:'+Z(STAMP_MM)+'"><img alt="" src="'+m.url+'" style="width:'+Z(m.w*K)+';left:'+Z(-m.x*K)+';top:'+Z(-m.y*K)+'"></div></div>';
 }
 function gapT(h){
   return '<div class="gap"'+(h?' style="height:'+h+'"':'')+'>'+(PROFILE_SIG?'<img alt="" src="'+PROFILE_SIG+'">':'')+'</div>';
@@ -1930,18 +1931,18 @@ function resetSet(){const k={office:GL.page.office,school:GL.page.school,place:G
 function fitAll(){
   const p=GL.page,mm=96/25.4,dm=pgDim(p),wmm=dm[0]-2*p.ms,target=(dm[1]-p.mt-p.mb-2)*mm;
   document.querySelectorAll('.sheet.one .inner').forEach(inn=>{
-    inn.style.zoom='';inn.style.width='';let z=1;
-    for(let i=0;i<8;i++){inn.style.zoom=z;inn.style.width=(wmm/z)+'mm';const h=inn.scrollHeight*z;if(h<=target)break;z*=target/h*.985}
+    inn.style.zoom='';inn.style.width='';inn.style.removeProperty('--z');let z=1;
+    for(let i=0;i<8;i++){inn.style.zoom=z;inn.style.setProperty('--z',z);inn.style.width=(wmm/z)+'mm';const h=inn.scrollHeight*z;if(h<=target)break;z*=target/h*.985}
   });
 }
 function fitInv(){
   document.querySelectorAll('#pvz .copy').forEach(box=>{
     const c=box.firstElementChild;if(!c)return;
-    c.style.transform='';c.style.width='';let z=1;
-    for(let i=0;i<8;i++){c.style.transformOrigin='0 0';c.style.transform=z<1?'scale('+z+')':'';c.style.width=(100/z)+'%';const h=c.scrollHeight*z,t=box.clientHeight-2;if(h<=t)break;z*=t/h*.985}
+    c.style.transform='';c.style.width='';c.style.removeProperty('--z');let z=1;
+    for(let i=0;i<8;i++){c.style.setProperty('--z',z);c.style.transformOrigin='0 0';c.style.transform=z<1?'scale('+z+')':'';c.style.width=(100/z)+'%';const h=c.scrollHeight*z,t=box.clientHeight-2;if(h<=t)break;z*=t/h*.985}
   });
 }
-function unfit(){document.querySelectorAll('.sheet .inner').forEach(i=>{i.style.zoom='';i.style.width=''})}
+function unfit(){document.querySelectorAll('.sheet .inner').forEach(i=>{i.style.zoom='';i.style.width='';i.style.removeProperty('--z')})}
 window.addEventListener('beforeprint',()=>{if($('pv').style.display==='block'){fitAll();fitInv()}});
 window.addEventListener('afterprint',unfit);
 function doPrint(){window.focus();setTimeout(()=>{try{window.print()}catch(e){window.parent.print()}},100)}
@@ -1975,6 +1976,7 @@ async function doPdf(){
       /* ថតពីច្បាប់ចម្លងក្រៅអេក្រង់ ទំហំពិត គ្មាន zoom/scroll/ស្រមោល → ហត្ថលេខា និងត្រា នៅត្រង់កន្លែងដូចក្នុងទំព័រមើលមុន */
       const host=document.createElement('div');host.style.cssText='position:fixed;left:-20000px;top:0;margin:0;padding:0;background:#fff;pointer-events:none';
       const cl=sh.cloneNode(true);cl.style.boxShadow='none';cl.style.margin='0';cl.style.zoom='';host.appendChild(cl);document.body.appendChild(host);
+      if(sh.classList.contains('one')){const inn=cl.querySelector('.inner');if(inn){const _p=GL.page,_mm=96/25.4,_t=(PH-_p.mt-_p.mb-2)*_mm,_w=PW-2*_p.ms;inn.style.zoom='';let _z=1;for(let i=0;i<8;i++){inn.style.transformOrigin='0 0';inn.style.transform=_z<1?'scale('+_z+')':'';inn.style.setProperty('--z',_z);inn.style.width=(_w/_z)+'mm';const _h=inn.scrollHeight*_z;if(_h<=_t)break;_z*=_t/_h*.985}cl.style.height=PH+'mm';cl.style.minHeight='0';cl.style.overflow='hidden'}}
       let c;try{c=await html2canvas(cl,{scale:2.4,backgroundColor:'#fff',useCORS:true,scrollX:0,scrollY:0,x:0,y:0,width:cl.offsetWidth,height:cl.offsetHeight,windowWidth:Math.max(cl.offsetWidth,document.documentElement.clientWidth),windowHeight:Math.max(cl.offsetHeight,document.documentElement.clientHeight),onclone:fixModernColors})}finally{host.remove()}
       const pageH=c.width*PH/PW,one=sh.classList.contains('one');
       const n=one?1:Math.max(1,Math.ceil(c.height/pageH-0.02));
