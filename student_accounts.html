@@ -368,7 +368,7 @@ function drawList(){
       :`<button class="go" onclick="event.stopPropagation();toggle(${s.pk},true)">បើកគណនី</button>`;
     return `<div class="sc2${s.has_account&&s.is_active?'':' off'}" data-pk="${s.pk}" onclick="cardClick(${s.pk})">
       <span class="nn">${toKh(i+1)}</span><span class="ckw"><input type="checkbox" class="ck" value="${s.pk}" onclick="event.stopPropagation();cardSel(this)"></span>
-      ${s.has_account?`<button class="qrb" title="ទាញយករូប QR" onclick="event.stopPropagation();dlQr(${s.pk})">${SVGQR}</button>`:''}
+      ${s.has_account?`<button class="qrb" title="ទាញយករូប QR" onclick="event.stopPropagation();viewQr(${s.pk})">${SVGQR}</button>`:''}
       <div class="av">${av}</div><div class="nm">${esc(nm)}</div><div class="un">${un||'&nbsp;'}</div>${st}${act}
       ${s.has_account?`<button class="mn" title="ជម្រើសផ្សេងៗ" onclick="event.stopPropagation();cardMenu(${s.pk})">⋮</button>`:''}
     </div>`}).join('')||'<div class="empty">រកមិនឃើញសិស្ស</div>';
@@ -553,6 +553,15 @@ async function qrCard(s){
   c.fillStyle='rgba(255,255,255,.9)';fitText(c,(USER&&(USER.teacher_name||USER.username))||'',W/2,H-22,W-40,'400 {s}px '+F,16);
   c.restore();
   return cv.toDataURL('image/png');
+}
+/* មើល QR សិនមុនទាញយក */
+async function viewQr(pk){
+  const s=LIST.find(x=>x.pk===pk);if(!s)return;
+  const u=await qrCard(s);if(!u){uiAlert('❌ មិនអាចបង្កើតរូប QR (ត្រូវការអ៊ីនធឺណិតដើម្បីផ្ទុក library)');return}
+  const bg=document.createElement('div');bg.className='dlg-bg';
+  bg.innerHTML=`<div class="dlg" role="dialog" style="width:min(420px,100%)"><h3>${esc(s.student_name)}</h3><img src="${u}" alt="QR" style="width:100%;max-height:62vh;object-fit:contain;border-radius:12px;margin-top:10px;background:#fff"><div class="acts"><button data-a="x">បិទ</button><button class="pri" data-a="dl">⬇ ទាញយក</button></div></div>`;
+  bg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b&&e.target!==bg)return;const a=b&&b.dataset.a;if(a==='dl')dlData(u,`QR_${safeName(s.username)}_${safeName(s.student_name)}.png`);else bg.remove()});
+  document.body.appendChild(bg);
 }
 async function dlQr(pk){
   const s=LIST.find(x=>x.pk===pk);if(!s)return;
