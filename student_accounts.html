@@ -8,8 +8,8 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
-:root{--bg:#f1f5f9;--card:#fff;--line:#e2e8f0;--text:#0f172a;--muted:#64748b;--ac:#0284c7;--acs:#e0f2fe;--ok:#059669;--oks:#d1fae5;--bad:#e11d48;--bads:#ffe4e6;--warn:#b45309;--warns:#fef3c7;--in:#f8fafc}
-[data-theme=dark]{--bg:#0a1220;--card:#16233a;--line:#24344f;--text:#f1f5f9;--muted:#9aa8bd;--ac:#7dd3fc;--acs:#173a57;--ok:#34d399;--oks:#12392f;--bad:#fb7185;--bads:#3b1420;--warn:#fbbf24;--warns:#3a2c0e;--in:#0f1b30}
+:root{--bg:#f1f5f9;--card:#fff;--line:#e2e8f0;--text:#0f172a;--muted:#64748b;--ac:var(--primary,#0284c7);--acs:var(--primary-soft,#e0f2fe);--ok:#059669;--oks:#d1fae5;--bad:#e11d48;--bads:#ffe4e6;--warn:#b45309;--warns:#fef3c7;--in:#f8fafc}
+[data-theme=dark]{--bg:#0a1220;--card:#16233a;--line:#24344f;--text:#f1f5f9;--muted:#9aa8bd;--ac:var(--primary,#7dd3fc);--acs:var(--primary-soft,#173a57);--ok:#34d399;--oks:#12392f;--bad:#fb7185;--bads:#3b1420;--warn:#fbbf24;--warns:#3a2c0e;--in:#0f1b30}
 *{box-sizing:border-box}html{color-scheme:light}[data-theme=dark]{color-scheme:dark}
 body{margin:0;background:var(--bg);color:var(--text);font-family:'Battambang',system-ui,sans-serif;font-size:14.5px;line-height:1.55}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -235,7 +235,14 @@ let USER=null;try{USER=JSON.parse(localStorage.getItem('krou_supabase_user')||'n
 const IS_ADMIN=!!USER&&String(USER.role||'').toLowerCase().trim()==='admin';
 const cg=g=>String(g||'').replace(/^ថ្នាក់ទី\s*/,'').trim();
 let PW=(function(){try{return localStorage.getItem('krou_pw')||null}catch(e){return null}})(),LIST=[],GEN={},authCb=null;
-try{document.documentElement.setAttribute('data-theme',localStorage.getItem('krou_theme_manual')==='dark'?'dark':'light')}catch(e){}
+/* theme + ពណ៌ ទទួលពីទំព័រមេ (index): data-theme, --primary, --primary-hover, --primary-soft */
+function applyThemeMsg(t,d){
+  const r=document.documentElement;
+  r.setAttribute('data-theme',t==='dark'?'dark':'light');
+  if(d){if(d.primary)r.style.setProperty('--primary',d.primary);if(d.primaryHover){r.style.setProperty('--primary-hover',d.primaryHover);r.style.setProperty('--primary-dark',d.primaryHover)}if(d.primarySoft)r.style.setProperty('--primary-soft',d.primarySoft)}
+}
+try{let t=localStorage.getItem('krou_theme_manual');if(localStorage.getItem('krou_theme_auto')==='1'){const h=new Date().getHours();t=(h>=6&&h<18)?'light':'dark'}document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light')}catch(e){}
+window.addEventListener('storage',e=>{if(e.key==='krou_theme_manual'&&e.newValue)applyThemeMsg(e.newValue)});
 function goBack(){try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'NAVIGATE',page:'reportsHub'},'*');return}}catch(e){}history.length>1?history.back():location.href='index.html'}
 
 /* ── ផ្ទៀងផ្ទាត់ ── */
@@ -386,7 +393,7 @@ function enterAcc(pk){
   const s=LIST.find(x=>x.pk===pk);if(!s)return;
   askEnterPw(s);
 }
-/* ចូលគណនីសិស្ស = វាយពាក្យសម្ងាត់ «របស់សិស្ស» → student_login → ចាប់ session → បើកទំព័រសិស្សក្នុងផ្ទាំងថ្មី */
+/* ចូលគណនីសិស្ស = វាយពាក្យសម្ងាត់ «របស់សិស្ស» → student_login → ចាប់ session → ជំនួសទំព័រ index ដោយទំព័រសិស្ស */
 function askEnterPw(st){
   const uname=st.username||st.student_id||'';
   const bg=document.createElement('div');bg.className='dlg-bg';
@@ -396,15 +403,14 @@ function askEnterPw(st){
   const go=async()=>{
     const p=inp.value;if(!p){inp.focus();return}
     ok.disabled=true;er.textContent='';
-    let w=null;try{w=window.open('about:blank','_blank')}catch(e){}   /* បើកផ្ទាំងភ្លាមក្នុង gesture (ដូច index) */
-    const fail=m=>{if(w)try{w.close()}catch(e){}er.textContent=m;ok.disabled=false};
+    const fail=m=>{er.textContent=m;ok.disabled=false};
     try{
       const {data,error}=await SB.rpc('student_login',{p_username:uname,p_password:p});if(error)throw error;
       if(!data||data.error||!data.token){fail(data&&data.error==='locked'?'ព្យាយាមច្រើនដងពេក សូមរង់ចាំ ៥ នាទី':'ពាក្យសម្ងាត់មិនត្រឹមត្រូវ');inp.select();return}
       try{localStorage.setItem('krou_student_session',JSON.stringify({token:data.token}));localStorage.removeItem('krou_student_state')}catch(e){}
-      const u=new URL('student_portal.html',location.href).href;
-      if(w){w.location.href=u;close();return}
-      bg.querySelector('.dlg').innerHTML=`<div class="ic">✅</div><h3>ផ្ទៀងផ្ទាត់ជោគជ័យ</h3><p>សូមចុចប៊ូតុងខាងក្រោម ដើម្បីបើកទំព័រសិស្ស</p><div class="acts"><button data-v="0">បិទ</button><a class="pri" href="${esc(u)}" target="_blank" rel="noopener" style="flex:1;border-radius:14px;padding:11px;font-weight:700;text-decoration:none;background:var(--ac);color:#fff;display:block" onclick="setTimeout(()=>this.closest('.dlg-bg').remove(),200)">បើកទំព័រសិស្ស</a></div>`;
+      /* ជំនួសទំព័រ index ទាំងមូល (មិនបើកផ្ទាំងថ្មី) */
+      const u=new URL('student_portal.html',(window.top&&window.top.location.href)||location.href).href;
+      try{window.top.location.href=u}catch(e){location.href=u}
     }catch(e){fail('កំហុស៖ '+(e.message||e))}
   };
   bg.addEventListener('click',e=>{const b=e.target.closest('button');if(b){if(b.id==='eye')return;b.dataset.v==='1'?go():close()}else if(e.target===bg)close()});
@@ -729,7 +735,7 @@ async function addDoc(){
 }
 async function delDoc(id){if(!await uiConfirm('លុបឯកសារនេះ?',{okText:'លុប'}))return;try{await staff('staff_delete_document',{p_id:id});loadDocs()}catch(e){uiAlert('❌ '+(e.message||e))}}
 
-window.addEventListener('message',e=>{if(e.data&&(e.data.type==='THEME_CHANGE'||e.data.theme)){const t=e.data.theme||e.data;document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light')}});
+window.addEventListener('message',e=>{if(e.data&&e.data.type==='THEME_CHANGE'&&e.data.theme)applyThemeMsg(e.data.theme,e.data)});
 init();
 </script>
 <!-- 🔤 AUTO-SELECT : ប្តូរ <select> ធម្មតា ទៅជាបញ្ជីជ្រើសរើស font Battambang (បញ្ជីរបស់ browser មិនប្រើ font ទំព័រ) -->
@@ -745,7 +751,7 @@ init();
 @keyframes asIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 .as-it{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;font-size:13.5px;font-weight:700;color:#1e293b;cursor:pointer;font-family:'Khmer OS Battambang','Battambang',sans-serif !important;line-height:1.35}
 .as-it:hover{background:#f1f5f9}
-.as-it.on{background:#e0f2fe;color:#0284c7}
+.as-it.on{background:var(--acs);color:var(--ac)}
 .as-it.on::after{content:'✓';font-size:13px}
 .as-it.dis{opacity:.4;pointer-events:none}
 @media print{.as-pop{display:none !important}}
