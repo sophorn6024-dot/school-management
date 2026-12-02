@@ -160,6 +160,12 @@
     [data-theme="dark"] .badge-female { background: rgba(236, 72, 153, 0.18); color: #f9a8d4; }
     [data-theme="dark"] .badge-male { background: rgba(2, 132, 199, 0.2); color: #7dd3fc; }
 
+    .unlock-pop{position:fixed;z-index:100000;display:flex;align-items:center;gap:9px;padding:6px 6px 6px 12px;border-radius:14px;background:#fff;color:#92400e;border:1px solid #f59e0b;box-shadow:0 10px 28px rgba(0,0,0,.2);font-size:13px;font-weight:700;white-space:nowrap;animation:unlockPop .14s ease-out}
+    .unlock-pop button{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border:0;border-radius:10px;background:#f59e0b;color:#fff;font:inherit;cursor:pointer}
+    .unlock-pop button:active{transform:scale(.96)}
+    .unlock-pop button svg{width:16px;height:16px}
+    [data-theme="dark"] .unlock-pop{background:#2a2216;color:#fbbf24;border-color:rgba(245,158,11,.55)}
+    @keyframes unlockPop{from{opacity:0;transform:translateY(4px) scale(.96)}to{opacity:1;transform:none}}
     .lock-hint {
       display: none; align-items: center; gap: 8px; flex-shrink: 0; white-space: nowrap;
       background: #fefce8; border: 1px solid #fde68a; color: #b45309;
@@ -1869,6 +1875,28 @@ body{background:var(--bg)}
       showToast('🔒 តារាងកំពុងចាក់សោ — សូមចុច «បើកសោ» ជាមុនសិន ដើម្បីកែប្រែ!', true);
     }
 
+    let _unlockPop = null, _unlockTimer = 0;
+    function hideUnlockPop() { if (_unlockPop) { _unlockPop.remove(); _unlockPop = null; } clearTimeout(_unlockTimer); }
+    function showUnlockPop(ev, td) {
+      hideUnlockPop();
+      const pop = document.createElement('div');
+      pop.className = 'unlock-pop';
+      pop.innerHTML = '<span>🔒 ជាប់សោ</span><button type="button">' + (typeof SVG_UNLOCK !== 'undefined' ? SVG_UNLOCK : '🔓') + 'បើកសោ</button>';
+      pop.querySelector('button').addEventListener('click', (e) => { e.stopPropagation(); hideUnlockPop(); if (isTableLocked) toggleLockTable(); });
+      document.body.appendChild(pop);
+      const r = td.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
+      const cx = (ev && ev.clientX) ? ev.clientX : r.left + r.width / 2;
+      const left = Math.min(Math.max(8, cx - w / 2), vw - w - 8);
+      let top = r.top - h - 8;
+      if (top < 8) top = Math.min(r.bottom + 8, vh - h - 8);
+      pop.style.left = left + 'px'; pop.style.top = top + 'px';
+      _unlockPop = pop;
+      _unlockTimer = setTimeout(hideUnlockPop, 4500);
+    }
+    document.addEventListener('pointerdown', (e) => { if (_unlockPop && !_unlockPop.contains(e.target)) hideUnlockPop(); }, true);
+    document.addEventListener('scroll', hideUnlockPop, true);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideUnlockPop(); });
+
     function guardLocked() {
       if (isTableLocked) { showLockMessage(); return true; }
       return false;
@@ -1897,6 +1925,7 @@ body{background:var(--bg)}
 
     function toggleLockTable() {
       isTableLocked = !isTableLocked;
+      hideUnlockPop();
       try { localStorage.setItem(LOCK_KEY, isTableLocked ? 'true' : 'false'); } catch (e) {}
       if (isTableLocked) hideBottomNavBar();
       else if (studentsList.some(s => s.isDraft)) showBottomNavBar();
@@ -1918,7 +1947,9 @@ body{background:var(--bg)}
         if (td.querySelector('input, select, .gender-pill, .date-picker-trigger, .btn-save-row-now, .btn-cancel-draft')) {
           e.preventDefault();
           e.stopPropagation();
-          showLockMessage();
+          if (e.type === 'click') showUnlockPop(e, td);
+        } else if (e.type === 'click' && td.textContent.trim()) {
+          showUnlockPop(e, td);
         }
       };
       tbody.addEventListener('mousedown', handler, true);
