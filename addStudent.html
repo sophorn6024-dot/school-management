@@ -1941,7 +1941,7 @@ body{background:var(--bg)}
       const tbody = document.getElementById('tableBody');
       const handler = (e) => {
         if (!isTableLocked) return;
-        if (e.target.closest('.table-photo-box, .action-icons')) return;
+        if (e.target.closest('.table-photo-box, .action-icons, .rowchk')) return;
         const td = e.target.closest('td');
         if (!td) return;
         if (td.querySelector('input, select, .gender-pill, .date-picker-trigger, .btn-save-row-now, .btn-cancel-draft')) {
