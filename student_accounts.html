@@ -78,13 +78,26 @@ th{background:var(--in);color:var(--muted)}.sc{overflow:auto;max-height:60vh}
 .sc2 .go.mk{background:var(--ac);border-color:var(--ac);color:#fff}[data-theme=dark] .sc2 .go.mk{color:#0a1220}
 .sc2 .pill{margin-bottom:8px}
 .sc2.off{opacity:.62}
-.sc2 .mn{position:absolute;right:9px;bottom:9px;width:26px;height:26px;border:0;border-radius:50%;background:none;color:var(--muted);cursor:pointer;font-size:17px;line-height:1;padding:0}
+.sc2 .mn{position:absolute;right:8px;bottom:8px;width:32px;height:32px;border:0;border-radius:50%;background:none;color:var(--muted);cursor:pointer;font-size:17px;line-height:1;padding:0}
 .sc2 .mn:hover{background:var(--in);color:var(--text)}
 .sc2 .ckw{position:absolute;left:10px;top:8px;display:none}.sc2 .ckw input{width:20px;height:20px;accent-color:var(--ac)}
 .selmode .sc2 .ckw{display:block}.selmode .sc2 .nn{display:none}.selmode .sc2 .go,.selmode .sc2 .mn{visibility:hidden}
 .sc2.sel{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac) inset}
 .empty{color:var(--muted);text-align:center;padding:26px 0;grid-column:1/-1}
 @media(max-width:520px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}.sc2{padding:28px 6px 10px;border-radius:18px}.sc2 .av{width:70px;height:70px}.sh .tt b{font-size:17px}}
+/* ម៉ឺនុយសិស្សម្នាក់ៗ */
+.sheetbg{align-items:flex-end}
+.sheet2{width:min(440px,100%);background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:24px 24px 18px 18px;padding:16px 14px 12px;box-shadow:0 30px 80px rgba(0,0,0,.4);animation:dlgP .2s ease-out;margin-bottom:max(0px,env(safe-area-inset-bottom))}
+@media(min-width:600px){.sheetbg{align-items:center}}
+.sheet2 .mh{display:flex;align-items:center;gap:12px;padding:2px 6px 12px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.sheet2 .av2{width:46px;height:46px;border-radius:50%;background:var(--acs);color:var(--ac);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;flex:none}
+.sheet2 .mht{min-width:0}.sheet2 .mht b{display:block;font-size:16px}.sheet2 .mht small{color:var(--muted);font-size:12.5px;font-family:monospace;word-break:break-all}
+.sheet2 .mi{width:100%;display:flex;align-items:center;gap:12px;border:0;background:none;padding:10px 8px;border-radius:14px;cursor:pointer;text-align:left}
+.sheet2 .mi:hover,.sheet2 .mi:active{background:var(--in)}
+.sheet2 .mic{width:40px;height:40px;border-radius:12px;background:var(--in);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:19px;flex:none}
+.sheet2 .mt b{display:block;font-size:14.5px}.sheet2 .mt small{color:var(--muted);font-size:12.5px}
+.sheet2 .mi.dng b{color:var(--bad)}
+.sheet2 .mc{width:100%;margin-top:8px;border:1px solid var(--line);background:var(--in);padding:11px;border-radius:14px;font-weight:700;cursor:pointer}
 /* មើលជាមុនមុនបោះពុម្ព */
 #pv{position:fixed;inset:0;z-index:60000;background:rgba(10,18,32,.6);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:14px}
 .pvbox{background:var(--card);border:1px solid var(--line);border-radius:16px;width:min(980px,100%);max-height:94vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.4)}
@@ -168,15 +181,7 @@ function qrStampLogo(box){
       <input id="srch" class="in srch" placeholder="ស្វែងរកតាមឈ្មោះ ឬ @ឈ្មោះអ្នកប្រើ..." oninput="drawList()">
       <div class="card">
         <div class="row" style="margin-bottom:10px">
-          <button class="btn" id="selBtn" onclick="toggleSel()">☑ ជ្រើសរើស</button>
-          <label class="row hide" id="selAllW" style="gap:5px;font-size:13.5px"><input type="checkbox" id="selAll" onchange="selAllCk(this.checked)"> ទាំងអស់</label>
-          <button class="btn pri" onclick="createMissing()">➕ បង្កើតគណនីសិស្សដែលមិនទាន់មាន</button>
-          <button class="btn" onclick="renameSel()">🔤 ប្ដូរឈ្មោះគណនីទៅអង់គ្លេស (ដែលបានជ្រើស)</button>
-          <button class="btn" onclick="resetSel()">🔑 កំណត់ពាក្យសម្ងាត់ថ្មី (ដែលបានជ្រើស)</button>
-          <button class="btn" onclick="resetQrSel()">♻ QR + ពាក្យសម្ងាត់ថ្មី (ដែលបានជ្រើស)</button>
           <button class="btn" onclick="printSlips()">👁 មើលជាមុន / 🖨 បោះពុម្ពកាត</button>
-          <button class="btn" onclick="dlAllQr()">⬇ QR ទាំងអស់ (PNG)</button>
-          <button class="btn" onclick="csv()">⬇ CSV</button>
         </div>
       </div>
       <div class="grid" id="grid"></div>
@@ -337,12 +342,15 @@ async function loadList(){
   $('grid').innerHTML='<div class="empty">⏳ កំពុងទាញយក...</div>';
   try{LIST=await staff('staff_list_student_accounts',{p_class:c})}catch(e){$('grid').innerHTML=`<div class="empty" style="color:var(--bad)">${esc(e.message)}</div>`;return}
   await loadPhotos();
+  /* បង្កើតគណនីស្វ័យប្រវត្តិ ឱ្យសិស្សដែលមិនទាន់មាន (សិស្សថ្មីមានគណនីមកស្រាប់) */
+  const miss=LIST.filter(x=>!x.has_account).map(x=>x.pk);
+  if(miss.length&&!AUTO[c]){AUTO[c]=1;await setAccounts(miss,false,true);return}
   sortList();
   const n=LIST.filter(x=>x.has_account).length;$('info').textContent=`សិស្ស ${LIST.length} នាក់ · មានគណនី ${n}`;
   drawList();
 }
 /* រូបថតសិស្ស (photo_url) ពី staff_student_list — ផ្គូផ្គងតាម pk */
-let PH=null,SELMODE=false;
+let PH=null;const AUTO={};
 async function loadPhotos(){
   if(PH)return;
   try{const {data}=await stRows();PH={};(data||[]).forEach(r=>{if(r.photo_url)PH[r.id]=r.photo_url})}catch(e){PH=null}
@@ -357,7 +365,6 @@ function drawList(){
   $('usingNm').textContent=USER?(USER.teacher_name||USER.username):'';
   const q=($('srch')?$('srch').value:'').trim().toLowerCase().replace(/^@/,'');
   const rows=LIST.map((s,i)=>({s,i})).filter(({s})=>!q||String(s.student_name||'').toLowerCase().includes(q)||String(s.username||s.student_id||'').toLowerCase().includes(q));
-  $('grid').parentNode.classList.toggle('selmode',SELMODE);
   $('grid').innerHTML=rows.map(({s,i})=>{
     const ph=PH&&PH[s.pk],nm=String(s.student_name||'').trim();
     const av=ph?`<img src="${esc(ph)}" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode('${esc(nm.charAt(0))}'))">`:esc(nm.charAt(0)||'👤');
@@ -367,37 +374,44 @@ function drawList(){
       :s.is_active?`<button class="go" onclick="event.stopPropagation();enterAcc(${s.pk})">${SVGGO} ចូល</button>`
       :`<button class="go" onclick="event.stopPropagation();toggle(${s.pk},true)">បើកគណនី</button>`;
     return `<div class="sc2${s.has_account&&s.is_active?'':' off'}" data-pk="${s.pk}" onclick="cardClick(${s.pk})">
-      <span class="nn">${toKh(i+1)}</span><span class="ckw"><input type="checkbox" class="ck" value="${s.pk}" onclick="event.stopPropagation();cardSel(this)"></span>
-      ${s.has_account?`<button class="qrb" title="ទាញយករូប QR" onclick="event.stopPropagation();viewQr(${s.pk})">${SVGQR}</button>`:''}
+      <span class="nn">${toKh(i+1)}</span>${s.has_account?`<button class="qrb" title="ទាញយករូប QR" onclick="event.stopPropagation();viewQr(${s.pk})">${SVGQR}</button>`:''}
       <div class="av">${av}</div><div class="nm">${esc(nm)}</div><div class="un">${un||'&nbsp;'}</div>${st}${act}
       ${s.has_account?`<button class="mn" title="ជម្រើសផ្សេងៗ" onclick="event.stopPropagation();cardMenu(${s.pk})">⋮</button>`:''}
     </div>`}).join('')||'<div class="empty">រកមិនឃើញសិស្ស</div>';
 }
 function cardClick(pk){
-  if(SELMODE){const c=document.querySelector('.sc2[data-pk="'+pk+'"] .ck');if(c){c.checked=!c.checked;cardSel(c)}return}
   const s=LIST.find(x=>x.pk===pk);if(!s)return;
   if(!s.has_account)return setAccounts([pk],false);
   if(!s.is_active)return toggle(pk,true);
   enterAcc(pk);
 }
-function cardSel(c){c.closest('.sc2').classList.toggle('sel',c.checked)}
-function toggleSel(){
-  SELMODE=!SELMODE;$('selBtn').textContent=SELMODE?'✕ ចេញពីការជ្រើស':'☑ ជ្រើសរើស';$('selAllW').classList.toggle('hide',!SELMODE);
-  if(!SELMODE){$('selAll').checked=false}
-  drawList();
-}
-function selAllCk(v){document.querySelectorAll('.sc2 .ck').forEach(c=>{c.checked=v;cardSel(c)})}
 /* ចូលគណនីសិស្ស = បើកទំព័រសិស្សដោយ QR token របស់គាត់ (ផ្ទាំងថ្មី) */
 function enterAcc(pk){
   const s=LIST.find(x=>x.pk===pk);if(!s)return;
   if(!s.qr_token){uiAlert('សិស្សនេះមិនទាន់មាន QR — សូមចុច «QR + ពាក្យសម្ងាត់ថ្មី» ជាមុន');return}
   window.open(qrUrl(s.qr_token),'_blank');
 }
-async function cardMenu(pk){
+async function resetOne(pk){
   const s=LIST.find(x=>x.pk===pk);if(!s)return;
-  const bg=document.createElement('div');bg.className='dlg-bg';
-  bg.innerHTML=`<div class="dlg" role="dialog"><h3>${esc(s.student_name)}</h3><p>@${esc(s.username||s.student_id||'')}${GEN[pk]?'\nពាក្យសម្ងាត់ដើម៖ '+esc(GEN[pk]):''}</p><div class="acts" style="flex-direction:column"><button data-a="rn">✏️ កែឈ្មោះគណនី</button><button data-a="tg">${s.is_active?'⛔ បិទគណនី':'✅ បើកគណនី'}</button><button data-a="x">បិទ</button></div></div>`;
-  bg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b&&e.target!==bg)return;const a=b&&b.dataset.a;bg.remove();if(a==='rn')renameOne(pk);else if(a==='tg')toggle(pk,!s.is_active)});
+  if(await uiConfirm(`កំណត់ពាក្យសម្ងាត់ចៃដន្យថ្មីឱ្យ «${s.student_name}»? សិស្សត្រូវចូលម្តងទៀត (QR ចាស់នៅប្រើបាន)។`))setAccounts([pk],false);
+}
+async function resetQrOne(pk){
+  const s=LIST.find(x=>x.pk===pk);if(!s)return;
+  if(await uiConfirm(`បង្កើត QR ថ្មី និងពាក្យសម្ងាត់ថ្មីឱ្យ «${s.student_name}»? QR ចាស់នឹងលែងប្រើបាន (ប្រើពេលកាតបាត់)។`))setAccounts([pk],true);
+}
+function cardMenu(pk){
+  const s=LIST.find(x=>x.pk===pk);if(!s)return;
+  const bg=document.createElement('div');bg.className='dlg-bg sheetbg';
+  const it=(a,ic,t,d,cls)=>`<button class="mi ${cls||''}" data-a="${a}"><span class="mic">${ic}</span><span class="mt"><b>${t}</b><small>${d}</small></span></button>`;
+  bg.innerHTML=`<div class="sheet2" role="dialog">
+    <div class="mh"><div class="av2">${esc(String(s.student_name||'').trim().charAt(0))}</div><div class="mht"><b>${esc(s.student_name)}</b><small>@${esc(s.username||s.student_id||'')}${GEN[pk]?' · ពាក្យសម្ងាត់ដើម៖ '+esc(GEN[pk]):''}</small></div></div>
+    ${it('rn','✏️','កែឈ្មោះគណនី','ប្តូរឈ្មោះអ្នកប្រើជាអក្សរអង់គ្លេស')}
+    ${it('pw','🔑','កំណត់ពាក្យសម្ងាត់ថ្មី','ចៃដន្យថ្មី · QR ចាស់នៅប្រើបាន')}
+    ${it('qr','♻️','QR + ពាក្យសម្ងាត់ថ្មី','QR ចាស់លែងប្រើបាន (ពេលកាតបាត់)')}
+    ${s.is_active?it('tg','⛔','បិទគណនី','សិស្សមិនអាចចូលបានទេ','dng'):it('tg','✅','បើកគណនី','អនុញ្ញាតឱ្យសិស្សចូលវិញ')}
+    <button class="mc" data-a="x">បិទ</button></div>`;
+  bg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b&&e.target!==bg)return;const a=b&&b.dataset.a;bg.remove();
+    if(a==='rn')renameOne(pk);else if(a==='pw')resetOne(pk);else if(a==='qr')resetQrOne(pk);else if(a==='tg')toggle(pk,!s.is_active)});
   document.body.appendChild(bg);
 }
 function genPw(){const A='abcdefghjkmnpqrstuvwxyz23456789';const b=new Uint32Array(8);crypto.getRandomValues(b);return [...b].map(x=>A[x%A.length]).join('')}
@@ -470,15 +484,15 @@ function pickNames(pks){
   });
   return out;
 }
-async function setAccounts(pks,resetQr){
+async function setAccounts(pks,resetQr,quiet){
   if(!pks.length){uiAlert('មិនមានសិស្សត្រូវធ្វើ');return}
   const nm=pickNames(pks.filter(pk=>{const x=LIST.find(z=>z.pk===pk);return x&&!x.has_account}));
   const items=pks.map(pk=>({pk,password:genPw(),...(nm[pk]?{username:nm[pk]}:{})}));
   try{
     const r=await staff('staff_set_student_accounts',{p_items:items,p_reset_qr:!!resetQr});
-    if(r.error){uiAlert('❌ '+r.error);return}
+    if(r.error){if(!quiet)uiAlert('❌ '+r.error);return}
     items.forEach(i=>GEN[i.pk]=i.password);
-    uiAlert(`✅ បានកំណត់គណនី ${r.ok} នាក់ (ឈ្មោះគណនី = ឈ្មោះសិស្សជាអក្សរអង់គ្លេស, ពាក្យសម្ងាត់ចៃដន្យ)\nសិស្សចូលតាម QR បាន។ សូមបោះពុម្ពកាត ឬទាញ QR/CSV ឥឡូវនេះ ព្រោះពាក្យសម្ងាត់មិនបង្ហាញម្តងទៀតទេ (QR អាចបោះពុម្ពឡើងវិញបានជានិច្ច)។`+(r.skipped?`\n⚠️ រំលង ${r.skipped} នាក់ — គ្មានអត្តលេខ ឬគ្មានសិទ្ធិ`:'')+(r.duplicates?`\n⚠️ រំលង ${r.duplicates} នាក់ — អត្តលេខស្ទួនគ្នា សូមកែក្នុងព័ត៌មានសិស្ស`:''));
+    if(!quiet)uiAlert(`✅ បានកំណត់គណនី ${r.ok} នាក់ (ឈ្មោះគណនី = ឈ្មោះសិស្សជាអក្សរអង់គ្លេស, ពាក្យសម្ងាត់ចៃដន្យ)\nសិស្សចូលតាម QR បាន។ សូមបោះពុម្ពកាត ឬទាញ QR/CSV ឥឡូវនេះ ព្រោះពាក្យសម្ងាត់មិនបង្ហាញម្តងទៀតទេ (QR អាចបោះពុម្ពឡើងវិញបានជានិច្ច)។`+(r.skipped?`\n⚠️ រំលង ${r.skipped} នាក់ — គ្មានអត្តលេខ ឬគ្មានសិទ្ធិ`:'')+(r.duplicates?`\n⚠️ រំលង ${r.duplicates} នាក់ — អត្តលេខស្ទួនគ្នា សូមកែក្នុងព័ត៌មានសិស្ស`:''));
     await loadList();
   }catch(e){uiAlert('❌ '+(e.message||e))}
 }
