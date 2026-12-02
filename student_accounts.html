@@ -584,9 +584,22 @@ async function renameSel(){
     uiAlert(`✅ បានប្តូរឈ្មោះគណនី ${r.ok} នាក់`+(r.skipped?` (រំលង ${r.skipped})`:''));await loadList()}
   catch(e){uiAlert('❌ '+(e.message||e))}
 }
+/* ប្រអប់កែឈ្មោះគណនី (ជំនួស prompt ដើមរបស់ browser) */
+function askName(st){
+  return new Promise(res=>{
+    const bg=document.createElement('div');bg.className='dlg-bg';
+    bg.innerHTML=`<div class="dlg" role="dialog"><div class="ic">✏️</div><h3>កែឈ្មោះគណនី</h3><p>${esc(st.student_name)}</p><input id="nmIn" class="in" style="width:100%;margin-top:14px;text-align:center;font-family:monospace;font-size:16px;padding:11px" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(st.username||'')}"><small id="nmEr" style="display:block;min-height:20px;margin-top:6px;color:var(--muted);font-size:12.5px">អក្សរអង់គ្លេស a-z លេខ . _ - យ៉ាងតិច ៣ តួ</small><div class="acts" style="margin-top:12px"><button data-v="0">បោះបង់</button><button class="pri" data-v="1">រក្សាទុក</button></div></div>`;
+    const inp=bg.querySelector('#nmIn'),er=bg.querySelector('#nmEr');
+    const done=v=>{bg.remove();res(v)};
+    const ok=()=>{const v=inp.value.trim().toLowerCase();if(!/^[a-z0-9._-]{3,}$/.test(v)){er.style.color='var(--bad)';er.textContent='ឈ្មោះមិនត្រឹមត្រូវ — a-z, 0-9, . _ - យ៉ាងតិច ៣ តួ';inp.focus();return}done(v)};
+    bg.addEventListener('click',e=>{const b=e.target.closest('button');if(b){b.dataset.v==='1'?ok():done(null)}else if(e.target===bg)done(null)});
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter')ok();if(e.key==='Escape')done(null)});
+    document.body.appendChild(bg);inp.focus();inp.select();
+  });
+}
 async function renameOne(pk){
   const s=LIST.find(x=>x.pk===pk);if(!s)return;
-  const v=prompt('ឈ្មោះគណនីថ្មីសម្រាប់ '+s.student_name+'\n(អក្សរអង់គ្លេស a-z លេខ . _ - យ៉ាងតិច ៣ តួ)',s.username||'');
+  const v=await askName(s);
   if(v===null)return;
   try{const r=await staff('staff_rename_student_accounts',{p_items:[{pk,username:v}]});
     if(r.error){uiAlert('❌ '+r.error);return}
