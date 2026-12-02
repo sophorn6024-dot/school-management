@@ -56,6 +56,35 @@ th{background:var(--in);color:var(--muted)}.sc{overflow:auto;max-height:60vh}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:50;padding:14px}
 .modal .box{background:var(--card);border-radius:16px;padding:18px;width:100%;max-width:360px}
 .hide{display:none!important}
+/* កាតសិស្ស */
+.sh{display:flex;align-items:center;gap:14px}
+.sh .ico{width:54px;height:54px;border-radius:16px;background:var(--in);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:24px;flex:none}
+.sh .tt{flex:1;min-width:0}.sh .tt b{display:block;font-size:19px;line-height:1.3}.sh .tt small{color:var(--muted);font-size:13px}
+.sh .cnt{background:var(--in);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;white-space:nowrap}
+.sh+.using{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);color:var(--muted);font-size:13.5px}.using b{color:var(--text)}
+.srch{width:100%;margin-bottom:12px;padding:12px 16px;border-radius:14px;font-size:14.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.sc2{position:relative;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:30px 10px 12px;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;transition:transform .12s,box-shadow .12s,border-color .12s}
+.sc2:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(15,23,42,.1);border-color:var(--ac)}
+.sc2 .nn{position:absolute;left:12px;top:9px;color:var(--muted);font-size:12.5px;font-weight:700;background:none;padding:0}
+.sc2 .qrb{position:absolute;right:9px;top:9px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text);padding:0}
+.sc2 .qrb:hover{border-color:var(--ac);color:var(--ac)}.sc2 .qrb svg{width:18px;height:18px}
+.sc2 .av{width:80px;height:80px;border-radius:50%;border:3px solid var(--line);box-shadow:0 0 0 3px var(--in);background:var(--acs);color:var(--ac);display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700;overflow:hidden;margin:6px 0 8px}
+.sc2 .av img{width:100%;height:100%;object-fit:cover;display:block}
+.sc2 .nm{font-weight:700;font-size:15.5px;line-height:1.35;word-break:break-word}
+.sc2 .un{color:var(--muted);font-size:12.5px;font-family:monospace;margin-bottom:8px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc2 .go{border:0;background:var(--in);color:var(--text);border-radius:999px;padding:8px 22px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line)}
+.sc2 .go:hover{background:var(--ac);border-color:var(--ac);color:#fff}[data-theme=dark] .sc2 .go:hover{color:#0a1220}
+.sc2 .go.mk{background:var(--ac);border-color:var(--ac);color:#fff}[data-theme=dark] .sc2 .go.mk{color:#0a1220}
+.sc2 .pill{margin-bottom:8px}
+.sc2.off{opacity:.62}
+.sc2 .mn{position:absolute;right:9px;bottom:9px;width:26px;height:26px;border:0;border-radius:50%;background:none;color:var(--muted);cursor:pointer;font-size:17px;line-height:1;padding:0}
+.sc2 .mn:hover{background:var(--in);color:var(--text)}
+.sc2 .ckw{position:absolute;left:10px;top:8px;display:none}.sc2 .ckw input{width:20px;height:20px;accent-color:var(--ac)}
+.selmode .sc2 .ckw{display:block}.selmode .sc2 .nn{display:none}.selmode .sc2 .go,.selmode .sc2 .mn{visibility:hidden}
+.sc2.sel{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac) inset}
+.empty{color:var(--muted);text-align:center;padding:26px 0;grid-column:1/-1}
+@media(max-width:520px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}.sc2{padding:28px 6px 10px;border-radius:18px}.sc2 .av{width:70px;height:70px}.sh .tt b{font-size:17px}}
 /* មើលជាមុនមុនបោះពុម្ព */
 #pv{position:fixed;inset:0;z-index:60000;background:rgba(10,18,32,.6);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:14px}
 .pvbox{background:var(--card);border:1px solid var(--line);border-radius:16px;width:min(980px,100%);max-height:94vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.4)}
@@ -133,7 +162,14 @@ function qrStampLogo(box){
     <!-- គណនី -->
     <div id="p1">
       <div class="card">
+        <div class="sh"><div class="ico">👤</div><div class="tt"><b id="shCls">—</b><small>ចុចលើសិស្ស ដើម្បីចូលគណនីរបស់គាត់</small></div><span class="cnt" id="shCnt"></span></div>
+        <div class="using">កំពុងប្រើគណនី៖ <b id="usingNm"></b></div>
+      </div>
+      <input id="srch" class="in srch" placeholder="ស្វែងរកតាមឈ្មោះ ឬ @ឈ្មោះអ្នកប្រើ..." oninput="drawList()">
+      <div class="card">
         <div class="row" style="margin-bottom:10px">
+          <button class="btn" id="selBtn" onclick="toggleSel()">☑ ជ្រើសរើស</button>
+          <label class="row hide" id="selAllW" style="gap:5px;font-size:13.5px"><input type="checkbox" id="selAll" onchange="selAllCk(this.checked)"> ទាំងអស់</label>
           <button class="btn pri" onclick="createMissing()">➕ បង្កើតគណនីសិស្សដែលមិនទាន់មាន</button>
           <button class="btn" onclick="renameSel()">🔤 ប្ដូរឈ្មោះគណនីទៅអង់គ្លេស (ដែលបានជ្រើស)</button>
           <button class="btn" onclick="resetSel()">🔑 កំណត់ពាក្យសម្ងាត់ថ្មី (ដែលបានជ្រើស)</button>
@@ -142,8 +178,8 @@ function qrStampLogo(box){
           <button class="btn" onclick="dlAllQr()">⬇ QR ទាំងអស់ (PNG)</button>
           <button class="btn" onclick="csv()">⬇ CSV</button>
         </div>
-        <div class="sc"><table id="tbl"></table></div>
       </div>
+      <div class="grid" id="grid"></div>
     </div>
 
     <!-- ឯកសារ -->
@@ -298,18 +334,71 @@ function sortList(){
 }
 async function loadList(){
   const c=$('cls').value;if(!c)return;
-  $('tbl').innerHTML='<tr><td>⏳ កំពុងទាញយក...</td></tr>';
-  try{LIST=await staff('staff_list_student_accounts',{p_class:c})}catch(e){$('tbl').innerHTML=`<tr><td style="color:var(--bad)">${esc(e.message)}</td></tr>`;return}
+  $('grid').innerHTML='<div class="empty">⏳ កំពុងទាញយក...</div>';
+  try{LIST=await staff('staff_list_student_accounts',{p_class:c})}catch(e){$('grid').innerHTML=`<div class="empty" style="color:var(--bad)">${esc(e.message)}</div>`;return}
+  await loadPhotos();
   sortList();
   const n=LIST.filter(x=>x.has_account).length;$('info').textContent=`សិស្ស ${LIST.length} នាក់ · មានគណនី ${n}`;
   drawList();
 }
+/* រូបថតសិស្ស (photo_url) ពី staff_student_list — ផ្គូផ្គងតាម pk */
+let PH=null,SELMODE=false;
+async function loadPhotos(){
+  if(PH)return;
+  try{const {data}=await stRows();PH={};(data||[]).forEach(r=>{if(r.photo_url)PH[r.id]=r.photo_url})}catch(e){PH=null}
+}
+const SVGQR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v1M14 20h1M18 18h3v3h-3z"/></svg>';
+const SVGGO='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>';
+const toKh=n=>String(n).replace(/[0-9]/g,d=>'០១២៣៤៥៦៧៨៩'[d]);
 function drawList(){
-  $('tbl').innerHTML=`<tr><th><input type="checkbox" onchange="document.querySelectorAll('.ck').forEach(c=>c.checked=this.checked)"></th><th>#</th><th>ឈ្មោះ</th><th>ភេទ</th><th>ឈ្មោះគណនី (អង់គ្លេស)</th><th>ស្ថានភាព</th><th>ពាក្យសម្ងាត់ដើម</th><th>ចូលចុងក្រោយ</th><th></th></tr>`+
-  LIST.map((s,i)=>`<tr><td><input type="checkbox" class="ck" value="${s.pk}"></td><td>${i+1}</td><td>${esc(s.student_name)}</td><td>${esc(s.gender||'')}</td><td style="font-family:monospace">${esc(s.username||s.student_id||'—')}${s.has_account?` <button class="btn" onclick="renameOne(${s.pk})" title="កែឈ្មោះគណនី">✏️</button>`:''}</td>
-   <td>${!s.has_account?'<span class="pill gr">គ្មានគណនី</span>':!s.is_active?'<span class="pill no">បិទ</span>':s.must_change?'<span class="pill wn">រង់ចាំប្តូរ PW</span>':'<span class="pill ok">ដំណើរការ</span>'}</td>
-   <td style="font-family:monospace">${esc(GEN[s.pk]||'')}</td><td>${s.last_login?new Date(s.last_login).toLocaleDateString('en-GB'):'—'}</td>
-   <td>${s.has_account?`<button class="btn" onclick="dlQr(${s.pk})" title="ទាញយករូប QR">⬇ QR</button> <button class="btn ${s.is_active?'bad':''}" onclick="toggle(${s.pk},${!s.is_active})">${s.is_active?'បិទ':'បើក'}</button>`:''}</td></tr>`).join('');
+  const cl=$('cls').value||'';
+  $('shCls').textContent='ថ្នាក់ទី'+toKh(cl);
+  $('shCnt').textContent=toKh(LIST.length)+' នាក់';
+  $('usingNm').textContent=USER?(USER.teacher_name||USER.username):'';
+  const q=($('srch')?$('srch').value:'').trim().toLowerCase().replace(/^@/,'');
+  const rows=LIST.map((s,i)=>({s,i})).filter(({s})=>!q||String(s.student_name||'').toLowerCase().includes(q)||String(s.username||s.student_id||'').toLowerCase().includes(q));
+  $('grid').parentNode.classList.toggle('selmode',SELMODE);
+  $('grid').innerHTML=rows.map(({s,i})=>{
+    const ph=PH&&PH[s.pk],nm=String(s.student_name||'').trim();
+    const av=ph?`<img src="${esc(ph)}" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode('${esc(nm.charAt(0))}'))">`:esc(nm.charAt(0)||'👤');
+    const un=s.has_account?'@'+esc(s.username||s.student_id||''):'';
+    const st=!s.has_account?'<span class="pill gr">គ្មានគណនី</span>':!s.is_active?'<span class="pill no">បិទ</span>':s.must_change?'<span class="pill wn">រង់ចាំប្តូរ PW</span>':'';
+    const act=!s.has_account?`<button class="go mk" onclick="event.stopPropagation();setAccounts([${s.pk}],false)">➕ បង្កើតគណនី</button>`
+      :s.is_active?`<button class="go" onclick="event.stopPropagation();enterAcc(${s.pk})">${SVGGO} ចូល</button>`
+      :`<button class="go" onclick="event.stopPropagation();toggle(${s.pk},true)">បើកគណនី</button>`;
+    return `<div class="sc2${s.has_account&&s.is_active?'':' off'}" data-pk="${s.pk}" onclick="cardClick(${s.pk})">
+      <span class="nn">${toKh(i+1)}</span><span class="ckw"><input type="checkbox" class="ck" value="${s.pk}" onclick="event.stopPropagation();cardSel(this)"></span>
+      ${s.has_account?`<button class="qrb" title="ទាញយករូប QR" onclick="event.stopPropagation();dlQr(${s.pk})">${SVGQR}</button>`:''}
+      <div class="av">${av}</div><div class="nm">${esc(nm)}</div><div class="un">${un||'&nbsp;'}</div>${st}${act}
+      ${s.has_account?`<button class="mn" title="ជម្រើសផ្សេងៗ" onclick="event.stopPropagation();cardMenu(${s.pk})">⋮</button>`:''}
+    </div>`}).join('')||'<div class="empty">រកមិនឃើញសិស្ស</div>';
+}
+function cardClick(pk){
+  if(SELMODE){const c=document.querySelector('.sc2[data-pk="'+pk+'"] .ck');if(c){c.checked=!c.checked;cardSel(c)}return}
+  const s=LIST.find(x=>x.pk===pk);if(!s)return;
+  if(!s.has_account)return setAccounts([pk],false);
+  if(!s.is_active)return toggle(pk,true);
+  enterAcc(pk);
+}
+function cardSel(c){c.closest('.sc2').classList.toggle('sel',c.checked)}
+function toggleSel(){
+  SELMODE=!SELMODE;$('selBtn').textContent=SELMODE?'✕ ចេញពីការជ្រើស':'☑ ជ្រើសរើស';$('selAllW').classList.toggle('hide',!SELMODE);
+  if(!SELMODE){$('selAll').checked=false}
+  drawList();
+}
+function selAllCk(v){document.querySelectorAll('.sc2 .ck').forEach(c=>{c.checked=v;cardSel(c)})}
+/* ចូលគណនីសិស្ស = បើកទំព័រសិស្សដោយ QR token របស់គាត់ (ផ្ទាំងថ្មី) */
+function enterAcc(pk){
+  const s=LIST.find(x=>x.pk===pk);if(!s)return;
+  if(!s.qr_token){uiAlert('សិស្សនេះមិនទាន់មាន QR — សូមចុច «QR + ពាក្យសម្ងាត់ថ្មី» ជាមុន');return}
+  window.open(qrUrl(s.qr_token),'_blank');
+}
+async function cardMenu(pk){
+  const s=LIST.find(x=>x.pk===pk);if(!s)return;
+  const bg=document.createElement('div');bg.className='dlg-bg';
+  bg.innerHTML=`<div class="dlg" role="dialog"><h3>${esc(s.student_name)}</h3><p>@${esc(s.username||s.student_id||'')}${GEN[pk]?'\nពាក្យសម្ងាត់ដើម៖ '+esc(GEN[pk]):''}</p><div class="acts" style="flex-direction:column"><button data-a="rn">✏️ កែឈ្មោះគណនី</button><button data-a="tg">${s.is_active?'⛔ បិទគណនី':'✅ បើកគណនី'}</button><button data-a="x">បិទ</button></div></div>`;
+  bg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b&&e.target!==bg)return;const a=b&&b.dataset.a;bg.remove();if(a==='rn')renameOne(pk);else if(a==='tg')toggle(pk,!s.is_active)});
+  document.body.appendChild(bg);
 }
 function genPw(){const A='abcdefghjkmnpqrstuvwxyz23456789';const b=new Uint32Array(8);crypto.getRandomValues(b);return [...b].map(x=>A[x%A.length]).join('')}
 /* ===== ខ្មែរ → អក្សរឡាតាំង (ប្រហាក់ប្រហែល UNGEGN) ===== */
