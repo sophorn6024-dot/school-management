@@ -384,32 +384,33 @@ function cardClick(pk){
 /* ចូលគណនីសិស្ស = បើកទំព័រសិស្សដោយ QR token របស់គាត់ (ផ្ទាំងថ្មី) */
 function enterAcc(pk){
   const s=LIST.find(x=>x.pk===pk);if(!s)return;
-  if(!s.qr_token){uiAlert('សិស្សនេះមិនទាន់មាន QR — សូមចុចជម្រើស ⋮ ហើយជ្រើស «QR + ពាក្យសម្ងាត់ថ្មី» ជាមុន');return}
-  askEnterPw(s,qrUrl(s.qr_token));
+  askEnterPw(s);
 }
-/* ត្រូវវាយពាក្យសម្ងាត់របស់គ្រូ/Admin រាល់ពេលចូលគណនីសិស្ស (ផ្ទៀងផ្ទាត់ម្តងៗ មិនចាំ) */
-function askEnterPw(st,url){
-  return new Promise(res=>{
-    const bg=document.createElement('div');bg.className='dlg-bg';
-    bg.innerHTML=`<div class="dlg" role="dialog"><div class="ic">🔐</div><h3>បញ្ជាក់មុនចូលគណនីសិស្ស</h3><p>ចូលគណនី «${esc(st.student_name)}»\nសូមវាយពាក្យសម្ងាត់របស់អ្នក</p><div style="position:relative;margin-top:14px"><input id="epw" type="password" class="in" style="width:100%;text-align:center;font-size:16px;padding:11px 46px" autocomplete="current-password" placeholder="ពាក្យសម្ងាត់"><button type="button" id="eye" title="បង្ហាញ/លាក់ពាក្យសម្ងាត់" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;background:none;cursor:pointer;font-size:19px;padding:0;color:var(--muted)">👁</button></div><small id="eer" style="display:block;min-height:20px;margin-top:6px;color:var(--bad);font-size:12.5px"></small><div class="acts" style="margin-top:10px"><button data-v="0">បោះបង់</button><button class="pri" data-v="1">ចូល</button></div></div>`;
-    const inp=bg.querySelector('#epw'),er=bg.querySelector('#eer'),ok=bg.querySelector('.pri');
-    const done=v=>{bg.remove();res(v)};
-    const go=async()=>{
-      const p=inp.value;if(!p){inp.focus();return}
-      ok.disabled=true;er.textContent='';
-      try{const {data,error}=await SB.rpc('app_login',{p_username:USER.username,p_password:p});if(error)throw error;
-        if(!data){er.textContent='ពាក្យសម្ងាត់មិនត្រឹមត្រូវ';ok.disabled=false;inp.select();return}
-        let w=null;try{w=window.open(url,'_blank')}catch(e){}
-        if(w){done(true);return}
-        /* បើ browser រារាំង popup → បង្ហាញតំណឱ្យចុចផ្ទាល់ */
-        bg.querySelector('.dlg').innerHTML=`<div class="ic">✅</div><h3>ផ្ទៀងផ្ទាត់ជោគជ័យ</h3><p>សូមចុចប៊ូតុងខាងក្រោម ដើម្បីបើកទំព័រសិស្ស</p><div class="acts"><button data-v="0">បិទ</button><a class="pri" href="${esc(url)}" target="_blank" rel="noopener" style="flex:1;border-radius:14px;padding:11px;font-weight:700;text-decoration:none;background:var(--ac);color:#fff;display:block" onclick="setTimeout(()=>this.closest('.dlg-bg').remove(),200)">បើកទំព័រសិស្ស</a></div>`}
-      catch(e){er.textContent='កំហុស៖ '+(e.message||e);ok.disabled=false}
-    };
-    bg.addEventListener('click',e=>{const b=e.target.closest('button');if(b){if(b.id==='eye')return;b.dataset.v==='1'?go():done(false)}else if(e.target===bg)done(false)});
-    inp.addEventListener('keydown',e=>{if(e.key==='Enter')go();if(e.key==='Escape')done(false)});
-    bg.querySelector('#eye').addEventListener('click',e=>{e.stopPropagation();const sh=inp.type==='password';inp.type=sh?'text':'password';e.currentTarget.textContent=sh?'🙈':'👁';inp.focus()});
-    document.body.appendChild(bg);inp.focus();
-  });
+/* ចូលគណនីសិស្ស = វាយពាក្យសម្ងាត់ «របស់សិស្ស» → student_login → ចាប់ session → បើកទំព័រសិស្សក្នុងផ្ទាំងថ្មី */
+function askEnterPw(st){
+  const uname=st.username||st.student_id||'';
+  const bg=document.createElement('div');bg.className='dlg-bg';
+  bg.innerHTML=`<div class="dlg" role="dialog"><div class="ic">🔐</div><h3>ចូលគណនីសិស្ស</h3><p>${esc(st.student_name)}\n@${esc(uname)}\nសូមវាយពាក្យសម្ងាត់របស់សិស្ស</p><div style="position:relative;margin-top:14px"><input id="epw" type="password" class="in" style="width:100%;text-align:center;font-size:16px;padding:11px 46px" autocomplete="off" placeholder="ពាក្យសម្ងាត់សិស្ស"><button type="button" id="eye" title="បង្ហាញ/លាក់ពាក្យសម្ងាត់" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;background:none;cursor:pointer;font-size:19px;padding:0;color:var(--muted)">👁</button></div><small id="eer" style="display:block;min-height:20px;margin-top:6px;color:var(--bad);font-size:12.5px"></small><div class="acts" style="margin-top:10px"><button data-v="0">បោះបង់</button><button class="pri" data-v="1">ចូល</button></div></div>`;
+  const inp=bg.querySelector('#epw'),er=bg.querySelector('#eer'),ok=bg.querySelector('.pri');
+  const close=()=>bg.remove();
+  const go=async()=>{
+    const p=inp.value;if(!p){inp.focus();return}
+    ok.disabled=true;er.textContent='';
+    let w=null;try{w=window.open('about:blank','_blank')}catch(e){}   /* បើកផ្ទាំងភ្លាមក្នុង gesture (ដូច index) */
+    const fail=m=>{if(w)try{w.close()}catch(e){}er.textContent=m;ok.disabled=false};
+    try{
+      const {data,error}=await SB.rpc('student_login',{p_username:uname,p_password:p});if(error)throw error;
+      if(!data||data.error||!data.token){fail(data&&data.error==='locked'?'ព្យាយាមច្រើនដងពេក សូមរង់ចាំ ៥ នាទី':'ពាក្យសម្ងាត់មិនត្រឹមត្រូវ');inp.select();return}
+      try{localStorage.setItem('krou_student_session',JSON.stringify({token:data.token}));localStorage.removeItem('krou_student_state')}catch(e){}
+      const u=new URL('student_portal.html',location.href).href;
+      if(w){w.location.href=u;close();return}
+      bg.querySelector('.dlg').innerHTML=`<div class="ic">✅</div><h3>ផ្ទៀងផ្ទាត់ជោគជ័យ</h3><p>សូមចុចប៊ូតុងខាងក្រោម ដើម្បីបើកទំព័រសិស្ស</p><div class="acts"><button data-v="0">បិទ</button><a class="pri" href="${esc(u)}" target="_blank" rel="noopener" style="flex:1;border-radius:14px;padding:11px;font-weight:700;text-decoration:none;background:var(--ac);color:#fff;display:block" onclick="setTimeout(()=>this.closest('.dlg-bg').remove(),200)">បើកទំព័រសិស្ស</a></div>`;
+    }catch(e){fail('កំហុស៖ '+(e.message||e))}
+  };
+  bg.addEventListener('click',e=>{const b=e.target.closest('button');if(b){if(b.id==='eye')return;b.dataset.v==='1'?go():close()}else if(e.target===bg)close()});
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')go();if(e.key==='Escape')close()});
+  bg.querySelector('#eye').addEventListener('click',e=>{e.stopPropagation();const sh=inp.type==='password';inp.type=sh?'text':'password';e.currentTarget.textContent=sh?'🙈':'👁';inp.focus()});
+  document.body.appendChild(bg);inp.focus();
 }
 async function resetOne(pk){
   const s=LIST.find(x=>x.pk===pk);if(!s)return;
