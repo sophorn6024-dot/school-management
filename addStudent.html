@@ -3079,13 +3079,22 @@ body{background:var(--bg)}
       }
     }
 
+    /* ក្បាលជួរ Excel — ប្រើរួមគ្នាទាំង «គំរូ» និង «ទាញយក» ដើម្បីឱ្យដូចគ្នា ហើយនាំចូលវិញបាន */
+    const XL_HEADERS = ["អត្តលេខ", "គោត្តនាម", "នាម", "ភេទ", "ថ្ងៃកំណើត", "ទូរស័ព្ទ", "ទីកន្លែងកំណើត (ភូមិ, ឃុំ, ស្រុក, ខេត្ត)", "អាសយដ្ឋាន (ភូមិ, ឃុំ, ស្រុក, ខេត្ត)", "ឈ្មោះឪពុក", "មុខរបរឪពុក", "ឈ្មោះម្តាយ", "មុខរបរម្តាយ"];
+    const XL_WIDTHS = [10, 14, 14, 7, 13, 14, 40, 40, 20, 16, 20, 16];
+    function xlSplitName(n) { const w = String(n || '').trim().split(/\s+/).filter(Boolean); return [w[0] || '', w.slice(1).join(' ')]; }
+    function xlMakeSheet(rows, extraHead) {
+      const head = XL_HEADERS.concat(extraHead || []);
+      const ws = XLSX.utils.aoa_to_sheet([head, ...rows]);
+      ws['!cols'] = XL_WIDTHS.concat((extraHead || []).map(() => 12)).map(w => ({ wch: w }));
+      return ws;
+    }
     function downloadExcelTemplate() {
-      const ws = XLSX.utils.aoa_to_sheet([
-        ["អត្តលេខ", "គោត្តនាម", "នាម", "ភេទ", "ថ្ងៃកំណើត", "ទូរស័ព្ទ", "ទីកន្លែងកំណើត (ភូមិ, ឃុំ, ស្រុក, ខេត្ត)", "អាសយដ្ឋាន (ភូមិ, ឃុំ, ស្រុក, ខេត្ត)", "ឪពុក", "ម្តាយ"],
-        ["001", "សុខ", "សំបូរ", "ប្រុស", "2015-02-14", "012345678", "ភូមិក្រុង, សង្កាត់ស្វាយដង្គំ, សៀមរាប, សៀមរាប", "ភូមិក្រុង, សង្កាត់ស្វាយដង្គំ, សៀមរាប, សៀមរាប", "សុខ ម៉ៅ", "គង់ ស៊ីថា"]
+      const ws = xlMakeSheet([
+        ["001", "សុខ", "សំបូរ", "ប្រុស", "2015-02-14", "012345678", "ភូមិក្រុង, សង្កាត់ស្វាយដង្គំ, សៀមរាប, សៀមរាប", "ភូមិក្រុង, សង្កាត់ស្វាយដង្គំ, សៀមរាប, សៀមរាប", "សុខ ម៉ៅ", "កសិករ", "គង់ ស៊ីថា", "លក់ដូរ"]
       ]);
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "គំរូ");
+      XLSX.utils.book_append_sheet(wb, ws, "បញ្ជីសិស្ស");
       XLSX.writeFile(wb, "គំរូបញ្ជីសិស្ស.xlsx");
     }
 
@@ -3349,11 +3358,14 @@ body{background:var(--bg)}
       const exportList = visibleList.filter(s => !s.isDraft);
       if (!exportList.length) return uiAlert("គ្មានទិន្នន័យសម្រាប់ទាញយក!");
 
-      const headers = ["ល.រ", "អត្តលេខ", "ឈ្មោះសិស្ស", "ភេទ", "ថ្ងៃកំណើត", "ថ្នាក់", "លេខទូរស័ព្ទ", "ទីកន្លែងកំណើត (ភូមិ, ឃុំ, ស្រុក, ខេត្ត)", "អាសយដ្ឋាន (ភូមិ, ឃុំ, ស្រុក, ខេត្ត)", "ឪពុក", "មុខរបរឪពុក", "ម្តាយ", "មុខរបរម្តាយ"];
-      const rows = exportList.map((s, i) => [
-        i + 1, s.id, s.name, s.sex, formatToInputDate(s.dob), s.grade, s.phone, s.pob, s.address, s.father, s.fatherJob, s.mother, s.motherJob
-      ]);
-      const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+      const multi = !currentSelectedClass;   /* ទាញយកគ្រប់ថ្នាក់ → បន្ថែមជួរ «ថ្នាក់» នៅចុងក្រោយ */
+      const rows = exportList.map(s => {
+        const [ln, fn] = xlSplitName(s.name);
+        const r = [s.id || '', ln, fn, s.sex || '', formatToInputDate(s.dob) || '', s.phone || '', s.pob || '', s.address || '', s.father || '', s.fatherJob || '', s.mother || '', s.motherJob || ''];
+        if (multi) r.push(s.grade || '');
+        return r;
+      });
+      const ws = xlMakeSheet(rows, multi ? ["ថ្នាក់"] : []);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, "បញ្ជីសិស្ស");
       const label = currentSelectedClass ? `ថ្នាក់ទី${currentSelectedClass}` : 'គ្រប់ថ្នាក់';
