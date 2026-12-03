@@ -72,7 +72,7 @@ function fmtDobKh(v){
   return kh(d)+' ខែ'+M[mo-1]+' ឆ្នាំ'+kh(y);
 }
 </script>
-<script>(function(){try{var k=localStorage.getItem('krou_skin');if(k==='khmer'||k==='winter')document.documentElement.setAttribute('data-skin',k)}catch(e){}})();</script>
+<script>(function(){try{var m='auto';var M=['','khmer','winter','sakura','forest','sunset','royal'];if(m==='auto')m=M[new Date().getDay()];if(m)document.documentElement.setAttribute('data-skin',m)}catch(e){}})();</script>
 <script>(function(){try{var t=localStorage.getItem('krou_theme_manual');if(localStorage.getItem('krou_theme_auto')==='1'){var hh=new Date().getHours();t=(hh>=6&&hh<18)?'light':'dark'}if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);var m=document.getElementById('metaThemeColor');if(m)m.content=t==='dark'?'#090e17':'#f8fafc'}}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1513,7 +1513,6 @@ window.hideSoloSplash=function(){var e=document.getElementById('soloSplash');if(
 
     <div class="sidebar-footer">
       <button class="sidebar-theme-btn" onclick="toggleTheme()" id="sidebarThemeBtn" title="ប្ដូរ ងងឹត → ភ្លឺ → តាមម៉ោង"><span id="themeIcon">🌙</span><span class="nav-text" id="themeText">ពន្លឺ / ងងឹត</span></button>
-      <button class="sidebar-theme-btn" onclick="cycleSkin()" id="sidebarSkinBtn" title="ប្តូររចនាបថ: ធម្មតា → លំអខ្មែរ → រដូវរងា"><span id="skinIcon">🎨</span><span class="nav-text" id="skinText">រចនាបថ</span></button>
       <button class="sidebar-theme-btn" onclick="toggleSnow()" id="sidebarSnowBtn" title="បើក/បិទ ព្រិលធ្លាក់"><span id="snowIcon">❄️</span><span class="nav-text" id="snowText">ព្រិលធ្លាក់</span></button>
       <button class="sidebar-logout-btn" onclick="doLogout()" title="ចាកចេញពីប្រព័ន្ធ"><span>🚪</span><span class="nav-text">ចាកចេញ</span></button>
     </div>
@@ -1678,7 +1677,7 @@ document.addEventListener('DOMContentLoaded',function(){ var f=document.getEleme
       <div class="ms-top">
         <button type="button" class="ms-back" onclick="closeMoreSheet()" aria-label="ត្រឡប់">‹</button>
         <div class="ms-pill"><span>🏫</span><span id="msClass">ថ្នាក់...</span></div>
-        <button type="button" class="ms-ib" id="msSkin" onclick="cycleSkin()" aria-label="រចនាបថ" style="margin-right:6px">🎨</button><button type="button" class="ms-ib" id="msSnow" onclick="toggleSnow()" aria-label="ព្រិលធ្លាក់" style="margin-right:6px">❄️</button><button type="button" class="ms-ib" id="msTheme" onclick="toggleTheme()" aria-label="ប្តូរ Theme">🌙</button>
+        <button type="button" class="ms-ib" id="msSnow" onclick="toggleSnow()" aria-label="ព្រិលធ្លាក់" style="margin-right:6px">❄️</button><button type="button" class="ms-ib" id="msTheme" onclick="toggleTheme()" aria-label="ប្តូរ Theme">🌙</button>
       </div>
       <div class="ms-profile" onclick="closeMoreSheet();navigate('my_profile')"><div class="ms-av" id="msAvatar">ស</div><div class="ms-grow"><div class="ms-name" id="msName">...</div><div class="ms-role" id="msRole">គ្រូបង្រៀន</div></div><span class="ms-arrow">›</span></div>
       <div id="msList"></div>
@@ -2980,9 +2979,17 @@ function softPalette(cfg, isDark) {
 
 /* 🎨 រចនាបថ (skin): '' = ធម្មតា · 'khmer' = លំអខ្មែរ · 'winter' = រដូវរងា (ព្រិល) */
 const SKINS = {
-  khmer:  { nameKh:'លំអខ្មែរ', icon:'🪷', primary:'#0b7285', primaryHover:'#095c6b', meta:'#0b5d86' },
-  winter: { nameKh:'រដូវរងា',  icon:'⛄', primary:'#2f7fd1', primaryHover:'#2467ad', meta:'#1d5d8a' }
+  khmer: { nameKh:'លំអខ្មែរ', icon:'🪷', primary:'#0b7285', primaryHover:'#095c6b', meta:'#0b5d86' },
+  winter: { nameKh:'រដូវរងា', icon:'⛄', primary:'#2f7fd1', primaryHover:'#2467ad', meta:'#1d5d8a' },
+  sakura: { nameKh:'ផ្កាស៊ាគូរ៉ា', icon:'🌸', primary:'#d6336c', primaryHover:'#b02a5b', meta:'#b83266' },
+  forest: { nameKh:'ព្រៃបៃតង', icon:'🌿', primary:'#2f855a', primaryHover:'#276749', meta:'#1f6b45' },
+  sunset: { nameKh:'ថ្ងៃលិច', icon:'🌅', primary:'#ea580c', primaryHover:'#c2410c', meta:'#b8480f' },
+  royal: { nameKh:'ម្លប់ស្វាយ', icon:'👑', primary:'#6d28d9', primaryHover:'#5b21b6', meta:'#5b2aa8' }
 };
+/* ថ្ងៃ (0=អាទិត្យ … 6=សៅរ៍) → រចនាបថ · អាទិត្យ = រចនាបថដើម (គ្មាន skin) */
+const SKIN_BY_DAY = ['', 'khmer', 'winter', 'sakura', 'forest', 'sunset', 'royal'];
+function skinMode(){ return 'auto'; }  /* ប្តូរតាមថ្ងៃតែម្តង (ច័ន្ទ→សៅរ៍) · អាទិត្យ = ធម្មតា */
+function effSkin(){ var m=skinMode(); if(m==='auto') m=SKIN_BY_DAY[new Date().getDay()]||''; return SKINS[m]?m:''; }
 function curSkin(){ var a=document.documentElement.getAttribute('data-skin')||''; return SKINS[a]?a:''; }
 function dayCfg(){
   var c = DAY_THEMES[new Date().getDay()] || DAY_THEMES[6], k = curSkin();
@@ -3891,9 +3898,17 @@ window.addEventListener('storage', (e) => {
 /* 🎨 បញ្ចូលស្ទីលរចនាបថទៅក្នុងទំព័រកូន (iframe) — ទំព័រកូនមិនបាច់កែឯកសារ */
 const SKIN_INJ_RULES = `
 html[data-skin="khmer"]{--card:rgba(255,255,255,.92);--bg2:#e6f5f0;--elev:#eaf7f9;--surface-card:#ffffff}
-html[data-skin="winter"]{--card:rgba(255,255,255,.92);--bg2:#eef6fd;--elev:#eaf3fd;--surface-card:#ffffff}
 html[data-skin="khmer"][data-theme="dark"]{--card:#0d3a4c;--bg2:#082f3a;--elev:#114558;--surface-card:#0d3a4c}
+html[data-skin="winter"]{--card:rgba(255,255,255,.92);--bg2:#eef6fd;--elev:#eaf3fd;--surface-card:#ffffff}
 html[data-skin="winter"][data-theme="dark"]{--card:#122641;--bg2:#0d2038;--elev:#173057;--surface-card:#122641}
+html[data-skin="sakura"]{--card:rgba(255,255,255,.92);--bg2:#fff1f5;--elev:#ffeaf1;--surface-card:#ffffff}
+html[data-skin="sakura"][data-theme="dark"]{--card:#47182f;--bg2:#34132a;--elev:#561d38;--surface-card:#47182f}
+html[data-skin="forest"]{--card:rgba(255,255,255,.92);--bg2:#eaf7e6;--elev:#e6f5ea;--surface-card:#ffffff}
+html[data-skin="forest"][data-theme="dark"]{--card:#133a26;--bg2:#0f2b1c;--elev:#194830;--surface-card:#133a26}
+html[data-skin="sunset"]{--card:rgba(255,255,255,.92);--bg2:#fff1df;--elev:#ffeedb;--surface-card:#ffffff}
+html[data-skin="sunset"][data-theme="dark"]{--card:#412311;--bg2:#301a0c;--elev:#512b15;--surface-card:#412311}
+html[data-skin="royal"]{--card:rgba(255,255,255,.92);--bg2:#f3ecff;--elev:#efe6fd;--surface-card:#ffffff}
+html[data-skin="royal"][data-theme="dark"]{--card:#27184a;--bg2:#1b1032;--elev:#30205c;--surface-card:#27184a}
 html[data-skin]{background:var(--sk-main)!important;background-attachment:fixed!important}
 html[data-skin] body{background:transparent!important;position:relative}
 html[data-skin] body::before{content:"";position:fixed;inset:0;background:var(--sk-pat) 0 0/74px 74px;opacity:.15;pointer-events:none;z-index:-1}
@@ -5196,7 +5211,1912 @@ refreshAutoThemeUI();
 /* 🎨 ពណ៌ប្រចាំថ្ងៃ៖ ប្ដូរដោយស្វ័យប្រវត្តិពេលឆ្លងថ្ងៃ ឬពេលត្រឡប់មកកាន់ App */
 (function(){
   let day = new Date().getDay();
-  function chk(){ const d = new Date().getDay(); if (d !== day) { day = d; applyDayTheme(); try { syncThemeToIframe(document.documentElement.getAttribute('data-theme')); } catch(e) {} } }
+  function chk(){ const d = new Date().getDay(); if (d !== day) { day = d; try { refreshSkinAuto(); } catch(e) {} applyDayTheme(); try { syncThemeToIframe(document.documentElement.getAttribute('data-theme')); } catch(e) {} } }
+  setInterval(chk, 30000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) chk(); });
+  window.addEventListener('focus', chk);
+})();
+
+/* ===== 🎨 ICON LIBRARY (SVG line icons) ===== */
+const ICONS = {
+  seating:'<svg class="ico" viewBox="0 0 24 24"><path d="M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3"/><path d="M3 16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0z"/><path d="M5 18v2"/><path d="M19 18v2"/></svg>',
+  schedule:'<svg class="ico" viewBox="0 0 24 24"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/></svg>',
+  savings:'<svg class="ico" viewBox="0 0 24 24"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2h0V5z"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/><path d="M16 11h.01"/></svg>',
+  school:'<svg class="ico" viewBox="0 0 24 24"><path d="m4 6 8-4 8 4"/><path d="m18 10 4 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8l4-2"/><path d="M14 22v-4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v4"/><path d="M18 5v17"/><path d="M6 5v17"/><circle cx="12" cy="9" r="2"/></svg>',
+  dashboard:'<svg class="ico" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>',
+  student:'<svg class="ico" viewBox="0 0 24 24"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg>',
+  idcard:'<svg class="ico" viewBox="0 0 24 24"><path d="M16 10h2"/><path d="M16 14h2"/><path d="M6.17 15a3 3 0 0 1 5.66 0"/><circle cx="9" cy="11" r="2"/><rect x="2" y="5" width="20" height="14" rx="2"/></svg>',
+  group:'<svg class="ico" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+  book:'<svg class="ico" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>',
+  attendance:'<svg class="ico" viewBox="0 0 24 24"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/></svg>',
+  score:'<svg class="ico" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>',
+  chat:'<svg class="ico" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M8 12h.01"/><path d="M12 12h.01"/><path d="M16 12h.01"/></svg>',
+  report:'<svg class="ico" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>',
+  teacher:'<svg class="ico" viewBox="0 0 24 24"><circle cx="18" cy="15" r="3"/><circle cx="9" cy="7" r="4"/><path d="M10 15H6a4 4 0 0 0-4 4v2"/><path d="m21.7 16.4-.9-.3"/><path d="m15.2 13.9-.9-.3"/><path d="m16.6 18.7.3-.9"/><path d="m19.1 12.2.3-.9"/><path d="m19.6 18.7-.4-1"/><path d="m16.8 12.3-.4-1"/><path d="m14.3 16.6 1-.4"/><path d="m20.7 13.8 1-.4"/></svg>',
+  history:'<svg class="ico" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>',
+  rank:'<svg class="ico" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>',
+  logout:'<svg class="ico" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>',
+  menu:'<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>',
+  users:'<svg class="ico" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+  clock:'<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><g class="hand"><path d="M12 12V7.5"/></g><path d="M12 12l3 2"/></svg>',
+  calendar:'<svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/></svg>'
+};
+/* ===== 🧊 3D GLOSSY ICONS (SVG gradient tiles) ===== */
+let _g3 = 0;
+const TILE3D = {
+  dashboard:['#dbeafe','#93c5fd','#1d4ed8'], student:['#ffedd5','#fdba74','#c2410c'], idcard:['#ccfbf1','#5eead4','#0f766e'], group:['#ede9fe','#c4b5fd','#6d28d9'], seating:['#ecfccb','#bef264','#4d7c0f'], schedule:['#cffafe','#67e8f9','#0e7490'],
+  book:['#dcfce7','#86efac','#15803d'], attendance:['#ffe4e6','#fda4af','#be123c'], score:['#fef3c7','#fcd34d','#b45309'], chat:['#e0f2fe','#7dd3fc','#0369a1'],
+  savings:['#fef3c7','#fcd34d','#b45309'],
+  report:['#e0e7ff','#a5b4fc','#4338ca'], teacher:['#fce7f3','#f9a8d4','#be185d'], history:['#cffafe','#67e8f9','#0e7490'], rank:['#fef9c3','#fde047','#a16207'],
+  logout:['#fee2e2','#fca5a5','#b91c1c'], users:['#d1fae5','#6ee7b7','#047857'], menu:['#f1f5f9','#cbd5e1','#475569']
+};
+function ico3dTile(key) {
+  const g = ICONS[key] || ICONS.dashboard, c = TILE3D[key] || TILE3D.dashboard, id = 'g3' + (++_g3);
+  const inner = g.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
+  return `<svg class="ico3" viewBox="0 0 28 28" aria-hidden="true"><defs>
+<linearGradient id="${id}a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient>
+<linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="${id}c" x1="0" y1="0" x2="0" y2="1"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".1"/></linearGradient></defs>
+<rect x="1.5" y="1.5" width="25" height="25" rx="8" fill="url(#${id}a)"/>
+<rect x="1.5" y="1.5" width="25" height="25" rx="8" fill="url(#${id}c)"/>
+<path d="M3 11C3 6 6 2.5 11 2.5h6c5 0 8 3.5 8 8.5 0 1.5-6 3-11 3S3 12.5 3 11z" fill="url(#${id}b)"/>
+<rect x="1.5" y="1.5" width="25" height="25" rx="8" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width=".9"/>
+<g transform="translate(6.2 6.4) scale(.67)" fill="none" stroke="${c[2]}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 1px 0 rgba(255,255,255,.6))">${inner}</g></svg>`;
+}
+/* ===== 🧊 ILLUSTRATED 3D ICONS (48x48) ===== */
+const ART = (() => {
+  let n = 0;
+  const lg = (id, a, b, v = true) => `<linearGradient id="${id}" x1="0" y1="0" x2="${v ? 0 : 1}" y2="${v ? 1 : 1}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+  const gloss = id => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`;
+  const wrap = (body, defs) => `<svg class="ico3" viewBox="0 0 48 48" aria-hidden="true"><defs>${defs}</defs>${body}</svg>`;
+  const make = {
+    dashboard(p) {
+      const sq = (x, y, c1, c2, k) => `<rect x="${x}" y="${y}" width="17" height="17" rx="5.5" fill="url(#${p}${k})"/><rect x="${x + 1}" y="${y + 1}" width="15" height="8" rx="4" fill="url(#${p}g)"/>`;
+      return wrap(sq(5, 5, 0, 0, 'a') + sq(26, 5, 0, 0, 'b') + sq(5, 26, 0, 0, 'c') + sq(26, 26, 0, 0, 'd'),
+        lg(p + 'a', '#93c5fd', '#3b82f6') + lg(p + 'b', '#f9a8d4', '#ec4899') + lg(p + 'c', '#fde68a', '#f59e0b') + lg(p + 'd', '#86efac', '#22c55e') + gloss(p + 'g'));
+    },
+    student(p) {
+      return wrap(`<path d="M7 45c0-9.5 7.5-15 17-15s17 5.5 17 15z" fill="url(#${p}s)"/>
+<path d="M19 30.5 24 38l5-7.5" fill="#fff" opacity=".9"/><rect x="20.5" y="25" width="7" height="7" rx="3" fill="#f2b48b"/>
+<circle cx="24" cy="21" r="9.5" fill="url(#${p}k)"/>
+<path d="M14.5 20.5c.5-5.5 4.5-8.5 9.5-8.5s9 3 9.5 8.5c-3-2.6-6-3.6-9.5-3.6s-6.500 1-9.500 3.600z" fill="#4b3a5c"/>
+<circle cx="20.3" cy="22.5" r="1.2" fill="#3b2f4a"/><circle cx="27.7" cy="22.5" r="1.2" fill="#3b2f4a"/><path d="M21.5 26c1.4 1.3 3.600 1.300 5 0" stroke="#c2410c" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+<circle cx="18" cy="25" r="1.8" fill="#fb7185" opacity=".35"/><circle cx="30" cy="25" r="1.8" fill="#fb7185" opacity=".35"/>
+<path d="M13 13.500v4c0 2.500 5 4.500 11 4.500s11-2 11-4.500v-4z" fill="#334155"/>
+<path d="M24 4.500 44 11.500 24 18.500 4 11.500z" fill="url(#${p}c)"/><path d="M24 4.500 44 11.500 24 14 4 11.500z" fill="#fff" opacity=".18"/>
+<path d="M40.500 12.500v8" stroke="#fbbf24" stroke-width="1.600" stroke-linecap="round"/><circle cx="40.500" cy="22" r="2" fill="#fbbf24"/>`,
+        lg(p + 's', '#fdba74', '#f97316') + lg(p + 'k', '#ffe2c4', '#f4b183') + lg(p + 'c', '#64748b', '#1e293b'));
+    },
+    idcard(p) {
+      return wrap(`<path d="M17 2.500 24 14l7-11.500" fill="none" stroke="#f87171" stroke-width="3.200" stroke-linejoin="round"/>
+<rect x="19" y="9" width="10" height="6" rx="2.200" fill="#cbd5e1"/><rect x="21.500" y="10.500" width="5" height="2" rx="1" fill="#94a3b8"/>
+<rect x="6" y="13" width="36" height="31" rx="7" fill="url(#${p}a)"/><rect x="7" y="14" width="34" height="13" rx="6" fill="url(#${p}g)"/>
+<circle cx="17" cy="26" r="5.200" fill="#fff" opacity=".95"/><circle cx="17" cy="24.500" r="2.200" fill="#5eead4"/><path d="M12.500 30.500c.6-2.600 2.400-3.700 4.500-3.700s3.900 1.100 4.500 3.700z" fill="#5eead4"/>
+<rect x="26" y="21.500" width="11" height="3.200" rx="1.600" fill="#fff" opacity=".95"/><rect x="26" y="27.500" width="8" height="3.200" rx="1.600" fill="#fff" opacity=".7"/><rect x="11" y="35.500" width="26" height="3.200" rx="1.600" fill="#fff" opacity=".5"/>`,
+        lg(p + 'a', '#5eead4', '#0d9488') + gloss(p + 'g'));
+    },
+    group(p) {
+      const person = (cx, cy, r, hair, shirt, skin) => `<path d="M${cx - r * 1.500} ${cy + r * 3.400}c0-${r * 1.900} ${r * 0.600}-${r * 2.600} ${r * 1.500}-${r * 2.600}s${r * 1.500} ${r * 0.700} ${r * 1.500} ${r * 2.600}z" fill="url(#${p}${shirt})"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${p}${skin})"/><path d="M${cx - r} ${cy - 0.5}c0-${r * 0.9} ${r * 0.4}-${r * 1.200} ${r}-${r * 1.200}s${r} .3 ${r} ${r * 1.200}c-${r * 0.5}-${r * 0.500}-${r * 1.200}-${r * 0.700}-${r}-${r * 0.700}s-${r * 0.500} .2-${r} ${r * 0.700}z" fill="${hair}"/><circle cx="${cx - r * 0.35}" cy="${cy + r * 0.2}" r="${r * 0.11}" fill="#3b2f4a"/><circle cx="${cx + r * 0.35}" cy="${cy + r * 0.2}" r="${r * 0.11}" fill="#3b2f4a"/>`;
+      return wrap(person(13, 19, 5.500, '#5b21b6', 'v', 'k') + person(35, 19, 5.500, '#0f766e', 't', 'k') + person(24, 16, 7, '#7c2d12', 'o', 'k'),
+        lg(p + 'v', '#c4b5fd', '#7c3aed') + lg(p + 't', '#5eead4', '#0d9488') + lg(p + 'o', '#fdba74', '#f97316') + lg(p + 'k', '#ffe2c4', '#f4b183'));
+    },
+    book(p) {
+      return wrap(`<path d="M3 11c7-3 15-2 21 2 6-4 14-5 21-2v29c-7-2.500-15-1.500-21 2.500-6-4-14-5-21-2.500z" fill="url(#${p}c)"/>
+<path d="M5.500 9.500c6.500-2 14-1 18.500 2.500v28c-4.500-3-12-4-18.500-2.500z" fill="url(#${p}p)"/><path d="M42.500 9.500c-6.500-2-14-1-18.500 2.500v28c4.500-3 12-4 18.500-2.500z" fill="url(#${p}q)"/>
+<path d="M9 16c4-.8 8-.3 11 1.500M9 21.500c4-.8 8-.3 11 1.500M9 27c4-.8 8-.3 11 1.500" stroke="#bfdbfe" stroke-width="1.600" stroke-linecap="round" fill="none"/>
+<path d="M28 17.500c3-1.800 7-2.300 11-1.500M28 23c3-1.800 7-2.300 11-1.500" stroke="#bfdbfe" stroke-width="1.600" stroke-linecap="round" fill="none"/>
+<path d="M31 6h6v13l-3-2.600-3 2.600z" fill="#f43f5e"/>`,
+        lg(p + 'c', '#4ade80', '#15803d') + lg(p + 'p', '#ffffff', '#e0f2fe', false) + lg(p + 'q', '#f8fafc', '#dbeafe', false));
+    },
+    attendance(p) {
+      return wrap(`<rect x="14" y="3" width="5" height="10" rx="2.500" fill="#94a3b8"/><rect x="29" y="3" width="5" height="10" rx="2.500" fill="#94a3b8"/>
+<rect x="5" y="8" width="38" height="36" rx="8" fill="url(#${p}w)"/><path d="M5 16c0-4.500 3.500-8 8-8h22c4.500 0 8 3.500 8 8v3H5z" fill="url(#${p}r)"/>
+<rect x="6" y="9" width="36" height="8" rx="4" fill="url(#${p}g)"/>
+<g fill="#cbd5e1"><rect x="10" y="24" width="5" height="5" rx="1.600"/><rect x="18.500" y="24" width="5" height="5" rx="1.600"/><rect x="27" y="24" width="5" height="5" rx="1.600"/><rect x="10" y="32.500" width="5" height="5" rx="1.600"/><rect x="18.500" y="32.500" width="5" height="5" rx="1.600"/></g>
+<circle cx="35" cy="35" r="10" fill="url(#${p}k)"/><circle cx="35" cy="35" r="10" fill="none" stroke="#fff" stroke-width="2"/><path d="M30.200 35.200l3.300 3.300 6.300-6.700" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,
+        lg(p + 'w', '#ffffff', '#e2e8f0') + lg(p + 'r', '#fda4af', '#f43f5e') + lg(p + 'k', '#86efac', '#16a34a') + gloss(p + 'g'));
+    },
+    score(p) {
+      return wrap(`<rect x="7" y="6" width="34" height="39" rx="7" fill="url(#${p}b)"/><rect x="17" y="3" width="14" height="8" rx="3.500" fill="#94a3b8"/><rect x="20" y="5" width="8" height="3" rx="1.500" fill="#e2e8f0"/>
+<rect x="11" y="12" width="26" height="29" rx="4" fill="#fff"/>
+<rect x="15" y="16.500" width="14" height="2.600" rx="1.300" fill="#cbd5e1"/><rect x="15" y="21.500" width="9" height="2.600" rx="1.300" fill="#e2e8f0"/>
+<rect x="15" y="32" width="5" height="6" rx="1.500" fill="url(#${p}x)"/><rect x="21.500" y="27" width="5" height="11" rx="1.500" fill="url(#${p}y)"/><rect x="28" y="29.500" width="5" height="8.500" rx="1.500" fill="url(#${p}z)"/>`,
+        lg(p + 'b', '#fcd34d', '#f59e0b') + lg(p + 'x', '#93c5fd', '#3b82f6') + lg(p + 'y', '#86efac', '#22c55e') + lg(p + 'z', '#f9a8d4', '#ec4899'));
+    },
+    chat(p) {
+      return wrap(`<path d="M13 5h17c5.500 0 9 3.500 9 9v5c0 5.500-3.500 9-9 9h-8l-7 5.500V28h-2c-5.500 0-9-3.500-9-9v-5c0-5.500 3.500-9 9-9z" fill="url(#${p}a)"/><path d="M13 5h17c5.500 0 9 3.500 9 9v1H4v-1c0-5.500 3.500-9 9-9z" fill="#fff" opacity=".28"/>
+<path d="M19 22h16c5.500 0 9 3.500 9 8v3c0 4.500-3.500 8-9 8h-1v5l-6.500-5H19c-5.500 0-9-3.500-9-8v-3c0-4.500 3.500-8 9-8z" fill="url(#${p}b)"/>
+<circle cx="20" cy="31.500" r="2.200" fill="#fff"/><circle cx="27" cy="31.500" r="2.200" fill="#fff"/><circle cx="34" cy="31.500" r="2.200" fill="#fff"/>
+<rect x="11" y="11" width="14" height="2.800" rx="1.400" fill="#fff" opacity=".9"/><rect x="11" y="16.500" width="9" height="2.800" rx="1.400" fill="#fff" opacity=".7"/>`,
+        lg(p + 'a', '#7dd3fc', '#0ea5e9') + lg(p + 'b', '#f0abfc', '#c026d3'));
+    },
+    report(p) {
+      return wrap(`<path d="M12 3h17l11 11v26a5 5 0 0 1-5 5H12a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5z" fill="url(#${p}a)"/><path d="M29 3l11 11H33a4 4 0 0 1-4-4z" fill="#fff" opacity=".55"/>
+<circle cx="21" cy="26" r="8" fill="#fff"/><path d="M21 26V18a8 8 0 0 1 8 8z" fill="url(#${p}b)"/><path d="M21 26l5.700 5.700A8 8 0 0 1 13 26z" fill="url(#${p}c)"/>
+<rect x="13" y="37" width="22" height="2.800" rx="1.400" fill="#fff" opacity=".85"/><rect x="31" y="21" width="5" height="2.600" rx="1.300" fill="#fff" opacity=".8"/><rect x="31" y="26" width="5" height="2.600" rx="1.300" fill="#fff" opacity=".6"/>`,
+        lg(p + 'a', '#a5b4fc', '#6366f1') + lg(p + 'b', '#fbbf24', '#f59e0b') + lg(p + 'c', '#f472b6', '#ec4899'));
+    },
+    teacher(p) {
+      return wrap(`<rect x="3" y="7" width="42" height="30" rx="6" fill="url(#${p}w)"/><rect x="7" y="11" width="34" height="22" rx="3.500" fill="url(#${p}g)"/>
+<path d="M12 28l4-9 4 9M13.500 25h5" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".95"/><path d="M25 19h10M25 24h7" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+<rect x="9" y="38" width="30" height="4.500" rx="2.200" fill="url(#${p}w)"/><rect x="31" y="35.500" width="6" height="2.500" rx="1" fill="#fff"/>
+<path d="M8 8h32c2 0 3 .8 3 2" stroke="#fff" stroke-opacity=".4" stroke-width="1.200" fill="none"/>`,
+        lg(p + 'w', '#fcd34d', '#b45309') + lg(p + 'g', '#34d399', '#047857'));
+    },
+    history(p) {
+      return wrap(`<circle cx="25" cy="26" r="17" fill="url(#${p}r)"/><circle cx="25" cy="26" r="13.500" fill="url(#${p}f)"/>
+<path d="M25 17.500V26l6 3.500" stroke="#0e7490" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="25" cy="26" r="1.800" fill="#0e7490"/>
+<g fill="#67e8f9"><circle cx="25" cy="14.800" r="1.100"/><circle cx="25" cy="37.200" r="1.100"/><circle cx="13.800" cy="26" r="1.100"/><circle cx="36.200" cy="26" r="1.100"/></g>
+<path d="M4 17a21 21 0 0 1 6-7.500" stroke="#f59e0b" stroke-width="3.500" stroke-linecap="round" fill="none"/><path d="M3 8.500l1 9.500 8.500-3.500z" fill="#f59e0b"/>
+<path d="M9 14c4-6 10-9 16-9" stroke="#fff" stroke-opacity=".5" stroke-width="1.500" fill="none" stroke-linecap="round"/>`,
+        lg(p + 'r', '#67e8f9', '#0891b2') + lg(p + 'f', '#ffffff', '#e0f2fe'));
+    },
+    rank(p) {
+      return wrap(`<path d="M12 12H6c0 7 3 11 8 12M36 12h6c0 7-3 11-8 12" stroke="url(#${p}h)" stroke-width="3.500" fill="none" stroke-linecap="round"/>
+<path d="M12 5h24v13c0 8-5 13-12 13S12 26 12 18z" fill="url(#${p}a)"/><path d="M12 5h24v7H12z" fill="#fff" opacity=".28"/>
+<path d="M24 11l2.200 4.600 5 .7-3.600 3.500.9 5L24 22.500l-4.500 2.300.9-5-3.600-3.500 5-.7z" fill="#fff" opacity=".92"/>
+<rect x="21" y="30" width="6" height="7" fill="url(#${p}h)"/><rect x="13" y="37" width="22" height="7" rx="3" fill="url(#${p}b)"/><rect x="17" y="39.500" width="14" height="2" rx="1" fill="#fff" opacity=".6"/>`,
+        lg(p + 'a', '#fde047', '#f59e0b') + lg(p + 'h', '#facc15', '#d97706') + lg(p + 'b', '#fb923c', '#ea580c'));
+    },
+    schedule(p) {
+      return wrap(`<rect x="4" y="4" width="40" height="40" rx="12" fill="url(#${p}a)"/><rect x="4" y="4" width="40" height="19" rx="12" fill="#fff" opacity=".28"/>
+<rect x="9" y="12" width="30" height="27" rx="5" fill="#fff" opacity=".95"/><rect x="9" y="12" width="30" height="7" rx="5" fill="url(#${p}b)"/>
+<path d="M9 25h30M9 32h30M19 19v20M29 19v20" stroke="#0e7490" stroke-width="1.600" opacity=".55"/>
+<rect x="21" y="26.500" width="6" height="4" rx="1.200" fill="#f59e0b"/><rect x="11" y="33.500" width="6" height="4" rx="1.200" fill="#34d399"/><rect x="31" y="20.500" width="6" height="4" rx="1.200" fill="#fb7185"/>`,
+        lg(p + 'a', '#67e8f9', '#0891b2') + lg(p + 'b', '#0e7490', '#155e75'));
+    },
+    seating(p) {
+      return wrap(`<rect x="4" y="4" width="40" height="40" rx="12" fill="url(#${p}a)"/><rect x="4" y="4" width="40" height="19" rx="12" fill="#fff" opacity=".28"/>
+<rect x="11" y="9" width="26" height="8" rx="2.500" fill="#14532d" stroke="#92400e" stroke-width="2"/><path d="M15 13h9" stroke="#fff" stroke-width="1.600" stroke-linecap="round" opacity=".8"/>
+<rect x="9" y="21" width="13" height="8" rx="2.500" fill="url(#${p}b)"/><rect x="26" y="21" width="13" height="8" rx="2.500" fill="url(#${p}b)"/>
+<rect x="9" y="33" width="13" height="8" rx="2.500" fill="url(#${p}b)"/><rect x="26" y="33" width="13" height="8" rx="2.500" fill="url(#${p}b)"/>
+<circle cx="15.500" cy="25" r="2" fill="#fff" opacity=".9"/><circle cx="32.500" cy="25" r="2" fill="#fff" opacity=".9"/><circle cx="15.500" cy="37" r="2" fill="#fff" opacity=".9"/><circle cx="32.500" cy="37" r="2" fill="#fff" opacity=".9"/>`,
+        lg(p + 'a', '#bef264', '#65a30d') + lg(p + 'b', '#fde68a', '#f59e0b'));
+    },
+    logout(p) {
+      return wrap(`<path d="M10 7a4 4 0 0 1 4-4h14a4 4 0 0 1 4 4v34a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="url(#${p}a)"/><path d="M10 7a4 4 0 0 1 4-4h14a4 4 0 0 1 4 4v5H10z" fill="#fff" opacity=".35"/>
+<circle cx="24" cy="24" r="1.800" fill="#fff"/>
+<path d="M22 24h20M35 17l7.500 7-7.500 7" stroke="url(#${p}b)" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`,
+        lg(p + 'a', '#fecaca', '#f87171') + lg(p + 'b', '#fb7185', '#e11d48'));
+    }
+  };
+  return key => { const f = make[key]; return f ? f('a' + (++n)) : null; };
+})();
+
+/* ===== 🎨 ICON សាមញ្ញ: ប្រអប់មូលពណ៌ត្រង់ + រូបសាមញ្ញពណ៌ស (ចំណាំងាយតាមពណ៌) ===== */
+const FLAT = {
+  dashboard:['#60a5fa','#2563eb'], student:['#fb923c','#ea580c'], idcard:['#2dd4bf','#0d9488'], group:['#a78bfa','#7c3aed'], seating:['#a3e635','#65a30d'], schedule:['#22d3ee','#0891b2'],
+  book:['#4ade80','#16a34a'], attendance:['#fb7185','#e11d48'], score:['#fbbf24','#d97706'], chat:['#38bdf8','#0284c7'], savings:['#facc15','#ca8a04'],
+  report:['#818cf8','#4f46e5'], teacher:['#f472b6','#db2777'], history:['#2dd4bf','#0f766e'], rank:['#fcd34d','#f59e0b'],
+  logout:['#f87171','#dc2626'], users:['#34d399','#059669'], menu:['#94a3b8','#475569'],
+  school:['#38bdf8','#0369a1'], accounts:['#a78bfa','#6d28d9']
+};
+ICONS.accounts = ICONS.users;
+ICONS.sun='<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>';
+ICONS.moon='<svg class="ico" viewBox="0 0 24 24"><path d="M20.5 13.2A8.6 8.6 0 1 1 10.8 3.5a6.8 6.8 0 0 0 9.7 9.7z"/><path d="M16.5 4.2v2.6M15.2 5.5h2.6"/></svg>';
+ICONS.themeauto=ICONS.clock;
+FLAT.sun=['#fcd34d','#f59e0b']; FLAT.moon=['#a5b4fc','#6366f1']; FLAT.themeauto=['#2dd4bf','#0f766e'];
+let _fl = 0;
+function icoFlat(key) {
+  const g = ICONS[key] || ICONS.dashboard, c = FLAT[key] || FLAT.dashboard;
+  const inner = g.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
+  /* 💠 ស្ទីល DIGITAL: ប្រអប់ងងឹត + គែមពន្លឺ + រូបគូសពណ៌ neon */
+  return `<svg class="ico3" viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="8" fill="#0b1426"/>
+<rect x="1.6" y="1.6" width="24.8" height="24.8" rx="7.4" fill="${c[1]}" fill-opacity=".22" stroke="${c[0]}" stroke-opacity=".7" stroke-width="1"/>
+<path d="M5 8.2A3.2 3.2 0 0 1 8.2 5" fill="none" stroke="${c[0]}" stroke-width="1.6" stroke-linecap="round" opacity=".9"/><path d="M23 19.8A3.2 3.2 0 0 1 19.8 23" fill="none" stroke="${c[0]}" stroke-width="1.6" stroke-linecap="round" opacity=".9"/>
+<g class="ig" style="--g:${c[0]}" transform="translate(4.8 4.8) scale(.76)" fill="none" stroke="${c[0]}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${inner}</g></svg>`;
+}
+function ico3d(key){ return icoFlat(key); }
+const SCHOOL3D = `<svg class="school3" viewBox="0 0 64 64" aria-hidden="true"><defs>
+<linearGradient id="sc1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fef3c7"/><stop offset="1" stop-color="#fcd34d"/></linearGradient>
+<linearGradient id="sc2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fda4af"/><stop offset="1" stop-color="#fb7185"/></linearGradient>
+<linearGradient id="sc3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#93c5fd"/><stop offset="1" stop-color="#60a5fa"/></linearGradient>
+<linearGradient id="sc4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0f2fe"/><stop offset="1" stop-color="#7dd3fc"/></linearGradient></defs>
+<ellipse cx="32" cy="57.5" rx="22" ry="3.2" fill="#000" opacity=".22"/>
+<rect x="9" y="27" width="46" height="29" rx="4" fill="url(#sc1)"/>
+<rect x="9" y="27" width="46" height="6" fill="#fff" opacity=".25"/>
+<path d="M4.5 29.5 32 11l27.5 18.5z" fill="url(#sc2)"/>
+<path d="M4.5 29.5 32 11l27.5 18.5" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="1.2" stroke-linejoin="round"/>
+<circle cx="32" cy="22.5" r="4.6" fill="#fff"/><circle cx="32" cy="22.5" r="4.6" fill="none" stroke="#fbbf24" stroke-width="1.2"/><path d="M32 20v2.7l1.8 1" stroke="#be123c" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+<path d="M32 11V4" stroke="#78350f" stroke-width="1.6" stroke-linecap="round"/><path class="flag" d="M32.6 4.2h8.6l-2.2 2.4 2.2 2.4h-8.6z" fill="#ef4444"/>
+<rect x="26.5" y="38" width="11" height="18" rx="3.5" fill="url(#sc3)"/><circle cx="35" cy="47.5" r=".9" fill="#fde68a"/>
+<rect x="13.5" y="35" width="9" height="9" rx="2.2" fill="url(#sc4)"/><rect x="41.5" y="35" width="9" height="9" rx="2.2" fill="url(#sc4)"/>
+<path d="M18 35v9M13.5 39.5h9M46 35v9M41.5 39.5h9" stroke="#fff" stroke-width="1" opacity=".8"/></svg>`;
+function setAccent(el, key) {
+  const c = TILE3D[key]; if (!el || !c) return;
+  el.style.setProperty('--a0', c[0]); el.style.setProperty('--a1', c[1]); el.style.setProperty('--a2', c[2]);
+}
+function applyIcons() {
+  const set = (sel, key) => document.querySelectorAll(sel).forEach(el => { el.innerHTML = ICONS[key]; });
+  document.querySelectorAll('.hero-building-icon').forEach(el => { el.innerHTML = ICONS.school; });
+  try { renderHeroPhoto(); } catch (e) {}
+  set('.chip.g', 'users'); set('.chip.a', 'clock'); set('.dc-ico', 'calendar');
+  const navMap = { dashboard: 'dashboard', addStudent: 'student', card: 'idcard', group: 'group', seating: 'seating', schedule: 'schedule', book: 'book', attendance: 'attendance', score: 'score', chat: 'chat', reportsHub: 'report', teacher: 'teacher', classes: 'school', student_accounts: 'accounts' };
+  document.querySelectorAll('.nav-link-btn[data-page]').forEach(b => { const k = navMap[b.dataset.page]; const box = b.querySelector('.nav-icon-box'); if (k && box) { box.innerHTML = ico3d(k); setAccent(b, k); } });
+  { const sn = document.getElementById('savingsNav'); const sb2 = sn && sn.querySelector('.nav-icon-box'); if (sb2) { sb2.innerHTML = ico3d('savings'); setAccent(sn, 'savings'); } }
+  const sc = { "navigate('score', null)": 'score', "navigate('attendance', null)": 'attendance', "navigate('results', null)": 'rank', "navigate('addStudent', null)": 'student', 'openStudentProfileViewer()': 'history' };
+  document.querySelectorAll('.shortcut-pill-btn').forEach(b => { const k = sc[b.getAttribute('onclick')]; const sp = b.querySelector('span'); if (k && sp) { sp.innerHTML = ico3d(k); setAccent(b, k); } });
+  document.querySelectorAll('.task-icon-purple').forEach(el => { el.innerHTML = ico3d('score'); });
+  const lo = document.querySelector('.sidebar-logout-btn > span:first-child'); if (lo) lo.innerHTML = ico3d('logout');
+  const bar = { mNavDash: 'dashboard', mNavStu: 'student', mNavAtt: 'attendance', mNavScores: 'score', mNavMenu: 'menu' };
+  Object.keys(bar).forEach(id => { setAccent(document.getElementById(id), bar[id]); const ic = document.querySelector('#' + id + ' .mnav-ico'); if (!ic) return; const badge = ic.querySelector('.nav-badge'); ic.innerHTML = ico3d(bar[id]); if (badge) ic.appendChild(badge); });
+}
+applyIcons();
+try { refreshAutoThemeUI(); } catch (e) {}
+
+/* ===== 📱 លាក់/បង្ហាញ របារខាងក្រោម តាមការ scroll ===== */
+(function(){
+  var HIDE_ON_SCROLL_DOWN = true;   // true: scroll ចុះ (អានបន្ត) → លាក់, scroll ត្រឡប់ឡើង → បង្ហាញ  | false: ផ្ទុយ
+  var MIN = 10, lock = 0, hidden = false, anchors = new WeakMap();
+  function isMob(){ return window.matchMedia('(max-width:768px)').matches; }
+  function setHidden(h){
+    var actual = document.body.classList.contains('mnav-off');
+    if (h === actual) { hidden = h; return; }          // ធានាថា state ត្រូវនឹង class ពិតប្រាកដ
+    hidden = h; lock = Date.now() + (h ? 450 : 250);
+    document.body.classList.toggle('mnav-off', h);
+  }
+  window.__mnavShow = function(){ setHidden(false); };
+  function onScroll(e){
+    if (!isMob()) { if (hidden) setHidden(false); return; }
+    var t = e.target; if (!t) return;
+    if (t.closest && t.closest('#moreSheet,.sidebar,.modal-backdrop,[role="dialog"],textarea,select')) return;
+    var el = (t.nodeType === 9) ? (t.scrollingElement || t.documentElement) : t;
+    var y = el.scrollTop || 0;
+    if (el.scrollHeight - el.clientHeight < 60) return;          // ជាប់តូច មិនគិត
+    var a = anchors.get(el);
+    if (Date.now() < lock) { anchors.set(el, y); return; }
+    if (a === undefined) a = 0;
+    var d = y - a;
+    if (y <= 6) { anchors.set(el, y); setHidden(false); return; }
+    if (Math.abs(d) < MIN) return;
+    anchors.set(el, y);
+    var down = d > 0;
+    setHidden(HIDE_ON_SCROLL_DOWN ? down : !down);
+  }
+  /* ឆានែលទី២: ទិសដៅម្រាមដៃ/កង់កណ្ដុរ — ធានាថារបារត្រឡប់មកវិញជានិច្ច ទោះ scroll container ជាអ្វីក៏ដោយ */
+  function canScroll(t){
+    try {
+      while (t && t.nodeType === 1) {
+        if (t.scrollHeight - t.clientHeight > 60) {
+          var de = t.ownerDocument.documentElement, ov = t.ownerDocument.defaultView.getComputedStyle(t).overflowY;
+          if (/auto|scroll/.test(ov) || t === de || t === t.ownerDocument.body) return true;
+        }
+        t = t.parentElement;
+      }
+    } catch(e) {}
+    return false;
+  }
+  function bindGesture(doc){
+    var sy = null;
+    doc.addEventListener('touchstart', function(e){ sy = e.touches && e.touches[0] ? e.touches[0].clientY : null; }, { passive:true, capture:true });
+    doc.addEventListener('touchmove', function(e){
+      if (sy == null || !isMob() || !e.touches || !e.touches[0]) return;
+      var y = e.touches[0].clientY, dy = y - sy;
+      if (Math.abs(dy) < 14) return;
+      sy = y;
+      var t = e.target; if (t && t.closest && t.closest('#moreSheet,.sidebar,.modal-backdrop,[role="dialog"],textarea,select')) return;
+      if (dy > 0) setHidden(false);                                // ម្រាមដៃអូសចុះ → content ឡើងលើ → បង្ហាញ
+      else if (Date.now() >= lock && canScroll(t)) setHidden(true);  // ម្រាមដៃអូសឡើង → content ចុះក្រោម → លាក់
+    }, { passive:true, capture:true });
+    doc.addEventListener('wheel', function(e){
+      if (!isMob() || Math.abs(e.deltaY) < 4) return;
+      if (e.deltaY < 0) setHidden(false);
+      else if (Date.now() >= lock && canScroll(e.target)) setHidden(true);
+    }, { passive:true, capture:true });
+  }
+  function attach(doc){ try { doc.addEventListener('scroll', onScroll, true); bindGesture(doc); } catch(e){} }
+  /* ប៊ូតុងតូចសម្រាប់ហៅរបារមកវិញ (ពេលរបារលាក់) */
+  (function(){
+    var pk = document.createElement('button'); pk.id = 'mnavPeek'; pk.type = 'button'; pk.setAttribute('aria-label', 'បង្ហាញម៉ឺនុយ');
+    pk.innerHTML = '<span></span>';
+    pk.addEventListener('click', function(){ setHidden(false); });
+    document.body.appendChild(pk);
+  })();
+  attach(document);
+  var fr = document.getElementById('pageFrame');
+  if (fr) fr.addEventListener('load', function(){
+    setHidden(false);
+    try { if (fr.contentDocument) attach(fr.contentDocument); } catch(e){}   // ត្រូវ same-origin
+  });
+  window.addEventListener('resize', function(){ if (!isMob() && hidden) setHidden(false); });
+  setTimeout(function(){ var n = document.getElementById('mobileNav'); if (n) n.classList.add('ready'); }, 1200);
+})();
+
+/* Slideshow ក្នុង login: អូស/ស្វាយបាន + ប្តូរខ្លួនឯង + បង្ហាញរូបពេញមិនកាត់ — ដាក់ login_hero_1 … login_hero_5 (.png/.jpg/.webp) ក្បែរ index.html ដើម្បីជំនួសរូបគំរូ */
+(function(){
+  var wrap = document.getElementById('lgSlides'); if (!wrap) return;
+  var cap = document.getElementById('lgCap'), dotsEl = document.getElementById('lgDots');
+  var track = document.createElement('div'); track.className = 'lw-track';
+  Array.prototype.slice.call(wrap.querySelectorAll('.lw-slide')).forEach(function(e){ e.classList.remove('on'); e.setAttribute('data-ar', '1.6'); track.appendChild(e); });
+  wrap.appendChild(track);
+  var cur = 0, timer = null, exts = ['png','jpg','jpeg','webp'], dragging = false, hover = false;
+  function slides(){ return track.querySelectorAll('.lw-slide'); }
+  function dots(){
+    dotsEl.innerHTML = '';
+    slides().forEach(function(_, i){ var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'រូបទី ' + (i + 1)); b.onclick = function(){ go(i); play(); }; dotsEl.appendChild(b); });
+    mark();
+  }
+  function mark(){ var d = dotsEl.children; for (var i = 0; i < d.length; i++) d[i].classList.toggle('on', i === cur); }
+  function pos(dx){ track.style.transform = 'translateX(calc(' + (-cur * 100) + '% + ' + (dx || 0) + 'px))'; }
+  function go(i){
+    var s = slides(); if (!s.length) return;
+    cur = (i + s.length) % s.length;
+    pos(0);
+    var el = s[cur];
+    wrap.style.setProperty('--ar', el.getAttribute('data-ar') || '1.6');   // កម្ពស់តាមសមាមាត្ររូបដើម
+    var c = el.getAttribute('data-cap') || ''; cap.textContent = c; cap.style.display = c ? '' : 'none';
+    mark();
+  }
+  function play(){
+    clearInterval(timer);
+    if (window.matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    timer = setInterval(function(){ if (!document.hidden && !dragging && !hover) go(cur + 1); }, 4500);
+  }
+  wrap.parentNode.addEventListener('mouseenter', function(){ hover = true; });
+  wrap.parentNode.addEventListener('mouseleave', function(){ hover = false; });
+  /* អូសដោយកណ្ដុរ ឬម្រាមដៃ */
+  var sx = 0, sy = 0, dx = 0, id = null, moved = false;
+  wrap.addEventListener('pointerdown', function(e){
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    id = e.pointerId; sx = e.clientX; sy = e.clientY; dx = 0; moved = false; dragging = true;
+    try { wrap.setPointerCapture(id); } catch(err) {}
+  });
+  wrap.addEventListener('pointermove', function(e){
+    if (!dragging || e.pointerId !== id) return;
+    dx = e.clientX - sx;
+    if (!moved && Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(e.clientY - sy)) { moved = true; wrap.classList.add('drag'); }
+    if (moved) pos(dx);
+  });
+  function end(e){
+    if (!dragging || (e && e.pointerId !== id)) return;
+    dragging = false; wrap.classList.remove('drag');
+    try { wrap.releasePointerCapture(id); } catch(err) {}
+    var w = wrap.clientWidth || 1;
+    if (moved && Math.abs(dx) > Math.min(70, w * .18)) go(cur + (dx < 0 ? 1 : -1)); else go(cur);
+    play();
+  }
+  wrap.addEventListener('pointerup', end); wrap.addEventListener('pointercancel', end);
+  wrap.addEventListener('dragstart', function(e){ e.preventDefault(); });
+  wrap.tabIndex = 0;
+  wrap.addEventListener('keydown', function(e){ if (e.key === 'ArrowLeft') { go(cur - 1); play(); } else if (e.key === 'ArrowRight') { go(cur + 1); play(); } });
+  window.addEventListener('resize', function(){ pos(0); });
+  dots(); go(0); play();
+  /* រូបរបស់អ្នក: login_hero_1..5 ជំនួសសន្លឹកទី 1..5 (login_hero ធម្មតា → សន្លឹកទី 1) */
+  var pending = 6, custom = {};
+  function settle(){
+    if (--pending > 0) return;
+    var keys = Object.keys(custom); if (!keys.length) return;
+    // មានរូបរបស់អ្នក → លុបរូបគំរូដែលមិនត្រូវបានជំនួស
+    var all = Array.prototype.slice.call(track.querySelectorAll('.lw-slide'));
+    all.forEach(function(el, i){ if (!custom[i]) el.parentNode.removeChild(el); });
+    cur = 0; dots(); go(0); play();
+  }
+  function tryLoad(base, idx, k){
+    if (k >= exts.length) return settle();
+    var im = new Image(); im.alt = ''; im.draggable = false;
+    im.onload = function(){
+      if (im.naturalWidth < 50) return tryLoad(base, idx, k + 1);
+      var s = slides(), el = s[idx];
+      if (!el) { el = document.createElement('div'); el.className = 'lw-slide'; track.appendChild(el); dots(); }
+      el.innerHTML = ''; el.appendChild(im); el.setAttribute('data-cap', '');
+      el.setAttribute('data-ar', String(im.naturalWidth / im.naturalHeight));
+      custom[idx] = 1; go(cur); settle();
+    };
+    im.onerror = function(){ tryLoad(base, idx, k + 1); };
+    im.src = base + '.' + exts[k];
+  }
+  tryLoad('login_hero', 0, 0);
+  for (var n = 1; n <= 5; n++) tryLoad('login_hero_' + n, n - 1, 0);
+})();
+/* ===== 🎊 ថ្ងៃឈប់សម្រាកប្រចាំឆ្នាំ + 👩‍🏫🏫 សរុបសម្រាប់ admin ===== */
+(function(){
+  var GMN=['មករា','កុម្ភៈ','មីនា','មេសា','ឧសភា','មិថុនា','កក្កដា','សីហា','កញ្ញា','តុលា','វិច្ឆិកា','ធ្នូ'];
+  function kn(n){return String(n).replace(/\d/g,function(d){return '០១២៣៤៥៦៧៨៩'[d]})}
+  function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  window.dxHolidays=function(y){
+    if(typeof window.dcHolidaysOf!=='function')return [];
+    var days=[];
+    for(var m=0;m<12;m++){var H=window.dcHolidaysOf(y,m);Object.keys(H).forEach(function(d){days.push({y:y,m:m,d:+d,r:H[d]})})}
+    days.sort(function(a,b){return a.m-b.m||a.d-b.d});
+    var out=[];
+    days.forEach(function(x){
+      var l=out[out.length-1];
+      if(l&&l.r===x.r&&l.m===x.m&&x.d===l.d2+1){l.d2=x.d}else out.push({m:x.m,d:x.d,d2:x.d,r:x.r,y:y});
+    });
+    return out;
+  };
+  window.dxRenderHol=function(){
+    var host=document.getElementById('dxHol');if(!host)return;
+    var now=new Date(),y=now.getFullYear(),L=window.dxHolidays(y);
+    if(!L.length){host.style.display='none';return}
+    host.style.display='';
+    var today=new Date(y,now.getMonth(),now.getDate()),nextI=-1;
+    L.forEach(function(h,i){if(nextI<0&&new Date(y,h.m,h.d2)>=today)nextI=i});
+    var total=0;L.forEach(function(h){total+=h.d2-h.d+1});
+    host.innerHTML='<div class="section-headline-group"><div class="section-cyan-title" style="font-size:15px;">🎊 ថ្ងៃឈប់សម្រាកប្រចាំឆ្នាំ '+kn(y)+'</div><div class="section-slate-sub">សរុប '+kn(total)+' ថ្ងៃ</div></div>'
+      +'<div class="dx-hol-list">'+L.map(function(h,i){
+        var past=new Date(y,h.m,h.d2)<today,dt=h.d===h.d2?kn(h.d)+' '+GMN[h.m]:kn(h.d)+'–'+kn(h.d2)+' '+GMN[h.m];
+        return '<div class="dx-h'+(past?' past':'')+(i===nextI?' next':'')+'"><span class="dt">'+dt+'</span><span class="rs">'+esc(h.r)+(i===nextI?' · <b>បន្ទាប់</b>':'')+'</span></div>';
+      }).join('')+'</div>';
+  };
+  window.dxRenderTotals=async function(){
+    var box=document.getElementById('dxTotals');if(!box)return;
+    if(!IS_ADMIN){box.style.display='none';return}
+    box.style.display='grid';
+    var t=document.getElementById('dxTeachers'),sc=document.getElementById('dxSchools'),got=false;
+    try{
+      var pw='';try{pw=localStorage.getItem('krou_pw')||''}catch(e){}
+      if(pw&&CURRENT_USER){
+        var r=await sb.rpc('admin_dash_counts',{p_u:CURRENT_USER.username,p_p:pw});
+        if(r.data&&r.data.ok){t.textContent=kn(r.data.teachers);sc.textContent=kn(r.data.schools);got=true}
+      }
+    }catch(e){}
+    if(!got){
+      try{
+        var u=await sb.from('users').select('id,role,is_active');
+        if(!u.error&&u.data)t.textContent=kn(u.data.filter(function(x){return String(x.role||'').toLowerCase()!=='admin'&&x.is_active!==false}).length);
+        else t.textContent='—';
+      }catch(e){t.textContent='—'}
+      sc.textContent='—';
+    }
+  };
+  var _rs=window.refreshStats||refreshStats;
+  refreshStats=async function(){var r=await _rs.apply(this,arguments);try{dxRenderHol();dxRenderTotals()}catch(e){console.warn(e)}return r};
+  document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){try{dxRenderHol()}catch(e){}},600)});
+})();
+</script>
+<button type="button" id="pwaBtn" class="pwa-btn" onclick="pwaInstall()" style="display:none"><span>📲</span><b>តម្លើង App</b><i onclick="event.stopPropagation();pwaHide()" aria-label="បិទ">✕</i></button>
+<div id="pwaIos" class="pwa-ios" style="display:none" onclick="this.style.display='none'"><div>ដើម្បីតម្លើងលើ iPhone៖<br>ចុចប៊ូតុង <b>Share ⬆️</b> រួចជ្រើស <b>«Add to Home Screen»</b><br><small>ចុចកន្លែងណាក៏បានដើម្បីបិទ</small></div></div>
+<style>
+.pwa-btn{position:fixed;right:14px;bottom:calc(var(--mnav-reserve,20px) + 8px);z-index:9000;display:flex;align-items:center;gap:8px;padding:10px 12px 10px 14px;border:0;border-radius:999px;background:linear-gradient(135deg,var(--day-a,#06b6d4),var(--day-b,#8b5cf6));color:#fff;font-family:inherit;font-size:13.5px;box-shadow:0 10px 26px rgba(6,182,212,.45);cursor:pointer}
+.pwa-btn i{font-style:normal;margin-left:4px;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.25);display:inline-flex;align-items:center;justify-content:center;font-size:11px}
+@media (min-width:769px){.pwa-btn{bottom:18px}}
+.pwa-ios{position:fixed;inset:0;z-index:100001;background:rgba(8,12,24,.6);display:flex;align-items:flex-end;justify-content:center;padding:18px}
+.pwa-ios div{background:var(--surface-card,#fff);color:var(--text,#0f172a);border-radius:20px;padding:18px 20px;text-align:center;line-height:1.9;max-width:380px;margin-bottom:20px}
+</style>
+<script>
+(function(){
+  var ev=null,standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
+  function hidden(){try{return localStorage.getItem('krou_pwa_hide')==='1'}catch(e){return false}}
+  function show(){if(standalone||hidden())return;var b=document.getElementById('pwaBtn');if(b)b.style.display='flex'}
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;show()});
+  window.addEventListener('appinstalled',function(){var b=document.getElementById('pwaBtn');if(b)b.style.display='none'});
+  window.pwaInstall=function(){
+    if(ev){ev.prompt();ev.userChoice.finally(function(){ev=null;var b=document.getElementById('pwaBtn');if(b)b.style.display='none'})}
+    else if(ios){document.getElementById('pwaIos').style.display='flex'}
+    else alert('សូមបើកម៉ឺនុយ browser (⋮) រួចជ្រើស «Install app» ឬ «Add to Home screen»');
+  };
+  window.pwaHide=function(){try{localStorage.setItem('krou_pwa_hide','1')}catch(e){}document.getElementById('pwaBtn').style.display='none'};
+  document.addEventListener('DOMContentLoaded',function(){if(ios)show()});
+  if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
+})();
+</script>
+<div id="myQrModal" style="display:none;position:fixed;inset:0;z-index:100002;background:rgba(8,12,24,.6);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:18px" onclick="if(event.target===this)closeMyQr()"><div style="width:min(340px,100%);background:var(--surface-card,#fff);color:var(--text,#0f172a);border-radius:24px;padding:22px 18px 16px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.4)"><b style="font-size:16px">QR ចូលប្រព័ន្ធរបស់អ្នក</b><div id="myQrName" style="font-size:13px;color:var(--text-muted);margin:2px 0 12px"></div><div id="myQrBox" style="display:inline-block;background:#fff;padding:10px;border-radius:14px"></div><p style="font-size:12px;color:#e11d48;margin:10px 0 12px;line-height:1.6">កុំចែករំលែក QR នេះឱ្យអ្នកដទៃ — អ្នកណាស្កេនបាន អាចចូលក្នុងនាមអ្នក</p><div style="display:flex;gap:8px"><button onclick="dlMyQr()" style="flex:1;border:0;border-radius:12px;padding:10px;background:#0284c7;color:#fff;font:inherit;font-weight:700;cursor:pointer">ទាញយក</button><button onclick="showMyQr(true)" style="flex:1;border:1px solid var(--border);border-radius:12px;padding:10px;background:transparent;color:inherit;font:inherit;cursor:pointer">បង្កើតថ្មី</button><button onclick="closeMyQr()" style="flex:1;border:1px solid var(--border);border-radius:12px;padding:10px;background:transparent;color:inherit;font:inherit;cursor:pointer">បិទ</button></div></div></div>
+<div id="dcModal" class="dc-modal" onclick="if(event.target===this)dcClose()"><div class="dc-sheet" id="dcModalBody"></div></div>
+<!-- 🔤 AUTO-SELECT : ប្តូរ <select> ធម្មតា ទៅជាបញ្ជីជ្រើសរើស font Battambang (បញ្ជីរបស់ browser មិនប្រើ font ទំព័រ) -->
+<style id="asStyle">
+.as-wrap{position:relative;display:inline-block;vertical-align:middle;max-width:100%;min-width:0}
+.as-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;cursor:pointer;text-align:left;box-sizing:border-box;font-family:'Khmer OS Battambang','Battambang',sans-serif !important;appearance:none;-webkit-appearance:none}
+.as-btn .as-lb{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:'Khmer OS Battambang','Battambang',sans-serif !important}
+.as-btn .as-ch{flex:none;width:0;height:0;border-left:4.5px solid transparent;border-right:4.5px solid transparent;border-top:6px solid currentColor;opacity:.65;transition:transform .15s}
+.as-btn.open .as-ch{transform:rotate(180deg)}
+.as-btn:disabled{opacity:.55;cursor:not-allowed}
+.as-pop{display:none;position:fixed;z-index:2147483000;background:#fff;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 14px 35px rgba(0,0,0,.35);padding:6px;overflow-y:auto;max-height:300px;box-sizing:border-box}
+.as-pop.show{display:block;animation:asIn 0.22s ease-out}
+@keyframes asIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.as-it{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;font-size:13.5px;font-weight:700;color:#1e293b;cursor:pointer;font-family:'Khmer OS Battambang','Battambang',sans-serif !important;line-height:1.35}
+.as-it:hover{background:#f1f5f9}
+.as-it.on{background:#e0f2fe;color:#0284c7}
+.as-it.on::after{content:'✓';font-size:13px}
+.as-it.dis{opacity:.4;pointer-events:none}
+/* តាមពណ៌ theme (ងងឹត/ភ្លឺ) */
+.as-pop{background:var(--surface,#fff);border:1px solid var(--border,#e2e8f0);border-radius:14px}
+.as-it{color:var(--text,#1e293b);font-size:13px;padding:9px 12px}
+.as-it:hover{background:var(--primary-soft,#f1f5f9)}
+.as-it.on{background:var(--primary-soft,#e0f2fe);color:var(--primary,#0284c7)}
+.as-pop::-webkit-scrollbar{width:6px}.as-pop::-webkit-scrollbar-thumb{background:var(--border,#cbd5e1);border-radius:6px}
+.as-wrap:has(.pv-dropdown-select) .as-btn{height:38px;border-radius:12px;padding:0 12px;font-size:13px;font-weight:700;border:1.5px solid var(--border);background:var(--surface);color:var(--text);transition:border-color .15s,box-shadow .15s}
+.as-wrap:has(.pv-dropdown-select) .as-btn:hover,.as-wrap:has(.pv-dropdown-select) .as-btn.open{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+@media print{.as-pop{display:none !important}}
+</style>
+<script id="asScript">
+(function(){
+  var COPY=['width','minWidth','maxWidth','height','minHeight','margin','flex','flexGrow','flexShrink','flexBasis','alignSelf','justifySelf','gridColumn','gridRow','order'];
+  var STY=['padding','border','borderRadius','background','backgroundColor','color','fontSize','fontWeight','lineHeight','boxShadow','textAlign'];
+  var pops=[],openPop=null;
+  function closeAll(){pops.forEach(function(p){p.classList.remove('show')});document.querySelectorAll('.as-btn.open').forEach(function(b){b.classList.remove('open')});openPop=null}
+  function skip(sel){
+    if(sel._as||sel.multiple||sel.size>1||sel.hasAttribute('data-native')||sel._enh)return true;
+    if(sel.closest('.cs-wrap,.as-wrap'))return true;
+    if(sel._cs||sel._enh||sel._cdd||sel._custom)return true; /* __asOwn2 */
+    if(sel.id&&document.getElementById(sel.id+'Btn'))return true; /* __asBtnFix: ទំព័រមាន custom dropdown ផ្ទាល់ខ្លួន */
+    return false;
+  }
+  function visible(sel){var cs=getComputedStyle(sel);return cs.display!=='none'&&cs.visibility!=='hidden'}
+  function enhance(sel){
+    var cs=getComputedStyle(sel);
+    sel._as=true;
+    var wrap=document.createElement('span');wrap.className='as-wrap';
+    var disp=cs.display;if(disp==='block'||disp==='flex')wrap.style.display=disp==='flex'?'flex':'block';
+    COPY.forEach(function(k){var v=cs[k];if(v&&v!=='auto'&&v!=='normal'&&v!=='none'&&!(k==='margin'&&v==='0px'))wrap.style[k]=v});
+    if(cs.position==='absolute'||cs.position==='fixed'){wrap.style.position=cs.position;['top','left','right','bottom'].forEach(function(k){wrap.style[k]=cs[k]})}
+    if(cs.width&&/px$/.test(cs.width)&&sel.style.width)wrap.style.width=sel.style.width;
+    var btn=document.createElement('button');btn.type='button';btn.className='as-btn';
+    STY.forEach(function(k){btn.style[k]=cs[k]});
+    if(cs.height&&/px$/.test(cs.height))btn.style.height=cs.height;
+    btn.innerHTML='<span class="as-lb"></span><span class="as-ch"></span>';
+    sel.parentNode.insertBefore(wrap,sel);wrap.appendChild(btn);wrap.appendChild(sel);
+    sel.style.display='none';
+    var lb=btn.querySelector('.as-lb');
+    var pop=document.createElement('div');pop.className='as-pop';document.body.appendChild(pop);pops.push(pop);sel._asWrap=wrap;sel._asPop=pop;
+    var dV=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value'),dI=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'selectedIndex');
+    function sync(){var o=sel.options[sel.selectedIndex];lb.textContent=o?o.textContent:'';btn.disabled=!!sel.disabled;
+      wrap.style.display=wrap.style.display; }
+    try{
+      Object.defineProperty(sel,'value',{configurable:true,get:function(){return dV.get.call(sel)},set:function(v){dV.set.call(sel,v);sync()}});
+      Object.defineProperty(sel,'selectedIndex',{configurable:true,get:function(){return dI.get.call(sel)},set:function(v){dI.set.call(sel,v);sync()}});
+    }catch(e){}
+    new MutationObserver(sync).observe(sel,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['disabled','selected']});
+    sel.addEventListener('change',sync);
+    sync();
+    function render(){
+      pop.innerHTML='';
+      Array.prototype.forEach.call(sel.options,function(o,i){
+        if(o.hidden)return;
+        var it=document.createElement('div');it.className='as-it'+(i===sel.selectedIndex?' on':'')+(o.disabled?' dis':'');
+        var sp=document.createElement('span');sp.textContent=o.textContent;it.appendChild(sp);
+        it.addEventListener('click',function(e){e.stopPropagation();var ch=(i!==sel.selectedIndex);dI.set.call(sel,i);sync();closeAll();if(ch){sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}))}});
+        pop.appendChild(it);
+      });
+    }
+    btn.addEventListener('click',function(e){
+      e.stopPropagation();e.preventDefault();
+      if(pop.classList.contains('show')){closeAll();return}
+      closeAll();render();
+      var r=btn.getBoundingClientRect(),vh=window.innerHeight,vw=window.innerWidth;
+      pop.style.minWidth=Math.max(r.width,150)+'px';
+      pop.classList.add('show');
+      var ph=Math.min(pop.scrollHeight+12,300),below=vh-r.bottom-8,above=r.top-8;
+      var top=(below>=ph||below>=above)?r.bottom+4:Math.max(8,r.top-ph-4);
+      pop.style.maxHeight=Math.min(300,Math.max(120,(below>=ph||below>=above)?below:above))+'px';
+      pop.style.top=top+'px';
+      var left=Math.min(Math.max(8,r.left),vw-pop.offsetWidth-8);pop.style.left=left+'px';
+      btn.classList.add('open');openPop=pop;
+      var on=pop.querySelector('.as-it.on');if(on)pop.scrollTop=on.offsetTop-pop.clientHeight/2+on.offsetHeight/2;
+    });
+  }
+  /* ទំព័រមាន dropdown ផ្ទាល់ខ្លួន (id+'Btn', .custom-dd-btn, .cs-btn) → លុបកំណែស្វ័យប្រវត្តិ កុំឱ្យស្ទួន */
+  function hasOther(sel){var w=sel._asWrap,r=w&&w.parentNode;if(!r)return false;
+    if(sel.id&&document.getElementById(sel.id+'Btn'))return true;
+    return !!r.querySelector('.custom-dd-btn,.cs-btn,.cs-wrap')}
+  function dropAs(sel){var w=sel._asWrap;if(w){var b=w.querySelector('.as-btn');if(b)b.remove()}
+    if(sel._asPop){sel._asPop.remove();var i=pops.indexOf(sel._asPop);if(i>-1)pops.splice(i,1)}
+    try{delete sel.value;delete sel.selectedIndex}catch(e){}
+    sel._as=false;sel._enh=true;sel._asPop=null;sel.style.display='none'}
+  function scan(){
+    document.querySelectorAll('select').forEach(function(x){if(x._as&&((x.id&&document.getElementById(x.id+'Btn'))||x._cs||x._enh||x._cdd||x._custom)){unwrapAs(x);x.style.display='none'}});
+    var list=document.querySelectorAll('select');
+    for(var i=0;i<list.length;i++){var s=list[i];
+      if(s._as&&s._asWrap&&hasOther(s)){try{dropAs(s)}catch(e){}continue}
+      if(skip(s))continue;if(!visible(s))continue;try{enhance(s)}catch(e){console.warn('as',e)}}
+  }
+  document.addEventListener('click',function(e){if(!e.target.closest||!e.target.closest('.as-pop'))closeAll()});
+  window.addEventListener('resize',closeAll);window.addEventListener('scroll',function(e){if(openPop&&!(e.target&&e.target.closest&&e.target.closest('.as-pop')))closeAll()},true);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeAll()});
+  function boot(){scan();setInterval(scan,1200)}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+  /* __asHook: ទំព័រដែលមាន enhanceSelect ផ្ទាល់ខ្លួន → ដកកំណែស្វ័យប្រវត្តិចេញ កុំឱ្យមានប្រអប់ស្ទួន */
+  function unwrapAs(sel){try{var w=sel._asWrap;if(w&&w.parentNode){var par=w.parentNode;par.insertBefore(sel,w);var ref=w;Array.prototype.slice.call(w.children).forEach(function(c){if(c===sel||c.classList.contains('as-btn'))return;par.insertBefore(c,w)});w.remove()}if(sel._asPop){sel._asPop.remove();var i=pops.indexOf(sel._asPop);if(i>-1)pops.splice(i,1)}
+    sel.style.display='';sel._as=false;sel._asWrap=null;sel._asPop=null;try{if(typeof csSync==='function')csSync(sel)}catch(e){}}catch(e){}}
+  try{if(typeof window.enhanceSelect==='function'&&!window.enhanceSelect.__asHooked){var _orig=window.enhanceSelect;
+    window.enhanceSelect=function(a){var el=typeof a==='string'?document.getElementById(a):a;if(el&&el._as)unwrapAs(el);return _orig.apply(this,arguments)};
+    window.enhanceSelect.__asHooked=true}}catch(e){}
+  window.__autoSelectScan=scan;
+})();
+</script>
+<style id="skinCss">
+/* ===== រចនាបថ ៦: តាមថ្ងៃ (ច័ន្ទ→សៅរ៍) ===== */
+html[data-skin="khmer"]{--sk-pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23c9962b' stroke-opacity='1' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M32 8c5 7 5 14 0 19-5-5-5-12 0-19zM32 56c5-7 5-14 0-19-5 5-5 12 0 19zM8 32c7-5 14-5 19 0-5 5-12 5-19 0zM56 32c-7-5-14-5-19 0 5 5 12 5 19 0z'/%3E%3Cpath d='M15 15c5 1 8 4 9 9-5-1-8-4-9-9zM49 15c-5 1-8 4-9 9 5-1 8-4 9-9zM15 49c5-1 8-4 9-9-5 1-8 4-9 9zM49 49c-5-1-8-4-9-9 5 1 8 4 9 9z'/%3E%3Ccircle cx='32' cy='32' r='3'/%3E%3C/g%3E%3C/svg%3E");--sk-side-pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.13' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M32 8c5 7 5 14 0 19-5-5-5-12 0-19zM32 56c5-7 5-14 0-19-5 5-5 12 0 19zM8 32c7-5 14-5 19 0-5 5-12 5-19 0zM56 32c-7-5-14-5-19 0 5 5 12 5 19 0z'/%3E%3Cpath d='M15 15c5 1 8 4 9 9-5-1-8-4-9-9zM49 15c-5 1-8 4-9 9 5-1 8-4 9-9zM15 49c5-1 8-4 9-9-5 1-8 4-9 9zM49 49c-5-1-8-4-9-9 5 1 8 4 9 9z'/%3E%3Ccircle cx='32' cy='32' r='3'/%3E%3C/g%3E%3C/svg%3E");--sk-corner:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23d4a017' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M80 0C52 5 30 24 24 54'/%3E%3Cpath d='M80 14C60 17 44 30 38 50'/%3E%3Cpath d='M80 28C68 30 56 38 52 50'/%3E%3Cpath d='M80 42C74 43 68 47 66 52'/%3E%3C/g%3E%3Ccircle cx='70' cy='10' r='3.2' fill='%23f2c14e'/%3E%3Ccircle cx='60' cy='22' r='2.2' fill='%23f2c14e'/%3E%3C/svg%3E");--sk-edge:#d4a017;--bg:#e4f4f6;--surface:#f4fbfc;--surface-card:#ffffff;--surface-elevated:#eaf7f9;--border:rgba(201,150,43,.35);--border-subtle:rgba(201,150,43,.5);--hero-bg:linear-gradient(135deg,#f1fdff,#e2f6fa);--card-shadow:0 8px 26px -8px rgba(20,20,60,.22);--sk-main:linear-gradient(135deg,#cdeef5 0%,#e6f5f0 48%,#fbf1dc 100%);--sk-side:linear-gradient(180deg,#0e6a93 0%,#0a4f78 100%)}
+html[data-skin="khmer"][data-theme="dark"]{--bg:#06222d;--surface:#0a2f3e;--surface-card:#0d3a4c;--surface-elevated:#114558;--border:rgba(212,160,23,.4);--border-subtle:rgba(212,160,23,.55);--hero-bg:linear-gradient(135deg,#0f4458,#0a3345);--sk-main:linear-gradient(135deg,#06222d 0%,#082f3a 55%,#10281f 100%);--sk-side:linear-gradient(180deg,#0a4a6c 0%,#06304a 100%)}
+html[data-skin="winter"]{--sk-pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%237fb0e0' stroke-opacity='1' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M32 8v48M8 32h48M15 15l34 34M49 15L15 49'/%3E%3Cpath d='M32 14l-4-4M32 14l4-4M32 50l-4 4M32 50l4 4M14 32l-4-4M14 32l-4 4M50 32l4-4M50 32l4 4'/%3E%3C/g%3E%3C/svg%3E");--sk-side-pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.13' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M32 8v48M8 32h48M15 15l34 34M49 15L15 49'/%3E%3Cpath d='M32 14l-4-4M32 14l4-4M32 50l-4 4M32 50l4 4M14 32l-4-4M14 32l-4 4M50 32l4-4M50 32l4 4'/%3E%3C/g%3E%3C/svg%3E");--sk-corner:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%2378aee0' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M58 6v44M36 28h44M42 12l32 32M74 12L42 44'/%3E%3Cpath d='M58 14l-4-4M58 14l4-4M58 42l-4 4M58 42l4 4M44 28l-4-4M44 28l-4 4M72 28l4-4M72 28l4 4'/%3E%3C/g%3E%3Ccircle cx='20' cy='60' r='2.4' fill='%23b9d8f5'/%3E%3Ccircle cx='32' cy='70' r='1.8' fill='%23b9d8f5'/%3E%3C/svg%3E");--sk-edge:#78aee0;--bg:#e7f2fc;--surface:#f4f9ff;--surface-card:#ffffff;--surface-elevated:#eaf3fd;--border:rgba(120,174,224,.45);--border-subtle:rgba(120,174,224,.65);--hero-bg:linear-gradient(135deg,#f6fbff,#e5f1fc);--card-shadow:0 8px 26px -8px rgba(20,20,60,.22);--sk-main:linear-gradient(160deg,#d8ecfb 0%,#eef6fd 50%,#ffffff 100%);--sk-side:linear-gradient(180deg,#2a6fae 0%,#164a7c 100%)}
+html[data-skin="winter"][data-theme="dark"]{--bg:#0a1626;--surface:#0e1e33;--surface-card:#122641;--surface-elevated:#173057;--border:rgba(120,174,224,.4);--border-subtle:rgba(120,174,224,.55);--hero-bg:linear-gradient(135deg,#143358,#0e2441);--sk-main:linear-gradient(160deg,#0a1626 0%,#0d2038 55%,#102a47 100%);--sk-side:linear-gradient(180deg,#14406b 0%,#0b2a4a 100%)}
+html[data-skin="sakura"]{--sk-pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23e58aa6' stroke-opacity='1' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cellipse cx='32' cy='21' rx='5' ry='9' transform='rotate%280 32 32%29'/%3E%3Cellipse cx='32' cy='21' rx='5' ry='9' transform='rotate%2872 32 32%29'/%3E%3Cellipse cx='32' cy='21' rx='5' ry='9' transform='rotate%28144 32 32%29'/%3E%3Cellipse cx='32' cy='21' rx='5' ry='9' transform='rotate%28216 32 32%29'/%3E%3Cellipse cx='32' cy='21' rx='5' ry='9' transform='rotate%28288 32 32%29'/%3E%3Ccircle cx='32' cy='32' r='2.5'/%3E%3Cpath d='M4 6c3 0 5 2 5 5-3 0-5-2-5-5zM56 54c3 0 5 2 5 5-3 0-5-2-5-5z'/%3E%3C/g%3E%3C/svg%3E");--sk-side-pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.13' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cellipse cx='32' cy='21' rx='5' ry='9' transform='rotate%280 32 32%29'/%3E%3Cellipse cx='32' cy='21' rx='5' ry='9' transform='rotate%2872 32 32%29'/%3E%3Cellipse cx='32' cy='21' rx='5' ry='9' transform='rotate%28144 32 32%29'/%3E%3Cellipse cx='32' cy='21' rx='5' ry='9' transform='rotate%28216 32 32%29'/%3E%3Cellipse cx='32' cy='21' rx='5' ry='9' transform='rotate%28288 32 32%29'/%3E%3Ccircle cx='32' cy='32' r='2.5'/%3E%3Cpath d='M4 6c3 0 5 2 5 5-3 0-5-2-5-5zM56 54c3 0 5 2 5 5-3 0-5-2-5-5z'/%3E%3C/g%3E%3C/svg%3E");--sk-corner:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Cellipse cx='62' cy='9' rx='4.95' ry='9' transform='rotate%280 62 18%29' fill='%23f7b6cc' fill-opacity='.55' stroke='%23d6336c' stroke-width='1.2'/%3E%3Cellipse cx='62' cy='9' rx='4.95' ry='9' transform='rotate%2872 62 18%29' fill='%23f7b6cc' fill-opacity='.55' stroke='%23d6336c' stroke-width='1.2'/%3E%3Cellipse cx='62' cy='9' rx='4.95' ry='9' transform='rotate%28144 62 18%29' fill='%23f7b6cc' fill-opacity='.55' stroke='%23d6336c' stroke-width='1.2'/%3E%3Cellipse cx='62' cy='9' rx='4.95' ry='9' transform='rotate%28216 62 18%29' fill='%23f7b6cc' fill-opacity='.55' stroke='%23d6336c' stroke-width='1.2'/%3E%3Cellipse cx='62' cy='9' rx='4.95' ry='9' transform='rotate%28288 62 18%29' fill='%23f7b6cc' fill-opacity='.55' stroke='%23d6336c' stroke-width='1.2'/%3E%3Ccircle cx='62' cy='18' r='2' fill='%23d6336c'/%3E%3Cellipse cx='46' cy='34' rx='3.3000000000000003' ry='6' transform='rotate%280 46 40%29' fill='%23f7b6cc' fill-opacity='.55' stroke='%23d6336c' stroke-width='1.2'/%3E%3Cellipse cx='46' cy='34' rx='3.3000000000000003' ry='6' transform='rotate%2872 46 40%29' fill='%23f7b6cc' fill-opacity='.55' stroke='%23d6336c' stroke-width='1.2'/%3E%3Cellipse cx='46' cy='34' rx='3.3000000000000003' ry='6' transform='rotate%28144 46 40%29' fill='%23f7b6cc' fill-opacity='.55' stroke='%23d6336c' stroke-width='1.2'/%3E%3Cellipse cx='46' cy='34' rx='3.3000000000000003' ry='6' transform='rotate%28216 46 40%29' fill='%23f7b6cc' fill-opacity='.55' stroke='%23d6336c' stroke-width='1.2'/%3E%3Cellipse cx='46' cy='34' rx='3.3000000000000003' ry='6' transform='rotate%28288 46 40%29' fill='%23f7b6cc' fill-opacity='.55' stroke='%23d6336c' stroke-width='1.2'/%3E%3Ccircle cx='46' cy='40' r='2' fill='%23d6336c'/%3E%3Ccircle cx='72' cy='44' r='2' fill='%23f7b6cc'/%3E%3Ccircle cx='54' cy='60' r='1.6' fill='%23f7b6cc'/%3E%3C/svg%3E");--sk-edge:#e58aa6;--bg:#fff0f5;--surface:#fff7fa;--surface-card:#ffffff;--surface-elevated:#ffeaf1;--border:rgba(214,51,108,.28);--border-subtle:rgba(214,51,108,.45);--hero-bg:linear-gradient(135deg,#fff7fa,#ffe9f0);--card-shadow:0 8px 26px -8px rgba(20,20,60,.22);--sk-main:linear-gradient(135deg,#ffe0ea 0%,#fff1f5 50%,#fff7ea 100%);--sk-side:linear-gradient(180deg,#c2386e 0%,#85204d 100%)}
+html[data-skin="sakura"][data-theme="dark"]{--bg:#2a0f1c;--surface:#3a1527;--surface-card:#47182f;--surface-elevated:#561d38;--border:rgba(229,138,166,.38);--border-subtle:rgba(229,138,166,.55);--hero-bg:linear-gradient(135deg,#4d1a33,#3a1226);--sk-main:linear-gradient(135deg,#2a0f1c 0%,#34132a 55%,#2d1018 100%);--sk-side:linear-gradient(180deg,#6b1d45 0%,#3d0f29 100%)}
+html[data-skin="forest"]{--sk-pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%235aa06a' stroke-opacity='1' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M32 6c10 8 12 20 0 30-12-10-10-22 0-30zM32 10v34'/%3E%3Cpath d='M32 22l-6-4M32 30l7-5M32 38l-7-4'/%3E%3Cpath d='M8 52c6-1 10 2 11 7-6 1-10-2-11-7zM50 8c6 0 9 3 9 8-6 0-9-3-9-8z'/%3E%3C/g%3E%3C/svg%3E");--sk-side-pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.13' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M32 6c10 8 12 20 0 30-12-10-10-22 0-30zM32 10v34'/%3E%3Cpath d='M32 22l-6-4M32 30l7-5M32 38l-7-4'/%3E%3Cpath d='M8 52c6-1 10 2 11 7-6 1-10-2-11-7zM50 8c6 0 9 3 9 8-6 0-9-3-9-8z'/%3E%3C/g%3E%3C/svg%3E");--sk-corner:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Cg fill='%23a8d98a' fill-opacity='.5' stroke='%232f855a' stroke-width='1.3' stroke-linecap='round'%3E%3Cpath d='M78 4C58 8 40 22 34 52'  fill='none'/%3E%3Cpath d='M66 12c6 4 6 12 0 16-6-4-6-12 0-16zM54 24c6 3 7 11 2 16-6-3-7-11-2-16zM44 38c6 2 8 9 3 14-6-2-8-9-3-14zM72 24c5 3 5 10 0 13-5-3-5-10 0-13z'/%3E%3C/g%3E%3C/svg%3E");--sk-edge:#8bbf6a;--bg:#e8f6ec;--surface:#f4fbf6;--surface-card:#ffffff;--surface-elevated:#e6f5ea;--border:rgba(47,133,90,.3);--border-subtle:rgba(47,133,90,.48);--hero-bg:linear-gradient(135deg,#f3fcf5,#e3f5e8);--card-shadow:0 8px 26px -8px rgba(20,20,60,.22);--sk-main:linear-gradient(135deg,#d6f1de 0%,#eaf7e6 50%,#fbf6df 100%);--sk-side:linear-gradient(180deg,#25774f 0%,#144a30 100%)}
+html[data-skin="forest"][data-theme="dark"]{--bg:#0a1f14;--surface:#10301f;--surface-card:#133a26;--surface-elevated:#194830;--border:rgba(139,191,106,.38);--border-subtle:rgba(139,191,106,.55);--hero-bg:linear-gradient(135deg,#17422b,#10301f);--sk-main:linear-gradient(135deg,#0a1f14 0%,#0f2b1c 55%,#17240f 100%);--sk-side:linear-gradient(180deg,#1b5a3a 0%,#0e3321 100%)}
+html[data-skin="sunset"]{--sk-pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23f0a050' stroke-opacity='1' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='32' cy='32' r='8'/%3E%3Cpath d='M32 17v-8' transform='rotate%280 32 32%29'/%3E%3Cpath d='M32 17v-8' transform='rotate%2845 32 32%29'/%3E%3Cpath d='M32 17v-8' transform='rotate%2890 32 32%29'/%3E%3Cpath d='M32 17v-8' transform='rotate%28135 32 32%29'/%3E%3Cpath d='M32 17v-8' transform='rotate%28180 32 32%29'/%3E%3Cpath d='M32 17v-8' transform='rotate%28225 32 32%29'/%3E%3Cpath d='M32 17v-8' transform='rotate%28270 32 32%29'/%3E%3Cpath d='M32 17v-8' transform='rotate%28315 32 32%29'/%3E%3Ccircle cx='4' cy='4' r='2'/%3E%3Ccircle cx='60' cy='60' r='2'/%3E%3C/g%3E%3C/svg%3E");--sk-side-pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.13' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='32' cy='32' r='8'/%3E%3Cpath d='M32 17v-8' transform='rotate%280 32 32%29'/%3E%3Cpath d='M32 17v-8' transform='rotate%2845 32 32%29'/%3E%3Cpath d='M32 17v-8' transform='rotate%2890 32 32%29'/%3E%3Cpath d='M32 17v-8' transform='rotate%28135 32 32%29'/%3E%3Cpath d='M32 17v-8' transform='rotate%28180 32 32%29'/%3E%3Cpath d='M32 17v-8' transform='rotate%28225 32 32%29'/%3E%3Cpath d='M32 17v-8' transform='rotate%28270 32 32%29'/%3E%3Cpath d='M32 17v-8' transform='rotate%28315 32 32%29'/%3E%3Ccircle cx='4' cy='4' r='2'/%3E%3Ccircle cx='60' cy='60' r='2'/%3E%3C/g%3E%3C/svg%3E");--sk-corner:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Cg stroke='%23ea580c' stroke-width='1.4' stroke-linecap='round' fill='none'%3E%3Cpath d='M80 0L25 8' /%3E%3Cpath d='M80 0L30 24' /%3E%3Cpath d='M80 0L40 38' /%3E%3Cpath d='M80 0L53 48' /%3E%3Cpath d='M80 0L68 54' /%3E%3C/g%3E%3Ccircle cx='80' cy='0' r='20' fill='%23fcd34d' fill-opacity='.55' stroke='%23ea580c' stroke-width='1.4'/%3E%3C/svg%3E");--sk-edge:#f0a050;--bg:#fff1e2;--surface:#fff8ef;--surface-card:#ffffff;--surface-elevated:#ffeedb;--border:rgba(234,88,12,.3);--border-subtle:rgba(234,88,12,.48);--hero-bg:linear-gradient(135deg,#fff8ef,#ffeedb);--card-shadow:0 8px 26px -8px rgba(20,20,60,.22);--sk-main:linear-gradient(135deg,#ffe2c7 0%,#fff1df 50%,#fff9e3 100%);--sk-side:linear-gradient(180deg,#c9520f 0%,#7f2c08 100%)}
+html[data-skin="sunset"][data-theme="dark"]{--bg:#26140a;--surface:#341c0e;--surface-card:#412311;--surface-elevated:#512b15;--border:rgba(240,160,80,.38);--border-subtle:rgba(240,160,80,.55);--hero-bg:linear-gradient(135deg,#4a2813,#361d0e);--sk-main:linear-gradient(135deg,#26140a 0%,#301a0c 55%,#2a160a 100%);--sk-side:linear-gradient(180deg,#7a3410 0%,#43200a 100%)}
+html[data-skin="royal"]{--sk-pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23a78bda' stroke-opacity='1' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M32 8l4 20 20 4-20 4-4 20-4-20-20-4 20-4z'/%3E%3Cpath d='M6 6l3 3-3 3-3-3zM58 52l3 3-3 3-3-3z'/%3E%3C/g%3E%3C/svg%3E");--sk-side-pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.13' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M32 8l4 20 20 4-20 4-4 20-4-20-20-4 20-4z'/%3E%3Cpath d='M6 6l3 3-3 3-3-3zM58 52l3 3-3 3-3-3z'/%3E%3C/g%3E%3C/svg%3E");--sk-corner:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Cpath d='M62 4l2.8000000000000003 11.200000000000001 11.200000000000001 2.8000000000000003 -11.200000000000001 2.8000000000000003 -2.8000000000000003 11.200000000000001 -2.8000000000000003 -11.200000000000001 -11.200000000000001 -2.8000000000000003 11.200000000000001 -2.8000000000000003z' fill='%23d8c3f5' fill-opacity='.6' stroke='%236d28d9' stroke-width='1.2' stroke-linejoin='round'/%3E%3Cpath d='M42 36l1.6 6.4 6.4 1.6 -6.4 1.6 -1.6 6.4 -1.6 -6.4 -6.4 -1.6 6.4 -1.6z' fill='%23d8c3f5' fill-opacity='.6' stroke='%236d28d9' stroke-width='1.2' stroke-linejoin='round'/%3E%3Cpath d='M70 45l1.0 4.0 4.0 1.0 -4.0 1.0 -1.0 4.0 -1.0 -4.0 -4.0 -1.0 4.0 -1.0z' fill='%23d8c3f5' fill-opacity='.6' stroke='%236d28d9' stroke-width='1.2' stroke-linejoin='round'/%3E%3Ccircle cx='50' cy='14' r='1.6' fill='%236d28d9'/%3E%3C/svg%3E");--sk-edge:#b08be0;--bg:#f3ecff;--surface:#faf6ff;--surface-card:#ffffff;--surface-elevated:#efe6fd;--border:rgba(109,40,217,.28);--border-subtle:rgba(109,40,217,.45);--hero-bg:linear-gradient(135deg,#faf6ff,#efe6fd);--card-shadow:0 8px 26px -8px rgba(20,20,60,.22);--sk-main:linear-gradient(135deg,#e6dafb 0%,#f3ecff 50%,#fdf1fb 100%);--sk-side:linear-gradient(180deg,#5f2db0 0%,#38196e 100%)}
+html[data-skin="royal"][data-theme="dark"]{--bg:#150c26;--surface:#1e1235;--surface-card:#27184a;--surface-elevated:#30205c;--border:rgba(176,139,224,.38);--border-subtle:rgba(176,139,224,.55);--hero-bg:linear-gradient(135deg,#2c1b52,#1f1238);--sk-main:linear-gradient(135deg,#150c26 0%,#1b1032 55%,#1f0f2a 100%);--sk-side:linear-gradient(180deg,#4a2590 0%,#2b1456 100%)}
+/* ផ្ទៃមេ + លំនាំ */')[0]) || '';
+      st.textContent = base + SKIN_INJ_RULES;
+      d.head.appendChild(st);
+    }
+  } catch (e) {}
+}
+function syncThemeToIframe(theme) {
+  const frame = document.getElementById('pageFrame');
+  if (!frame) return;
+  const themeConfig = dayCfg();
+  const sp = softPalette(themeConfig, theme === 'dark');
+  if (frame.contentWindow) {
+    try {
+      frame.contentWindow.postMessage({ type: 'THEME_CHANGE', theme: theme, skin: curSkin(), primary: sp.primary, primaryHover: sp.hover, primarySoft: sp.soft }, '*');
+    } catch(e) {}
+  }
+  try {
+    const fDoc = frame.contentDocument || frame.contentWindow?.document;
+    if (fDoc && fDoc.documentElement) {
+      const root = fDoc.documentElement;
+      root.setAttribute('data-theme', theme);
+      injectSkin(fDoc);
+      root.style.setProperty('--primary', sp.primary);
+      root.style.setProperty('--primary-hover', sp.hover);
+      root.style.setProperty('--primary-dark', sp.hover);
+      root.style.setProperty('--primary-soft', sp.soft);
+    }
+  } catch(e) {}
+}
+
+/* NAVIGATION */
+/* របៀប tab របាយការណ៍: បង្ហាញតែ form (គ្មាន sidebar/ទំព័រដើម) */
+let PENDING_VIEW = (function(){ try { return new URLSearchParams(location.search).get('view') || ''; } catch(e) { return ''; } })();
+let PENDING_PAGE = (function(){ try { return decodeURIComponent(location.hash.replace('#','')) || ''; } catch(e) { return ''; } })();
+const SOLO = (function(){ try { return new URLSearchParams(location.search).get('only') === '1'; } catch(e) { return false; } })();
+if (SOLO) document.body.classList.add('solo');
+let currentPage = window.location.hash.replace('#', '') || localStorage.getItem('krou_active_page') || 'dashboard';
+
+function updateMobileNavIndicator() {
+  const nav = document.getElementById('mobileNav');
+  const ind = document.getElementById('mnavIndicator');
+  if (!nav || !ind) return;
+  const act = nav.querySelector('.m-nav-item.active');
+  if (!act || !act.offsetWidth) { ind.classList.remove('on'); ind.dataset.placed = ''; return; }
+  const first = !ind.dataset.placed;
+  if (first) ind.classList.add('no-anim');
+  const a0 = act.style.getPropertyValue('--a0'), a1 = act.style.getPropertyValue('--a1');
+  if (a0 && a1) {  }
+  ind.style.width = (act.offsetWidth - 6) + 'px';
+  ind.style.transform = 'translateX(' + (act.offsetLeft + 3) + 'px)';
+  if (first) { void ind.offsetWidth; ind.classList.remove('no-anim'); ind.dataset.placed = '1'; }
+  ind.classList.add('on');
+}
+
+/* 💰 ការសន្សំប្រាក់ — បើកក្នុងផ្ទាំង (tab) ថ្មី */
+function openSavings(){
+  try{ const w = window.open('savings.html', '_blank'); if (!w) location.href = 'savings.html'; }
+  catch(e){ location.href = 'savings.html'; }
+  try { if (typeof closeMobileMenu === 'function') closeMobileMenu(); } catch(e){}
+}
+function navigate(page, el) {
+  if (!page) return;
+  if (SOLO && (page === 'dashboard' || page === 'reportsHub')) {          // tab របាយការណ៍ មិនមានទំព័រដើម → បិទ tab
+    try { window.close(); } catch(e) {}
+    setTimeout(function(){ location.href = location.pathname; }, 250);
+    return;
+  }
+  const prevPage = currentPage;
+  currentPage = page;
+  document.body.classList.toggle('chat-page', page === 'chat');
+  document.body.classList.toggle('is-admin', !!IS_ADMIN);
+  if (!SOLO) localStorage.setItem('krou_active_page', page);
+  try { history.replaceState(null, '', '#' + page); } catch(e) {}
+
+  document.querySelectorAll('.nav-link-btn').forEach(n => n.classList.remove('active'));
+  const HUB_CHILDREN = ['addStudent', 'group', 'seating', 'bmi', 'curriculum', 'schedule', 'my_classes', 'committee_meeting', 'book', 'admin_book'];
+  const isReportChild = ['roster', 'roster2', 'student_roster', 'rank', 'honor', 'certificate', 'report', 'remesterrecord'].includes(page);
+  let target = el || document.querySelector(`[data-page="${page}"]`);
+  if (!target && isReportChild) target = document.querySelector('[data-page="reportsHub"]');
+  if (!target && HUB_CHILDREN.includes(page)) target = document.querySelector('[data-page="classes"]');
+  if (!target && page === 'subject') target = document.querySelector('[data-page="score"]');
+  if (target) target.classList.add('active');
+
+  document.querySelectorAll('.m-nav-item').forEach(m => m.classList.remove('active'));
+  const mMap = { dashboard: 'mNavDash', classes: 'mNavStu', addStudent: 'mNavStu', group: 'mNavStu', seating: 'mNavStu', bmi: 'mNavStu', curriculum: 'mNavStu', schedule: 'mNavStu', my_classes: 'mNavStu', committee_meeting: 'mNavStu', admin_book: 'mNavStu', book: 'mNavStu', attendance: 'mNavAtt', score: 'mNavScores', subject: 'mNavScores' };
+  if (mMap[page]) document.getElementById(mMap[page])?.classList.add('active');
+  updateMobileNavIndicator();
+
+  if (page === 'chat' || prevPage === 'chat') markChatSeen();
+
+  closeSidebarMobile();
+
+  const iframeView = document.getElementById('iframeView');
+  const dashboardView = document.getElementById('dashboardView');
+  const reportsHubView = document.getElementById('reportsHubView');
+
+  if (page === 'dashboard') {
+    iframeView.classList.remove('active');
+    reportsHubView?.classList.remove('active');
+    dashboardView.classList.add('active');
+    refreshStats();
+    return;
+  }
+  if (page === 'reportsHub') {
+    dashboardView.classList.remove('active');
+    iframeView.classList.remove('active');
+    reportsHubView?.classList.add('active');
+    return;
+  }
+
+  dashboardView.classList.remove('active');
+  reportsHubView?.classList.remove('active');
+  iframeView.classList.add('active');
+
+  const frame = document.getElementById('pageFrame');
+  const overlay = document.getElementById('loadingOverlay');
+  overlay.classList.add('show');
+  const currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+  const themeConfig = dayCfg();
+  frame.src = `${page}.html?theme=${encodeURIComponent(currentTheme)}&primary=${encodeURIComponent(softPalette(themeConfig, currentTheme === 'dark').primary)}${(PENDING_VIEW && page === PENDING_PAGE) ? '&view=' + encodeURIComponent(PENDING_VIEW) : ''}${(function(){try{var b=sessionStorage.getItem('krou_bust');return b?'&_v='+b:''}catch(e){return ''}})()}`;
+  if (!SOLO) PENDING_VIEW = '';   /* tab របាយការណ៍ (SOLO) រក្សាទុក ព្រោះ navigate ត្រូវបានហៅច្រើនដង */
+  /* លាក់ «កំពុងផ្ទុក» ភ្លាមពេលទំព័រកូនអាចប្រើបាន (មិនរង់ចាំ font/CDN ចប់) */
+  const want = page + '.html';
+  let tries = 0;
+  const poll = setInterval(() => {
+    tries++;
+    try {
+      const d = frame.contentDocument;
+      if (d && d.location.pathname.endsWith(want) && d.head) { try { injectSkin(d); } catch (e) {} }
+      if (d && d.location.pathname.endsWith(want) && d.readyState !== 'loading' && d.body && d.body.children.length) { overlay.classList.remove('show'); clearInterval(poll); return; }
+    } catch (e) {}
+    if (tries > 200) clearInterval(poll);
+  }, 60);
+}
+
+
+document.getElementById('pageFrame').addEventListener('load', function() {
+  document.getElementById('loadingOverlay').classList.remove('show');
+  try { if (!/[?&]view=/.test(this.contentWindow.location.search)) setTimeout(hideSoloSplash, 150); } catch(e) { hideSoloSplash(); }
+  syncThemeToIframe(document.documentElement.getAttribute('data-theme') || 'dark');
+  try {
+    const fileMatch = this.contentWindow.location.pathname.match(/\/([^\/]+)\.html/);
+    if (fileMatch && fileMatch[1]) {
+      const detectedPage = fileMatch[1];
+      if (detectedPage !== 'about:blank' && detectedPage !== currentPage) {
+        currentPage = detectedPage;
+        document.body.classList.toggle('chat-page', detectedPage === 'chat');
+        if (!SOLO) localStorage.setItem('krou_active_page', detectedPage);
+        try { history.replaceState(null, '', '#' + detectedPage); } catch(err) {}
+        document.querySelectorAll('.nav-link-btn').forEach(n => n.classList.remove('active'));
+        let t = document.querySelector(`[data-page="${detectedPage}"]`);
+        if (!t && detectedPage === 'subject') t = document.querySelector('[data-page="score"]');
+        if (!t && ['addStudent', 'group', 'seating', 'bmi', 'curriculum', 'schedule', 'my_classes', 'committee_meeting', 'book', 'admin_book'].includes(detectedPage)) t = document.querySelector('[data-page="classes"]');
+        if (t) t.classList.add('active');
+      }
+    }
+  } catch(err) {}
+});
+
+window.addEventListener('message', (ev) => {
+  if (!ev.data) return;
+  if (ev.data.type === 'VIEW_READY') { try { hideSoloSplash(); } catch(e) {} return; }
+  if (ev.data.type === 'NAVIGATE' || ev.data.type === 'OPEN_PAGE') {
+    const targetPage = ev.data.page || (ev.data.target ? ev.data.target.replace('.html', '') : null);
+    if (targetPage) navigate(targetPage, null);
+  }
+  if (ev.data.type === 'OPEN_LOGIN') doLogout();
+  if (ev.data.type === 'CLASS_CHANGED' && ev.data.user) {
+    try { CURRENT_USER = ev.data.user; ASSIGNED_CLASS = ev.data.user.assigned_classes || ''; localStorage.setItem('krou_supabase_user', JSON.stringify(ev.data.user)); renderSidebarProfile(); } catch(e) {}
+  }
+});
+window.addEventListener('hashchange', () => {
+  const h = window.location.hash.replace('#', '');
+  if (h && h !== currentPage && CURRENT_USER && CURRENT_USER.username) navigate(h, null);
+});
+function alignCollapseBtn() {
+  try {
+    var b = document.getElementById('collapseArrowBtn'), a = document.getElementById('sidebarAvatar');
+    if (!b || !a || window.innerWidth <= 768) return;
+    var r = a.getBoundingClientRect(); if (r.height) b.style.top = Math.round(r.top + r.height / 2) + 'px';
+  } catch (e) {}
+}
+window.addEventListener('resize', alignCollapseBtn);
+window.addEventListener('load', function(){ alignCollapseBtn(); setTimeout(alignCollapseBtn, 600); });
+
+
+var RG_KKT=[['បញ្ជីរួម','list'],['លិខិតបង្គាប់ការ','letter'],['កំណត់ហេតុប្រជុំ','minutes'],['រចនាសម្ព័ន្ធ','chart']];
+function rgDdClose(){var m=document.getElementById('rgDdMenu');if(m)m.classList.remove('show');document.querySelectorAll('.rg-dd-btn.open').forEach(function(b){b.classList.remove('open')})}
+function rgDdToggle(ev,btn){
+  ev.stopPropagation();var m=document.getElementById('rgDdMenu');
+  if(!m){m=document.createElement('div');m.id='rgDdMenu';m.className='rg-dd-menu';m.setAttribute('role','listbox');document.body.appendChild(m);
+    m.innerHTML=RG_KKT.map(function(x){return '<div class="rg-dd-it" role="option" data-v="'+x[1]+'">'+x[0]+'</div>'}).join('');
+    m.addEventListener('click',function(e){var it=e.target.closest('.rg-dd-it');if(!it)return;e.stopPropagation();rgDdClose();openInTab('committee_meeting',it.getAttribute('data-v'))})}
+  if(m.classList.contains('show')){rgDdClose();return}
+  rgDdClose();var r=btn.getBoundingClientRect();m.classList.add('show');
+  var w=Math.max(190,m.offsetWidth),left=Math.min(Math.max(8,r.right-w),window.innerWidth-w-8),h=m.offsetHeight,top=(window.innerHeight-r.bottom>h+12)?r.bottom+6:Math.max(8,r.top-h-6);
+  m.style.left=left+'px';m.style.top=top+'px';btn.classList.add('open');
+}
+document.addEventListener('click',function(e){if(!e.target.closest||!e.target.closest('#rgDdMenu'))rgDdClose()});
+window.addEventListener('resize',rgDdClose);window.addEventListener('scroll',rgDdClose,true);
+function playSidebarIntro(){
+  try{
+    var sbEl=document.getElementById('sidebar'); if(!sbEl||window.innerWidth<=768) return;
+    /* កុំឱ្យរត់ដដែលៗ៖ មិនលេងពេល sidebar លាក់ ហើយមិនចាប់ផ្តើមឡើងវិញក្នុង ៣.៥វិ (showAppScreen + load ហៅជាប់គ្នា) */
+    if(getComputedStyle(sbEl).display==='none'||!sbEl.getClientRects().length) return;
+    var now=Date.now(); if(playSidebarIntro._at&&now-playSidebarIntro._at<3500) return; playSidebarIntro._at=now;
+    sbEl.querySelectorAll('.nav-link-btn,.sidebar-theme-btn,.sidebar-logout-btn').forEach(function(el,k){el.style.setProperty('--k',k)});
+    sbEl.classList.remove('sb-intro'); void sbEl.offsetWidth; sbEl.classList.add('sb-intro');
+    clearTimeout(playSidebarIntro._t); playSidebarIntro._t=setTimeout(function(){sbEl.classList.remove('sb-intro')},3000);
+  }catch(e){}
+}
+window.addEventListener('load',function(){setTimeout(playSidebarIntro,150)});
+function toggleSidebarCollapse() { var sbEl = document.getElementById('sidebar'); var c = sbEl.classList.toggle('collapsed');
+  try { var items = sbEl.querySelectorAll('.nav-link-btn,.sidebar-theme-btn,.sidebar-logout-btn'); items.forEach(function(el, k){ el.style.setProperty('--k', k); });
+    sbEl.classList.remove('sb-anim'); void sbEl.offsetWidth; sbEl.classList.add('sb-anim'); clearTimeout(toggleSidebarCollapse._t); toggleSidebarCollapse._t = setTimeout(function(){ sbEl.classList.remove('sb-anim'); }, 1900);
+    var cb = document.getElementById('collapseArrowBtn'); if (cb) { cb.classList.remove('pulse'); void cb.offsetWidth; cb.classList.add('pulse'); setTimeout(function(){ cb.classList.remove('pulse'); }, 900); } } catch (e) {}
+  [0, 120, 250, 400, 600, 800, 1000].forEach(function(t){ setTimeout(alignCollapseBtn, t); }); try { localStorage.setItem('krou_sb_collapsed', c ? '1' : '0'); } catch (e) {} }
+
+/* ===== 📱 MORE SHEET ===== */
+const MORE_ITEMS = [
+  { page: 'chat', t: 'សារសន្ទនា', d: 'អាណាព្យាបាល · គ្រូក្នុងសាលា · គ្រូទាំងអស់', i: 'chat', badge: true },
+  { page: 'group', t: 'បែងចែកជាក្រុម', d: 'ចែកសិស្សជាក្រុមសិក្សា', i: 'group' },
+  { page: 'seating', t: 'ប្លង់តុសិស្ស', d: 'រៀបចំកៅអីសិស្ស · ស្រង់វត្តមានតាមប្លង់តុ', i: 'seating' },
+  { page: 'reportsHub', t: 'របាយការណ៍', d: 'បញ្ជីឈ្មោះ · តារាងចំណាត់ថ្នាក់ · ព្រឹត្តិបត្រ · ឯកសារ', i: 'report' },
+  { page: 'savings', fn: 'openSavings()', t: 'ការសន្សំប្រាក់', d: 'តារាងសន្សំប្រាក់សិស្សតាមហ៊ុន · Print · PDF · Excel', i: 'savings' },
+  { page: 'student_accounts', t: 'គណនីសិស្ស និងបណ្ណាល័យ', d: 'បង្កើតគណនីសិស្ស · ឯកសារ · សារថ្នាក់', i: 'student' },
+  { page: 'teacher', t: 'គ្រប់គ្រងគ្រូ', d: 'គ្រប់គ្រងគណនីគ្រូបង្រៀន', i: 'teacher', admin: true }
+];
+function isMobileView() { return window.matchMedia('(max-width:768px)').matches; }
+function refreshMoreThemeBtn() { refreshAutoThemeUI(); }
+function buildMoreSheet() {
+  document.getElementById('msClass').textContent = (document.getElementById('sidebarClassYearText')?.textContent || '').trim() || 'ថ្នាក់...';
+  document.getElementById('msName').textContent = document.getElementById('sidebarTeacherName')?.textContent || '';
+  document.getElementById('msRole').textContent = document.getElementById('sidebarTeacherRole')?.textContent || '';
+  const av = document.getElementById('sidebarAvatar'), msAv = document.getElementById('msAvatar');
+  if (av && msAv) msAv.innerHTML = av.innerHTML;
+  document.getElementById('msList').innerHTML = MORE_ITEMS.filter(x => !x.admin || IS_ADMIN).map(x =>
+    `<div class="ms-item" style="--a0:${(TILE3D[x.i]||[])[0]};--a1:${(TILE3D[x.i]||[])[1]};--a2:${(TILE3D[x.i]||[])[2]}" onclick="${x.fn ? x.fn : `navigate('${x.page}', null)`}"><div class="ms-ico">${ico3d(x.i)}</div><div class="ms-grow"><div class="ms-t">${x.t}</div><div class="ms-d">${x.d}</div></div>${x.badge ? '<span class="nav-badge" data-chat-badge style="position:static;margin:0"></span>' : ''}<span class="ms-arrow">›</span></div>`
+  ).join('') + `<div class="ms-item danger" onclick="doLogout()"><div class="ms-ico">${ico3d('logout')}</div><div class="ms-grow"><div class="ms-t">ចាកចេញ</div></div></div>`;
+  refreshMoreThemeBtn(); refreshAutoThemeUI();
+  if (typeof setChatUnread === 'function') setChatUnread(chatUnread);
+}
+function openMoreSheet() {
+  buildMoreSheet();
+  const sh = document.getElementById('moreSheet');
+  sh.classList.add('open'); sh.setAttribute('aria-hidden', 'false'); sh.scrollTop = 0;
+  document.querySelectorAll('.m-nav-item').forEach(m => m.classList.remove('active'));
+  document.getElementById('mNavMenu')?.classList.add('active');
+  updateMobileNavIndicator();
+}
+function closeMoreSheet() {
+  const sh = document.getElementById('moreSheet');
+  if (!sh || !sh.classList.contains('open')) return;
+  sh.classList.remove('open'); sh.setAttribute('aria-hidden', 'true');
+  const mMap = { dashboard: 'mNavDash', classes: 'mNavStu', addStudent: 'mNavStu', group: 'mNavStu', seating: 'mNavStu', bmi: 'mNavStu', curriculum: 'mNavStu', schedule: 'mNavStu', my_classes: 'mNavStu', committee_meeting: 'mNavStu', admin_book: 'mNavStu', book: 'mNavStu', attendance: 'mNavAtt', score: 'mNavScores', subject: 'mNavScores' };
+  document.querySelectorAll('.m-nav-item').forEach(m => m.classList.remove('active'));
+  if (mMap[currentPage]) document.getElementById(mMap[currentPage])?.classList.add('active');
+  updateMobileNavIndicator();
+}
+function openSidebarMobile() {
+  if (isMobileView()) {
+    const sh = document.getElementById('moreSheet');
+    if (sh.classList.contains('open')) closeMoreSheet(); else openMoreSheet();
+    return;
+  }
+  document.getElementById('sidebar').classList.add('open'); document.getElementById('mobileBackdrop').style.display = 'block';
+}
+function closeSidebarMobile() { closeMoreSheet(); document.getElementById('sidebar').classList.remove('open'); document.getElementById('mobileBackdrop').style.display = 'none'; }
+
+/* =========================================================
+   💬 CHAT NOTIFIER — unread badge + toast (clears on entering chat)
+========================================================= */
+const CHAT_ROOM = 'global';
+let chatUnread = 0, chatSeenId = null, chatChannel = null, chatPollTimer = null, chatRecountT = null;
+const chatSeenKey = () => 'krou_chat_seen_' + (CURRENT_USER?.id || CURRENT_USER?.username || 'u');
+const myChatCode = () => CURRENT_USER?.username || CURRENT_USER?.teacher_id || '';
+function persistChatSeen() { try { localStorage.setItem(chatSeenKey(), String(chatSeenId)); } catch(e) {} }
+
+function setChatUnread(n) {
+  const prev = chatUnread;
+  chatUnread = Math.max(0, n | 0);
+  const txt = chatUnread > 99 ? '99+' : String(chatUnread);
+  document.querySelectorAll('[data-chat-badge]').forEach(b => {
+    b.textContent = txt;
+    b.classList.toggle('show', chatUnread > 0);
+    if (chatUnread > prev) { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
+    else if (chatUnread === 0) b.classList.remove('bump');
+  });
+  document.title = (chatUnread > 0 ? '(' + chatUnread + ') ' : '') + BASE_TITLE;
+  try {
+    if ('setAppBadge' in navigator) {
+      const p = chatUnread > 0 ? navigator.setAppBadge(chatUnread) : navigator.clearAppBadge();
+      if (p && p.catch) p.catch(() => {});
+    }
+  } catch(e) {}
+}
+async function latestChatId() {
+  try {
+    const { data, error } = await sb.from('chat_messages').select('id').eq('room_id', CHAT_ROOM).order('id', { ascending: false }).limit(1);
+    if (error) return null;
+    return data && data[0] ? Number(data[0].id) : 0;
+  } catch(e) { return null; }
+}
+async function markChatSeen(knownId) {
+  if (!CURRENT_USER) return;
+  const id = (knownId !== undefined && knownId !== null) ? Number(knownId) : await latestChatId();
+  if (id === null || isNaN(id)) return;
+  chatSeenId = Math.max(chatSeenId || 0, id);
+  persistChatSeen();
+  setChatUnread(0);
+}
+async function recountChatUnread() {
+  if (!CURRENT_USER || currentPage === 'chat') return;
+  if (chatSeenId === null) {
+    const id = await latestChatId();
+    if (id === null) return;
+    chatSeenId = id; persistChatSeen(); return;
+  }
+  try {
+    let q = sb.from('chat_messages').select('id', { count: 'exact', head: true }).eq('room_id', CHAT_ROOM).gt('id', chatSeenId);
+    const me = myChatCode();
+    if (me) q = q.neq('sender_code', me);
+    const { count, error } = await q;
+    if (!error && typeof count === 'number') setChatUnread(count);
+  } catch(e) {}
+}
+/* ── Web Push (ជូនដំណឹងទោះបិទ browser) ── */
+const VAPID_PUBLIC_KEY = 'BF7qMZqmio0xaYL3nWgbK8KF6sWVU8b8qZm7EU3QwE5pKDhNTxk4c032wO9XyLOgjKJdDuYr_fv_eKK7_l8VnzI';
+function pushSupported() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && /^https:/.test(location.protocol); }
+function _b64u(k) { const p = '='.repeat((4 - k.length % 4) % 4), b = (k + p).replace(/-/g, '+').replace(/_/g, '/'), r = atob(b); return Uint8Array.from([...r].map(c => c.charCodeAt(0))); }
+function pushIsStaff() { return !!(CURRENT_USER && (CURRENT_USER.username || CURRENT_USER.teacher_id)); }
+async function pushSaveSub() {
+  try {
+    if (!pushSupported() || !pushIsStaff() || Notification.permission !== 'granted') return;
+    const reg = await navigator.serviceWorker.ready;
+    const appKey = _b64u(VAPID_PUBLIC_KEY);
+    let sub = await reg.pushManager.getSubscription();
+    if (sub) {   /* បើសោប្តូរ (VAPID ថ្មី) ត្រូវចុះឈ្មោះឡើងវិញ */
+      try {
+        const cur = sub.options && sub.options.applicationServerKey ? new Uint8Array(sub.options.applicationServerKey) : null;
+        if (cur && (cur.length !== appKey.length || cur.some((v, i) => v !== appKey[i]))) {
+          try { await pushRpc('staff_push_remove', { p_endpoint: sub.endpoint }); } catch (e) {}
+          await sub.unsubscribe(); sub = null;
+        }
+      } catch (e) {}
+    }
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: appKey });
+    const j = sub.toJSON();
+    await pushRpc('staff_push_save', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_ua: (navigator.userAgent || '').slice(0, 200) });
+  } catch (e) { console.warn('push subscribe failed', e); }
+}
+function setupPush() {
+  try {
+    if (!pushSupported() || !pushIsStaff()) return;
+    if (Notification.permission === 'granted') { pushSaveSub(); return; }
+    if (Notification.permission === 'denied') return;
+    const later = Number(localStorage.getItem('krou_push_later') || 0);
+    if (Date.now() - later < 3 * 86400000) return;
+    setTimeout(() => document.getElementById('pushAsk')?.classList.add('show'), 2500);
+  } catch (e) {}
+}
+async function pushEnable() {
+  document.getElementById('pushAsk')?.classList.remove('show');
+  try { const r = await Notification.requestPermission(); if (r === 'granted') await pushSaveSub(); } catch (e) {}
+}
+function pushLater() {
+  document.getElementById('pushAsk')?.classList.remove('show');
+  try { localStorage.setItem('krou_push_later', String(Date.now())); } catch (e) {}
+}
+async function pushRpc(fn, args) {
+  try {
+    let pw = ''; try { pw = localStorage.getItem('krou_pw') || ''; } catch (e) {}
+    if (!CURRENT_USER || !CURRENT_USER.username || !pw) return null;
+    const { data } = await sb.rpc(fn, Object.assign({ p_u: CURRENT_USER.username, p_p: pw }, args));
+    return data;
+  } catch (e) { return null; }
+}
+async function pushRemove() {
+  try {
+    if (!('serviceWorker' in navigator)) return;
+    const reg = await navigator.serviceWorker.getRegistration(); if (!reg) return;
+    const sub = await reg.pushManager.getSubscription(); if (!sub) return;
+    await pushRpc('staff_push_remove', { p_endpoint: sub.endpoint });
+    await sub.unsubscribe();
+  } catch (e) {}
+}
+try { navigator.serviceWorker && navigator.serviceWorker.addEventListener('message', ev => { if (ev.data && ev.data.type === 'GOTO_CHAT' && CURRENT_USER) navigate('chat', null); if (ev.data && ev.data.type === 'GOTO_TEACHER' && CURRENT_USER) navigate('teacher', null); }); } catch (e) {}
+
+function loginToast() {
+  try {
+    const t = document.getElementById('loginToast'); if (!t) return;
+    const nm = (CURRENT_USER && (CURRENT_USER.teacher_name || CURRENT_USER.student_name || CURRENT_USER.username)) || '';
+    document.getElementById('loginToastName').textContent = nm ? 'សូមស្វាគមន៍ ' + nm : 'សូមស្វាគមន៍';
+    setTimeout(() => { t.classList.add('show'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 3500); }, 350);
+  } catch (e) {}
+}
+function showChatToast(rec) {
+  const t = document.getElementById('chatToast');
+  if (!t) return;
+  const body = rec.type === 'image' ? '🖼️ រូបភាព' : rec.type === 'audio' ? '🎙️ សំឡេង' : rec.type === 'video' ? '🎬 វីដេអូ' : String(rec.content || '').replace(/\s+/g, ' ').slice(0, 80);
+  t.querySelector('.ct-name').textContent = rec.sender_name || 'សារថ្មី';
+  t.querySelector('.ct-msg').textContent = body;
+  const more = t.querySelector('.ct-more');
+  more.style.display = chatUnread > 1 ? 'inline-block' : 'none';
+  more.textContent = chatUnread > 99 ? '99+' : chatUnread;
+  t.classList.add('show');
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.classList.remove('show'), 4500);
+}
+function openChatFromToast() {
+  document.getElementById('chatToast')?.classList.remove('show');
+  navigate('chat', null);
+}
+function onChatInsert(rec) {
+  if (!rec || rec.room_id !== CHAT_ROOM) return;
+  if (currentPage === 'chat') { markChatSeen(rec.id); return; }
+  const mine = String(rec.sender_code || '').toLowerCase() === String(myChatCode()).toLowerCase();
+  if (mine) return;
+  setChatUnread(chatUnread + 1);
+  showChatToast(rec);
+  try { if (navigator.vibrate) navigator.vibrate(60); } catch(e) {}
+  clearTimeout(chatRecountT);
+  chatRecountT = setTimeout(recountChatUnread, 1500);
+}
+async function startChatNotifier() {
+  stopChatNotifier();
+  if (!CURRENT_USER) return;
+  setupPush();
+  const saved = localStorage.getItem(chatSeenKey());
+  if (saved !== null && !isNaN(Number(saved))) chatSeenId = Number(saved);
+  if (currentPage === 'chat') await markChatSeen();
+  else await recountChatUnread();
+  try {
+    chatChannel = sb.channel('parent_chat_notify')
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_messages' }, p => onChatInsert(p.new))
+      .subscribe();
+  } catch(e) {}
+  chatPollTimer = setInterval(() => { if (!document.hidden) recountChatUnread(); }, 20000);
+}
+function stopChatNotifier() {
+  try { if (chatChannel) sb.removeChannel(chatChannel); } catch(e) {}
+  chatChannel = null;
+  clearInterval(chatPollTimer); chatPollTimer = null;
+  clearTimeout(chatRecountT);
+  chatSeenId = null;
+  setChatUnread(0);
+}
+/* ចូល Google ក្នុង Chrome (Custom Tab) រួចត្រឡប់មកកម្មវិធី៖ បើមានការចូលរួចក្នុង storage ហើយទំព័រនេះនៅទំព័រចូល → ផ្ទុកឡើងវិញ */
+function _syncLoginFromStorage() {
+  try { if (!CURRENT_USER && localStorage.getItem('krou_supabase_user') && localStorage.getItem('krou_pw')) location.reload(); } catch (e) {}
+}
+document.addEventListener('visibilitychange', function () { if (!document.hidden) _syncLoginFromStorage(); });
+window.addEventListener('focus', _syncLoginFromStorage);
+window.addEventListener('pageshow', function (e) { if (e.persisted) _syncLoginFromStorage(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) recountChatUnread(); });
+
+/* STATS & DASHBOARD */
+async function refreshStats() {
+  if (!CURRENT_USER) return;
+  if (CURRENT_USER.id) {
+    const chk2 = await sessionCheck();
+    if (chk2 && (chk2.status === 'deleted' || chk2.status === 'inactive')) {
+      forceLogoutDeleted('⚠️ គណនីរបស់អ្នកត្រូវបានលុបចេញពីប្រព័ន្ធ! សូមចូលប្រើប្រាស់ដោយគណនីថ្មី។');
+      return;
+    }
+  }
+  try {
+    let { data: students, error } = await stRows();
+    if (error) console.warn("Students query error:", error.message);
+    /* គ្រូ៖ បង្ហាញតែសិស្សក្នុងថ្នាក់ខ្លួន */
+    if (!IS_ADMIN && students) {
+      const mine = cleanGrade(ASSIGNED_CLASS);
+      students = mine ? students.filter(s => cleanGrade(s.grade) === mine) : [];
+    }
+    window.__myStudentIds = new Set((students || []).map(s => String(s.student_id || s.id)));
+    const totalStudents = students ? students.length : 0;
+    const classMap = {};
+    (students || []).forEach(s => {
+      const cls = cleanGrade(s.grade) || 'ទូទៅ';
+      if (!classMap[cls]) classMap[cls] = { className: cls, count: 0, female: 0 };
+      classMap[cls].count++;
+      const g = String(s.gender || '').trim().toLowerCase();
+      if (g === 'ស្រី' || g === 'f' || g === 'female' || g.includes('ស្រី')) classMap[cls].female++;
+    });
+    const classBreakdown = Object.values(classMap);
+    const totalClasses = classBreakdown.length;
+    let studentCountForView = totalStudents;
+    let targetClassName = cleanGrade(ASSIGNED_CLASS) || (classBreakdown[0] ? classBreakdown[0].className : "១");
+
+    const pvClassSelect = document.getElementById('pvClassSelect');
+    if (pvClassSelect && classBreakdown.length > 0) {
+      pvClassSelect.innerHTML = IS_ADMIN ? '<option value="">គ្រប់ថ្នាក់</option>' : '';
+      classBreakdown.forEach(c => { pvClassSelect.innerHTML += `<option value="${c.className}">ថ្នាក់ទី ${c.className}</option>`; });
+      if (!IS_ADMIN && ASSIGNED_CLASS) pvClassSelect.value = cleanGrade(ASSIGNED_CLASS);
+    }
+
+    if (IS_ADMIN) {
+      document.getElementById('dashRoleTopTag').innerText = timeGreeting();
+      document.getElementById('dashHeroGreeting').innerText = TEACHER_NAME || 'អ្នកគ្រប់គ្រង';
+      document.getElementById('dashHeroSubMeta').innerText = `សាលាបឋមសិក្សាកំពង់ល្ពៅ · ថ្នាក់សរុប ${totalClasses} · សិស្សសរុប ${totalStudents} នាក់`;
+      document.getElementById('dashStudentSubLabel').innerText = "សិស្សសរុបទាំងអស់";
+      studentCountForView = totalStudents;
+      const adminPanel = document.getElementById('adminClassesPanel');
+      const adminGrid = document.getElementById('adminClassesGridArea');
+      if (adminPanel && adminGrid) {
+        adminPanel.style.display = 'flex';
+        adminGrid.innerHTML = '';
+        classBreakdown.forEach(c => {
+          adminGrid.innerHTML += `<div class="admin-class-card" onclick="onAdminClassCardClick('${c.className}')"><div><div style="font-weight:700;">ថ្នាក់ទី ${c.className}</div><div style="font-size:11.5px; opacity:0.8;">ស្រី: ${c.female} នាក់</div></div><div style="font-size:18px; font-weight:800; color:var(--primary);">${c.count}</div></div>`;
+        });
+      }
+    } else {
+      document.getElementById('dashRoleTopTag').innerText = timeGreeting();
+      document.getElementById('dashHeroGreeting').innerText = TEACHER_NAME || 'លោកគ្រូ/អ្នកគ្រូ';
+      const myClassObj = classBreakdown.find(c => c.className === targetClassName);
+      studentCountForView = myClassObj ? myClassObj.count : (classBreakdown[0] ? classBreakdown[0].count : totalStudents);
+      document.getElementById('dashHeroSubMeta').innerText = `ថ្នាក់ទី ${targetClassName} · សិស្ស ${studentCountForView} នាក់`;
+      document.getElementById('dashStudentSubLabel').innerText = "ក្នុងថ្នាក់របស់អ្នក";
+      const adminPanel = document.getElementById('adminClassesPanel');
+      if (adminPanel) adminPanel.style.display = 'none';
+    }
+    document.getElementById('dashStudentCountDigit').innerText = studentCountForView;
+    const now = new Date();
+    checkDashboardTasks(targetClassName, KHMER_MONTHS[now.getMonth()], now.getDate(), studentCountForView);
+  } catch (e) { console.warn("Refresh stats error:", e); }
+}
+function onAdminClassCardClick(className) { navigate('attendance', null); }
+
+async function checkDashboardTasks(targetCls, currentMonth, todayDay, totalClassStudents) {
+  try {
+    const now = new Date();
+    document.getElementById('taskCalMonth').innerText = ENG_MONTHS[now.getMonth()];
+    document.getElementById('taskCalDay').innerText = todayDay;
+    const curPure = cleanGrade(targetCls);
+    const todayIso = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+    let attQuery = tbq('attendance').select('id, status').eq('attendance_date', todayIso);
+    if (curPure && !IS_ADMIN) attQuery = attQuery.eq('assigned_class', curPure);
+    const { data: todayAtt } = await attQuery;
+    const isAttRecordedToday = Boolean(todayAtt && todayAtt.length > 0);
+    const attDescEl = document.getElementById('taskAttendanceDesc');
+    const todayStatusEl = document.getElementById('dashTodayStatus');
+    const todaySubEl = document.getElementById('dashTodaySub');
+    if (isAttRecordedToday) {
+      if (attDescEl) { attDescEl.className = "task-desc-green"; attDescEl.innerText = "✅ បានកត់រួចរាល់ (ថ្ងៃនេះ)"; }
+      if (todayStatusEl) { todayStatusEl.style.color = "#34d399"; todayStatusEl.innerText = "កត់រួច"; }
+      if (todaySubEl) { todaySubEl.style.color = "#34d399"; todaySubEl.innerText = "បានកត់វត្តមានថ្ងៃនេះ"; }
+    } else {
+      if (attDescEl) { attDescEl.className = "task-desc-amber"; attDescEl.innerText = "មិនទាន់កត់ · ចុចដើម្បីកត់"; }
+      if (todayStatusEl) { todayStatusEl.style.color = ""; todayStatusEl.innerText = "រង់ចាំ"; }
+      if (todaySubEl) { todaySubEl.style.color = ""; todaySubEl.innerText = "ត្រូវកត់វត្តមាន"; }
+    }
+    let scoreQuery = tbq('scores').select('student_id, total, average').eq('score_type', 'monthly').eq('period', currentMonth);
+    if (curPure && !IS_ADMIN) scoreQuery = scoreQuery.eq('assigned_class', curPure);
+    const { data: scoreData } = await scoreQuery;
+    const _ids = window.__myStudentIds;
+    const _seen = new Set();
+    (scoreData || []).forEach(r => { if (!(Number(r.total) > 0 || Number(r.average) > 0)) return; /* រាប់តែសិស្សដែលមានពិន្ទុពិត (ជួរទទេ total=0 មិនរាប់) */ const k = String(r.student_id); if (!_ids || _ids.has(k)) _seen.add(k); });
+    let scoredCount = _seen.size;
+    const totalStudentsCount = totalClassStudents || 0;
+    if (!totalStudentsCount) scoredCount = 0;
+    const pct = totalStudentsCount ? Math.min(100, Math.round((scoredCount / totalStudentsCount) * 100)) : 0;
+    const scoreDescEl = document.getElementById('taskScoreDesc');
+    const scorePctEl = document.getElementById('taskScorePercent');
+    if (scoreDescEl) {
+      if (!totalStudentsCount) { scoreDescEl.className = "task-desc-slate"; scoreDescEl.innerText = 'មិនទាន់មានសិស្សក្នុងថ្នាក់'; }
+      else if (pct >= 100) { scoreDescEl.className = "task-desc-green"; scoreDescEl.innerText = `✅ ${scoredCount}/${totalStudentsCount} នាក់ (បញ្ចូលរួចរាល់)`; }
+      else { scoreDescEl.className = "task-desc-slate"; scoreDescEl.innerText = `${scoredCount}/${totalStudentsCount} នាក់បានបញ្ចូល`; }
+    }
+    if (scorePctEl) {
+      scorePctEl.innerText = `${pct}%`;
+      scorePctEl.className = (pct >= 100 && totalStudentsCount > 0) ? "score-percent-badge complete" : "score-percent-badge";
+    }
+  } catch(err) { console.warn("Check tasks error:", err); }
+}
+
+/* STUDENT PROFILE VIEWER */
+async function openStudentProfileViewer() {
+  document.getElementById('studentProfileModal').style.display = 'flex';
+  const _pvc = document.getElementById('pvClassSelect');
+  if (_pvc) _pvc.style.display = IS_ADMIN ? '' : 'none';
+  await loadStudentsForProfileViewer();
+}
+function closeStudentProfileViewer() { document.getElementById('studentProfileModal').style.display = 'none'; }
+async function loadStudentsForProfileViewer() {
+  const studentSelect = document.getElementById('pvStudentSelect');
+  studentSelect.innerHTML = '<option value="">កំពុងទាញទិន្នន័យ...</option>';
+  try {
+    const targetCls = IS_ADMIN ? (document.getElementById('pvClassSelect').value || '') : (cleanGrade(ASSIGNED_CLASS) || '');
+    if (!IS_ADMIN && !targetCls) { cachedStudentsRoster = []; populateStudentDropdown(); return; }   // គ្រូដែលមិនទាន់មានថ្នាក់ → មិនបង្ហាញសិស្សថ្នាក់ណាទេ
+    const _clean = targetCls ? cleanGrade(targetCls) : '';
+    const { data, error } = await stRows(targetCls ? [_clean, `ថ្នាក់ទី${_clean}`, `ថ្នាក់ទី ${_clean}`] : null);
+    if (error) throw error;
+    cachedStudentsRoster = (data || []).slice().sort((a,b)=>String(a.student_name||'').localeCompare(String(b.student_name||''),'km'));
+    populateStudentDropdown();
+  } catch (err) { studentSelect.innerHTML = '<option value="">មិនមានទិន្នន័យ</option>'; }
+}
+function populateStudentDropdown() {
+  const select = document.getElementById('pvStudentSelect');
+  select.innerHTML = '';
+  if (!cachedStudentsRoster.length) {
+    select.innerHTML = '<option value="">គ្មានទិន្នន័យសិស្សឡើយ</option>';
+    renderEmptyStudentProfile();
+    return;
+  }
+  cachedStudentsRoster.forEach((s, idx) => {
+    const name = s.student_name || s.name || 'គ្មានឈ្មោះ';
+    const grade = cleanGrade(s.grade) || 'គ្មានថ្នាក់';
+    select.innerHTML += `<option value="${idx}">${idx + 1}. ${name}${IS_ADMIN ? ` (ថ្នាក់ទី ${grade})` : ''}</option>`;
+  });
+  currentPvIndex = 0;
+  select.value = "0";
+  renderSelectedStudentProfile(0);
+}
+function onPvClassChange() { loadStudentsForProfileViewer(); }
+function onPvStudentSelect(idx) { currentPvIndex = parseInt(idx) || 0; renderSelectedStudentProfile(currentPvIndex); }
+function prevStudentProfile() {
+  if (!cachedStudentsRoster.length) return;
+  currentPvIndex = (currentPvIndex - 1 + cachedStudentsRoster.length) % cachedStudentsRoster.length;
+  document.getElementById('pvStudentSelect').value = String(currentPvIndex);
+  renderSelectedStudentProfile(currentPvIndex);
+}
+function nextStudentProfile() {
+  if (!cachedStudentsRoster.length) return;
+  currentPvIndex = (currentPvIndex + 1) % cachedStudentsRoster.length;
+  document.getElementById('pvStudentSelect').value = String(currentPvIndex);
+  renderSelectedStudentProfile(currentPvIndex);
+}
+function calculateAge(dobStr) {
+  if (!dobStr) return '';
+  let b = new Date(dobStr);
+  if (isNaN(b.getTime())) return '';
+  const now = new Date();
+  let age = now.getFullYear() - b.getFullYear();
+  if (now.getMonth() < b.getMonth() || (now.getMonth() === b.getMonth() && now.getDate() < b.getDate())) age--;
+  return age >= 0 ? `${age} ឆ្នាំ` : '';
+}
+function renderSelectedStudentProfile(idx) {
+  const s = cachedStudentsRoster[idx];
+  if (!s) { renderEmptyStudentProfile(); return; }
+  const name = s.student_name || s.name || 'គ្មានឈ្មោះ';
+  const sId = s.student_id || '-';
+  const grade = cleanGrade(s.grade) || '-';
+  const gender = s.gender || s.sex || '-';
+  document.getElementById('pvStudentName').innerText = name;
+  document.getElementById('pvTagId').innerText = `អត្តលេខ: ${sId}`;
+  document.getElementById('pvTagGrade').innerText = `ថ្នាក់ទី: ${grade}`;
+  document.getElementById('pvTagGender').innerText = `ភេទ: ${gender}`;
+  const avatarBox = document.getElementById('pvAvatarBox');
+  const photo = s.photo_url || s.photoUrl;
+  if (photo && String(photo).trim() !== "") avatarBox.innerHTML = `<img src="${photo}" alt="photo" onerror="this.outerHTML='<span>${name.charAt(0)}</span>'">`;
+  else avatarBox.innerHTML = `<span>${name.trim().charAt(0) || 'ស'}</span>`;
+  document.getElementById('pvDob').innerText = fmtDobKh(s.dob) || '-';
+  document.getElementById('pvAge').innerText = calculateAge(s.dob) || '-';
+  document.getElementById('pvPhone').innerText = s.phone || '-';
+  document.getElementById('pvPob').innerText = s.pob || '-';
+  document.getElementById('pvAddress').innerText = s.address || '-';
+  document.getElementById('pvFather').innerText = s.father_name || s.father || '-';
+  document.getElementById('pvFatherJob').innerText = s.father_job || s.fatherJob || '-';
+  document.getElementById('pvMother').innerText = s.mother_name || s.mother || '-';
+  document.getElementById('pvMotherJob').innerText = s.mother_job || s.motherJob || '-';
+  loadStudentHistory(s);
+}
+function pvTimeline(s, rows) {
+  const g = v => { const m = String(v == null ? '' : v).match(/\d+/); return m ? parseInt(m[0], 10) : 0; };
+  const curG = g(typeof cleanGrade === 'function' ? cleanGrade(s.grade) : s.grade);
+  const years = {}; let up = 0, rp = 0;
+  (rows || []).forEach(r => {
+    const c = g(r.class); if (!c) return;
+    (years[c] = years[c] || []).push(r.school_year || '');
+    const t = g(r.moved_to); if (t && t > c) up++; else if (t && t === c) rp++;
+  });
+  if (curG) (years[curG] = years[curG] || []).push(CLASS_YEAR || '');
+  const kh = n => String(n).replace(/[0-9]/g, d => '០១២៣៤៥៦៧៨៩'.charAt(d));
+  const e = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const total = (rows || []).length + (curG ? 1 : 0);
+  const nodes = [['ម','មត្តេយ្យ','កម្រិតទាប'],['ម','មត្តេយ្យ','កម្រិតមធ្យម'],['ម','មត្តេយ្យ','កម្រិតខ្ពស់']].map(a => '<div class="pvt-node"><div class="pvt-dot">' + a[0] + '</div><div class="pvt-lb">' + a[1] + '<br>' + a[2] + '</div></div>').join('');
+  let html = '';
+  for (let c = 1; c <= 6; c++) {
+    const ys = years[c] || [], isCur = c === curG;
+    html += '<div class="pvt-node' + (isCur ? ' cur' : (ys.length && c < curG ? ' done' : '')) + '"><div class="pvt-dot">' + kh(c)
+      + (ys.length > 1 ? '<span class="pvt-x">×' + kh(ys.length) + '</span>' : '') + '</div><div class="pvt-lb">ថ្នាក់ទី' + kh(c) + '</div>'
+      + ys.filter(Boolean).map(y => '<div class="pvt-yr">' + e(kh(y)) + '</div>').join('') + (isCur ? '<span class="pvt-now">បច្ចុប្បន្ន</span>' : '') + '</div>';
+  }
+  return '<div class="pv-block-title"><span>🎓</span><span>ដំណើរការសិក្សា</span></div>'
+    + '<div class="pvt-stats"><div class="pvt-st"><div><small>ឆ្នាំបានកត់ត្រា</small><b>' + kh(total) + '</b></div><span class="pvt-ic">📋</span></div><div class="pvt-st ok"><div><small>ឡើងថ្នាក់</small><b>' + kh(up) + '</b></div><span class="pvt-ic">✅</span></div><div class="pvt-st rp"><div><small>ត្រួតថ្នាក់</small><b>' + kh(rp) + '</b></div><span class="pvt-ic">🔄</span></div><div class="pvt-st cur"><div><small>កំពុងសិក្សា</small><b>' + kh(curG ? 1 : 0) + '</b></div><span class="pvt-ic">👥</span></div></div><div class="pvt-sub">ដំណើរការតាមថ្នាក់</div>'
+    + '<div class="pvt-wrap"><div class="pvt-line">' + nodes + html + '</div></div><div style="height:10px"></div>';
+}
+let _pvHistSeq = 0;
+async function loadStudentHistory(s) {
+  const box = document.getElementById('pvHistory'); if (!box) return;
+  const seq = ++_pvHistSeq;
+  box.innerHTML = '<div class="pv-block-title"><span>📁</span><span>ប្រវត្តិឆ្នាំចាស់</span></div><div class="pvh-sub">⏳ កំពុងទាញ...</div>';
+  let pw = ''; try { pw = localStorage.getItem('krou_pw') || ''; } catch(e) {}
+  let rows = null, err = '';
+  try {
+    const { data, error } = await sb.rpc('staff_student_history', { p_u: CURRENT_USER.username, p_p: pw, p_student_id: s.id });
+    if (error) throw error;
+    if (data && data.error) throw new Error(data.error);
+    rows = (data && data.rows) || [];
+  } catch (e) { err = String(e.message || e); }
+  if (seq !== _pvHistSeq) return;
+  const title = (rows === null ? '' : pvTimeline(s, rows)) + '<div class="pv-block-title"><span>📁</span><span>ប្រវត្តិឆ្នាំចាស់</span></div>';
+  if (rows === null) { box.innerHTML = title + '<div class="pvh-sub">មិនអាចទាញប្រវត្តិបានទេ' + (/function|does not exist|schema cache/i.test(err) ? ' (ត្រូវ run year_promotion.sql និង student_history.sql ក្នុង Supabase)' : '') + '</div>'; return; }
+  if (!rows.length) { box.innerHTML = title + '<div class="pvh-sub">មិនទាន់មានប្រវត្តិឆ្នាំចាស់ (មានតែពេលគ្រូបានដំឡើងថ្នាក់ចុងឆ្នាំ)</div>'; return; }
+  const esc2 = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const num = v => (v == null || v === '' || isNaN(+v)) ? '-' : (Math.round(+v * 100) / 100);
+  box.innerHTML = title + rows.map(r => {
+    const mon = (r.scores || []).filter(x => x.score_type === 'monthly'), sem = (r.scores || []).filter(x => x.score_type === 'semester');
+    const at = r.attendance || {};
+    const d = r.archived_at ? new Date(r.archived_at).toLocaleDateString('en-GB') : '';
+    return '<div class="pvh-card"><div class="pvh-head">ថ្នាក់ទី' + esc2(r.class) + ' · ឆ្នាំសិក្សា ' + esc2(r.school_year || '—') + '</div>'
+      + '<div class="pvh-sub">ដំឡើងថ្នាក់ ' + esc2(d) + (r.moved_to ? ' → ថ្នាក់ទី' + esc2(r.moved_to) : '') + '</div>'
+      + (mon.length || sem.length ? '<table class="pvh-t"><thead><tr><th>ខែ/ឆមាស</th><th>ពិន្ទុសរុប</th><th>មធ្យមភាគ</th><th>ចំណាត់ថ្នាក់</th><th>លទ្ធផល</th></tr></thead><tbody>'
+        + mon.concat(sem).map(x => '<tr><td>' + esc2(x.period) + '</td><td>' + num(x.total) + '</td><td>' + num(x.average) + '</td><td>' + (x.rank == null ? '-' : esc2(x.rank)) + '</td><td>' + esc2(x.grade_label || x.result || '-') + '</td></tr>').join('') + '</tbody></table>' : '<div class="pvh-sub" style="margin-top:6px">គ្មានពិន្ទុ</div>')
+      + '<div class="pvh-chips"><span>មក ' + (at.P || 0) + '</span><span>ច្បាប់ ' + (at.C || 0) + '</span><span>គ្មានច្បាប់ ' + (at.A || 0) + '</span><span>យឺត ' + (at.L || 0) + '</span></div></div>';
+  }).join('');
+}
+function renderEmptyStudentProfile() {
+  document.getElementById('pvStudentName').innerText = 'គ្មានទិន្នន័យ';
+  document.getElementById('pvTagId').innerText = 'អត្តលេខ: -';
+  document.getElementById('pvTagGrade').innerText = 'ថ្នាក់ទី: -';
+  document.getElementById('pvTagGender').innerText = 'ភេទ: -';
+  document.getElementById('pvAvatarBox').innerHTML = '<span>-</span>';
+  ['pvDob','pvAge','pvPhone','pvPob','pvAddress','pvFather','pvFatherJob','pvMother','pvMotherJob'].forEach(id => { document.getElementById(id).innerText = '-'; });
+  const _h = document.getElementById('pvHistory'); if (_h) _h.innerHTML = '';
+}
+
+/* KHMER CALENDAR POPUP (DOB) */
+let dobCalCurrentYear = 2000;
+let dobCalCurrentMonth = 0;
+function initDobCalendarSelectors() {
+  const monthSel = document.getElementById('dobCalMonth');
+  const yearSel = document.getElementById('dobCalYear');
+  if (!monthSel || !yearSel) return;
+  monthSel.innerHTML = KHMER_MONTHS.map((m, idx) => `<option value="${idx}">${m}</option>`).join('');
+  let yearsHtml = '';
+  const thisYear = new Date().getFullYear();
+  for (let y = thisYear + 5; y >= 1940; y--) yearsHtml += `<option value="${y}">${y}</option>`;
+  yearSel.innerHTML = yearsHtml;
+}
+function renderDobCalendarDays() {
+  const monthSel = document.getElementById('dobCalMonth');
+  const yearSel = document.getElementById('dobCalYear');
+  const grid = document.getElementById('dobCalDaysGrid');
+  if (!monthSel || !yearSel || !grid) return;
+  dobCalCurrentMonth = parseInt(monthSel.value, 10);
+  dobCalCurrentYear = parseInt(yearSel.value, 10);
+  grid.innerHTML = '';
+  const firstDayIndex = new Date(dobCalCurrentYear, dobCalCurrentMonth, 1).getDay();
+  const daysInCurrentMonth = new Date(dobCalCurrentYear, dobCalCurrentMonth + 1, 0).getDate();
+  const daysInPrevMonth = new Date(dobCalCurrentYear, dobCalCurrentMonth, 0).getDate();
+  const selectedIso = document.getElementById('pfDob').value || '';
+  let selY = null, selM = null, selD = null;
+  if (selectedIso) { const parts = selectedIso.split('-').map(Number); selY = parts[0]; selM = parts[1] - 1; selD = parts[2]; }
+  for (let p = firstDayIndex - 1; p >= 0; p--) {
+    const dayNum = daysInPrevMonth - p;
+    const cell = document.createElement('div');
+    cell.className = 'dob-cal-cell other-month';
+    cell.innerText = dayNum;
+    cell.onclick = () => {
+      let prevM = dobCalCurrentMonth - 1, prevY = dobCalCurrentYear;
+      if (prevM < 0) { prevM = 11; prevY--; }
+      pickDobDate(prevY, prevM, dayNum);
+    };
+    grid.appendChild(cell);
+  }
+  for (let d = 1; d <= daysInCurrentMonth; d++) {
+    const cell = document.createElement('div');
+    const isSelected = (selY === dobCalCurrentYear && selM === dobCalCurrentMonth && selD === d);
+    cell.className = `dob-cal-cell ${isSelected ? 'selected' : ''}`;
+    cell.innerText = d;
+    cell.onclick = () => pickDobDate(dobCalCurrentYear, dobCalCurrentMonth, d);
+    grid.appendChild(cell);
+  }
+}
+function pickDobDate(year, monthIndex, day) {
+  document.getElementById('pfDob').value = `${year}-${String(monthIndex + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+  document.getElementById('pfDobText').innerText = `${day} ${KHMER_MONTHS[monthIndex]} ${year}`;
+  document.getElementById('pfDobText').style.color = 'var(--text)';
+  closeDobCalendar();
+}
+function selectDobToday() { const now = new Date(); pickDobDate(now.getFullYear(), now.getMonth(), now.getDate()); }
+function toggleDobCalendar(ev) {
+  if (ev) ev.stopPropagation();
+  const popup = document.getElementById('dobCalPopup');
+  const trigger = document.getElementById('pfDobTrigger');
+  if (popup.classList.contains('show')) { closeDobCalendar(); return; }
+  const currentVal = document.getElementById('pfDob').value;
+  if (currentVal) { const parts = currentVal.split('-').map(Number); dobCalCurrentYear = parts[0]; dobCalCurrentMonth = parts[1] - 1; }
+  else { const now = new Date(); dobCalCurrentYear = now.getFullYear(); dobCalCurrentMonth = now.getMonth(); }
+  document.getElementById('dobCalMonth').value = dobCalCurrentMonth;
+  document.getElementById('dobCalYear').value = dobCalCurrentYear;
+  renderDobCalendarDays();
+  popup.classList.add('show');
+  trigger.classList.add('active');
+}
+function closeDobCalendar() {
+  const popup = document.getElementById('dobCalPopup');
+  const trigger = document.getElementById('pfDobTrigger');
+  if (popup) popup.classList.remove('show');
+  if (trigger) trigger.classList.remove('active');
+}
+document.addEventListener('click', (ev) => {
+  if (!ev.target.closest('#pfDobTrigger') && !ev.target.closest('#dobCalPopup')) closeDobCalendar();
+});
+
+/* TEACHER PROFILE EDIT */
+function setProfilePhotoPreview(src) {
+  const preview = document.getElementById('profilePhotoPreview');
+  const placeholder = document.getElementById('profileAvatarPlaceholder');
+  const removeBtn = document.getElementById('removeProfilePhotoBtn');
+  if (src) {
+    preview.src = src; preview.style.display = 'block'; placeholder.style.display = 'none';
+    if (removeBtn) removeBtn.style.display = 'inline-flex';
+  } else {
+    preview.removeAttribute('src'); preview.style.display = 'none'; placeholder.style.display = 'flex';
+    if (removeBtn) removeBtn.style.display = 'none';
+  }
+}
+function openProfileModal() {
+  if (!CURRENT_USER) return;
+  profilePickedPhotoBase64 = null;
+  profilePhotoDeleteRequested = false;
+  const photoInput = document.getElementById('profilePhotoInput');
+  if (photoInput) photoInput.value = '';
+  closeDobCalendar();
+  document.getElementById('profileModalBackdrop').classList.add('show');
+  document.getElementById('pfName').value = CURRENT_USER.teacher_name || '';
+  document.getElementById('pfSex').value = (CURRENT_USER.gender && CURRENT_USER.gender.includes('ស្រី')) ? 'ស្រី' : 'ប្រុស';
+  document.getElementById('pfPhone').value = CURRENT_USER.phone || '';
+  document.getElementById('pfAddress').value = CURRENT_USER.address || '';
+  document.getElementById('pfPassword').value = '';
+  if (document.getElementById('pfOldPassword')) document.getElementById('pfOldPassword').value = '';
+  const dobVal = CURRENT_USER.dob || '';
+  document.getElementById('pfDob').value = dobVal;
+  if (dobVal) {
+    const parts = dobVal.split('-').map(Number);
+    document.getElementById('pfDobText').innerText = `${parts[2]} ${KHMER_MONTHS[parts[1] - 1]} ${parts[0]}`;
+    document.getElementById('pfDobText').style.color = 'var(--text)';
+  } else {
+    document.getElementById('pfDobText').innerText = 'ជ្រើសរើសថ្ងៃខែឆ្នាំ';
+    document.getElementById('pfDobText').style.color = 'var(--text-muted)';
+  }
+  const classGroup = document.getElementById('pfClassGroup');
+  const classInput = document.getElementById('pfClass');
+  if (classGroup) classGroup.style.display = 'block';
+  if (classInput) classInput.value = CURRENT_USER.assigned_classes || CURRENT_USER.assigned_class || '';
+  setProfilePhotoPreview(CURRENT_USER.photo_url || '');
+  const note = document.getElementById('profilePhotoSizeNote');
+  if (note) note.textContent = 'រូបថតនឹងត្រូវបានបង្រួមឱ្យតូចជាង 100 KB មុនរក្សាទុក';
+}
+function closeProfileModal() { closeDobCalendar(); document.getElementById('profileModalBackdrop').classList.remove('show'); }
+
+function compressTeacherPhoto(file, maxBytes = 98 * 1024) {
+  return new Promise((resolve, reject) => {
+    if (!file || !file.type || !file.type.startsWith('image/')) { reject(new Error('សូមជ្រើសរើសឯកសាររូបថតដែលត្រឹមត្រូវ។')); return; }
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('មិនអាចអានឯកសាររូបថតបានទេ។'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('មិនអាចបើករូបថតនេះបានទេ។ សូមសាកល្បងរូបថតផ្សេង។'));
+      img.onload = async () => {
+        try {
+          const canvas = document.createElement('canvas');
+          let scale = Math.min(1, 1400 / Math.max(img.naturalWidth, img.naturalHeight));
+          let quality = 0.86;
+          let blob = null;
+          for (let attempt = 0; attempt < 18; attempt++) {
+            canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+            canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+            const ctx = canvas.getContext('2d', { alpha: false });
+            if (!ctx) throw new Error('កម្មវិធីមិនអាចដំណើរការរូបថតបានទេ។');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            blob = await new Promise(resolveBlob => canvas.toBlob(resolveBlob, 'image/jpeg', quality));
+            if (blob && blob.size <= maxBytes) break;
+            if (quality > 0.46) quality -= 0.10; else scale *= 0.78;
+          }
+          if (!blob || blob.size > maxBytes) throw new Error('មិនអាចបង្រួមរូបថតឱ្យក្រោម 100 KB បានទេ។ សូមជ្រើសរើសរូបថតផ្សេង។');
+          const dataUrl = await new Promise((resolveData, rejectData) => {
+            const fr = new FileReader();
+            fr.onload = () => resolveData(fr.result);
+            fr.onerror = () => rejectData(new Error('មិនអាចបម្លែងរូបថតបានទេ។'));
+            fr.readAsDataURL(blob);
+          });
+          resolve({ dataUrl, size: blob.size, width: canvas.width, height: canvas.height });
+        } catch (err) { reject(err); }
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+async function onProfilePhotoPicked(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  const note = document.getElementById('profilePhotoSizeNote');
+  if (note) note.textContent = '⏳ កំពុងបង្រួមរូបថត...';
+  try {
+    const result = await compressTeacherPhoto(file);
+    profilePickedPhotoBase64 = result.dataUrl;
+    profilePhotoDeleteRequested = false;
+    setProfilePhotoPreview(result.dataUrl);
+    if (note) note.textContent = `✅ រូបថតត្រៀមរួចរាល់ · ${(result.size / 1024).toFixed(1)} KB · ${result.width}×${result.height}px`;
+  } catch (err) {
+    ev.target.value = '';
+    if (note) note.textContent = '❌ មិនអាចបង្រួមរូបថតបានទេ';
+    alert(err.message || 'មានបញ្ហាក្នុងការបង្រួមរូបថត។');
+  }
+}
+async function removeProfilePhoto() {
+  if (!CURRENT_USER) return;
+  if (!(await askConfirm('តើអ្នកពិតជាចង់លុបរូបថតគ្រូនេះមែនទេ?'))) return;
+  profilePickedPhotoBase64 = null;
+  profilePhotoDeleteRequested = true;
+  const photoInput = document.getElementById('profilePhotoInput');
+  if (photoInput) photoInput.value = '';
+  setProfilePhotoPreview('');
+  const note = document.getElementById('profilePhotoSizeNote');
+  if (note) note.textContent = '🗑️ រូបថតនឹងត្រូវបានលុបពេលចុច «រក្សាទុក»';
+}
+async function saveMyProfile(ev) {
+  ev.preventDefault();
+  if (!CURRENT_USER || !CURRENT_USER.id) return;
+  const btn = document.getElementById('profileSaveBtn');
+  btn.innerText = '⏳ កំពុងរក្សា...';
+  btn.disabled = true;
+  const updates = {
+    teacher_name: document.getElementById('pfName').value.trim(),
+    gender: document.getElementById('pfSex').value,
+    phone: document.getElementById('pfPhone').value.trim(),
+    dob: document.getElementById('pfDob').value || null,
+    address: document.getElementById('pfAddress').value.trim(),
+    updated_at: new Date().toISOString()
+  };
+  updates.assigned_classes = document.getElementById('pfClass').value.trim();
+  const newPass = document.getElementById('pfPassword').value.trim();
+  const oldPass = (document.getElementById('pfOldPassword') || {}).value ? document.getElementById('pfOldPassword').value.trim() : '';
+  if (newPass && !oldPass) {
+    btn.innerText = '💾 រក្សាទុក'; btn.disabled = false;
+    alert('⚠️ សូមបញ្ចូលពាក្យសម្ងាត់បច្ចុប្បន្ន ដើម្បីប្តូរពាក្យសម្ងាត់ថ្មី');
+    return false;
+  }
+  if (profilePickedPhotoBase64) updates.photo_url = profilePickedPhotoBase64;
+  else if (profilePhotoDeleteRequested) updates.photo_url = null;
+  try {
+    if (newPass) {
+      const { data: okPw, error: pwErr } = await sb.rpc('app_change_password', { p_id: CURRENT_USER.id, p_old: oldPass, p_new: newPass });
+      if (pwErr) throw pwErr;
+      if (!okPw) throw new Error('ពាក្យសម្ងាត់បច្ចុប្បន្នមិនត្រឹមត្រូវ');
+    }
+    // 🔒 កែព័ត៌មានផ្ទាល់ខ្លួនតាមមុខងារដែលផ្ទៀងផ្ទាត់ (មិនកែតារាង users ដោយផ្ទាល់ទៀតទេ)
+    if (newPass) { try { localStorage.setItem('krou_pw', newPass); } catch(e) {} }
+    let curPw = ''; try { curPw = localStorage.getItem('krou_pw') || ''; } catch(e) {}
+    const rr = await sb.rpc('staff_update_my_profile', { p_u: CURRENT_USER.username, p_p: curPw, p_data: updates });
+    if (rr.error) throw rr.error;
+    if (!rr.data || rr.data.error) throw new Error(rr.data && rr.data.error === 'auth' ? 'ពាក្យសម្ងាត់មិនត្រឹមត្រូវ សូមចូលប្រព័ន្ធឡើងវិញ' : 'រក្សាទុកមិនបាន');
+    const data = rr.data.row;
+    CURRENT_USER = data;
+    localStorage.setItem('krou_supabase_user', JSON.stringify(CURRENT_USER));
+    TEACHER_NAME = data.teacher_name;
+    TEACHER_PHOTO_URL = data.photo_url || '';
+    ASSIGNED_CLASS = data.assigned_classes || data.assigned_class || '';
+    USER_ROLE = data.role || 'teacher';
+    IS_ADMIN = String(USER_ROLE).toLowerCase().trim() === 'admin';
+    profilePickedPhotoBase64 = null;
+    profilePhotoDeleteRequested = false;
+    btn.innerText = '💾 រក្សាទុក';
+    btn.disabled = false;
+    closeProfileModal();
+    alert('✅ បានកែប្រែព័ត៌មានផ្ទាល់ខ្លួនជោគជ័យ!');
+    renderSidebarProfile();
+    refreshStats();
+    if (currentPage !== 'dashboard' && currentPage !== 'reportsHub') navigate(currentPage, null);
+  } catch (err) {
+    btn.innerText = '💾 រក្សាទុក';
+    btn.disabled = false;
+    alert('❌ បរាជ័យ៖ ' + err.message);
+  }
+  return false;
+}
+
+/* ROSTER FORMAT PICKER (ទម្រង់ 1 → roster.html · ទម្រង់ 2 → roster2.html) */
+const ROSTER_FORMATS = [{ key: 'roster', label: 'ទម្រង់ 1' }, { key: 'roster2', label: 'ទម្រង់ 2' }];
+let rosterFormat = (() => { const s = localStorage.getItem('krou_roster_format'); return ROSTER_FORMATS.some(f => f.key === s) ? s : 'roster'; })();
+let rfPopup = null;
+function renderRosterFormat() {
+  const f = ROSTER_FORMATS.find(x => x.key === rosterFormat) || ROSTER_FORMATS[0];
+  const l = document.getElementById('rfLabel');
+  if (l) l.textContent = f.label;
+}
+function closeRosterFormatMenu() {
+  if (rfPopup) { rfPopup.remove(); rfPopup = null; }
+  document.getElementById('rfTrigger')?.classList.remove('open');
+}
+function toggleRosterFormatMenu(ev) {
+  if (ev) ev.stopPropagation();
+  if (rfPopup) { closeRosterFormatMenu(); return; }
+  const trg = document.getElementById('rfTrigger');
+  const pop = document.createElement('div');
+  pop.className = 'rf-popup';
+  pop.setAttribute('role', 'listbox');
+  pop.innerHTML = ROSTER_FORMATS.map(f => `<div class="rf-item${f.key === rosterFormat ? ' active' : ''}" role="option" data-k="${f.key}"><span>${f.label}</span>${f.key === rosterFormat ? '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : ''}</div>`).join('');
+  pop.style.visibility = 'hidden';
+  document.body.appendChild(pop);
+  rfPopup = pop;
+  const r = trg.getBoundingClientRect();
+  pop.style.minWidth = r.width + 'px';
+  const h = pop.offsetHeight;
+  let top = r.bottom + 6;
+  if (top + h > innerHeight - 10) top = Math.max(10, r.top - h - 6);
+  const left = Math.max(8, Math.min(r.left, innerWidth - pop.offsetWidth - 8));
+  pop.style.top = top + 'px';
+  pop.style.left = left + 'px';
+  pop.style.visibility = 'visible';
+  trg.classList.add('open');
+  pop.addEventListener('click', e => {
+    const it = e.target.closest('.rf-item');
+    if (!it) return;
+    e.stopPropagation();
+    rosterFormat = it.dataset.k;
+    try { localStorage.setItem('krou_roster_format', rosterFormat); } catch(_) {}
+    renderRosterFormat();
+    closeRosterFormatMenu();
+  });
+}
+function openRosterFormat() { closeRosterFormatMenu(); openInTab(rosterFormat); }
+/* បើករបាយការណ៍ក្នុង tab ថ្មី (session ចែករំលែកតាម localStorage) */
+function openInTab(page, view) {
+  if (!page) return;
+  let w = null;
+  try { w = window.open(location.href.split('#')[0].split('?')[0] + '?only=1' + (view ? '&view=' + encodeURIComponent(view) : '') + '#' + encodeURIComponent(page), '_blank'); } catch(e) {}
+  if (!w) { PENDING_VIEW = view || ''; PENDING_PAGE = page; navigate(page, null); }   // browser រារាំង popup → បើកក្នុង tab ដដែល
+}
+document.addEventListener('click', e => { if (rfPopup && !e.target.closest('.rf-popup')) closeRosterFormatMenu(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeRosterFormatMenu(); });
+window.addEventListener('resize', closeRosterFormatMenu);
+document.getElementById('reportsHubView').addEventListener('scroll', closeRosterFormatMenu, { passive: true });
+
+/* BOOTSTRAP */
+document.getElementById('loginYear').innerText = new Date().getFullYear();
+window.addEventListener('resize', updateMobileNavIndicator);
+window.addEventListener('DOMContentLoaded', async () => {
+  applyTheme(isThemeAuto() ? autoThemeNow() : (localStorage.getItem('krou_theme_manual') === 'light' ? 'light' : 'dark'));
+  initDobCalendarSelectors();
+  renderRosterFormat();
+  applyDayTheme();
+  try {
+    const inner = document.getElementById('mnavInner');
+    if (inner && window.ResizeObserver) new ResizeObserver(updateMobileNavIndicator).observe(inner);
+  } catch(e) {}
+  if (CURRENT_USER && (CURRENT_USER.id || CURRENT_USER.username)) {
+    /* ⚡ បើកលឿន: tab របាយការណ៍ (only=1) ដែលមាន session រួចហើយ → បង្ហាញទំព័រភ្លាម រួចផ្ទៀងផ្ទាត់នៅ background */
+    let fastOpen = false;
+    try {
+      const sp0 = new URLSearchParams(location.search);
+      if (sp0.get('only') === '1') {
+        for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i) || ''; if (/^sb-.*-auth-token$/.test(k)) { fastOpen = true; break; } }
+      }
+    } catch (e) {}
+    if (fastOpen) {
+      const sp1 = window.location.hash.replace('#', '') || localStorage.getItem('krou_active_page') || 'dashboard';
+      currentPage = sp1;
+      showAppScreen(sp1);
+      (async () => {
+        try {
+          const ok1 = await AUTH_READY;
+          if (!ok1 && navigator.onLine !== false) { forceLogoutDeleted('សូមចូលប្រព័ន្ធឡើងវិញ ដើម្បីបន្តប្រើប្រាស់'); return; }
+          await verifySession();
+        } catch (e) {}
+      })();
+      return;
+    }
+    const authOk = await AUTH_READY;
+    if (!authOk && navigator.onLine !== false) {
+      forceLogoutDeleted('សូមចូលប្រព័ន្ធឡើងវិញ ដើម្បីបន្តប្រើប្រាស់');
+      return;
+    }
+    const isValid = await verifySession();
+    if (!isValid) return;
+    const savedPage = window.location.hash.replace('#', '') || localStorage.getItem('krou_active_page') || 'dashboard';
+    currentPage = savedPage;
+    showAppScreen(savedPage);
+  } else {
+    let hasStu = false;
+    try { hasStu = !!JSON.parse(localStorage.getItem('krou_student_session') || 'null'); } catch(e) {}
+    let hasParam = false, qerr = false;
+    try { const sp = new URLSearchParams(location.search); hasParam = sp.has('login'); qerr = sp.get('err') === 'qr'; } catch(e) {}
+    if (hasStu && !hasParam) { location.replace('student_portal.html'); return; }
+    showAuthScreen();
+    if (qerr) showLoginError('កូដ QR មិនត្រឹមត្រូវ ឬត្រូវបានបិទ។ សូមចូលដោយឈ្មោះ និងពាក្យសម្ងាត់។');
+  }
+});
+/* ===== 📅 DASHBOARD CALENDAR (desktop only) ===== */
+(function(){
+  var GMN=['មករា','កុម្ភៈ','មីនា','មេសា','ឧសភា','មិថុនា','កក្កដា','សីហា','កញ្ញា','តុលា','វិច្ឆិកា','ធ្នូ'];
+  var LM={0:'មិគសិរ',1:'បុស្ស',2:'មាឃ',3:'ផល្គុន',4:'ចេត្រ',5:'ពិសាខ',6:'ជេស្ឋ',7:'អាសាឍ',8:'ស្រាពណ៍',9:'ភទ្របទ',10:'អស្សុជ',11:'កត្តិក',12:'បឋមាសាឍ',13:'ទុតិយាសាឍ'};
+  var NAT={'1-1':'ចូលឆ្នាំសកល','1-7':'ទិវាជ័យជម្នះលើរបបប្រល័យពូជសាសន៍','3-8':'ទិវានារីអន្តរជាតិ','4-14':'ពិធីបុណ្យចូលឆ្នាំខ្មែរ','4-15':'ពិធីបុណ្យចូលឆ្នាំខ្មែរ','4-16':'ពិធីបុណ្យចូលឆ្នាំខ្មែរ','5-1':'ទិវាពលកម្មអន្តរជាតិ','5-14':'ព្រះរាជពិធីចម្រើនព្រះជន្ម ព្រះមហាក្សត្រ','6-18':'ព្រះរាជពិធីចម្រើនព្រះជន្ម សម្តេចព្រះមហាក្សត្រី','9-24':'ទិវារដ្ឋធម្មនុញ្ញ','10-15':'ទិវាប្រារព្ធពិធីគោរពព្រះវិញ្ញាណក្ខន្ធ','10-29':'ព្រះរាជពិធីគ្រងរាជ្យ','11-9':'ពិធីបុណ្យឯករាជ្យជាតិ','12-29':'ទិវាសន្តិភាពនៅកម្ពុជា'};
+  var cache={}, view=null, sel=null;
+  var DWK=['អាទិត្យ','ចន្ទ','អង្គារ','ពុធ','ព្រហស្បតិ៍','សុក្រ','សៅរ៍'];
+  function kn(n){return String(n).replace(/\d/g,function(d){return '០១២៣៤៥៦៧៨៩'[d]})}
+  function info(y,m,d){var t=new Date(y,m-1,d),r=momentkh.fromGregorian(t.getFullYear(),t.getMonth()+1,t.getDate()),k=r.khmer;return {kd:k.day,ph:k.moonPhase,mn:LM[k.monthIndex]||k.monthName,animal:k.animalYearName,sak:k.sakName,be:k.beYear}}
+  function safe(y,m,d){try{return info(y,m,d)}catch(e){return null}}
+  function is(o,kd,ph,mn){return o&&o.kd===kd&&o.ph===ph&&o.mn===mn}
+  function holidays(y,m0){ /* m0 = 0..11 → {day: reason} */
+    var key=y+'-'+m0; if(cache[key])return cache[key];
+    var out={},dim=new Date(y,m0+1,0).getDate();
+    for(var d=1;d<=dim;d++){
+      var r=NAT[(m0+1)+'-'+d]||'',o=safe(y,m0+1,d),l='';
+      if(o){
+        if(is(o,15,0,LM[5]))l='បុណ្យវិសាខបូជា';
+        else if(is(o,4,1,LM[5]))l='ព្រះរាជពិធីច្រត់ព្រះនង្គ័ល';
+        else if(is(safe(y,m0+1,d),1,0,LM[10])||is(safe(y,m0+1,d+1),1,0,LM[10])||is(safe(y,m0+1,d+2),1,0,LM[10]))l='ព្រះរាជពិធីបុណ្យភ្ជុំបិណ្ឌ';
+        else if(is(safe(y,m0+1,d-1),15,0,LM[11])||is(o,15,0,LM[11])||is(safe(y,m0+1,d+1),15,0,LM[11]))l='ព្រះរាជពិធីបុណ្យអុំទូក';
+      }
+      if(l)r=r?r+' · '+l:l;
+      if(r)out[d]=r;
+    }
+    return (cache[key]=out);
+  }
+  function holy(y,m,d){var o=safe(y,m,d);if(!o)return false;if(o.kd===8||(o.ph===0&&o.kd===15))return true;var n=safe(y,m,d+1);return !!(n&&n.kd===1&&n.ph===0)}
+  function nextHoliday(today){
+    for(var i=0;i<400;i++){
+      var t=new Date(today.getFullYear(),today.getMonth(),today.getDate()+i),h=holidays(t.getFullYear(),t.getMonth())[t.getDate()];
+      if(h)return {days:i,date:t,reason:h};
+    }
+    return null;
+  }
+  function nextSil(today){
+    for(var i=0;i<40;i++){
+      var t=new Date(today.getFullYear(),today.getMonth(),today.getDate()+i);
+      if(holy(t.getFullYear(),t.getMonth()+1,t.getDate())){var o=safe(t.getFullYear(),t.getMonth()+1,t.getDate());return {days:i,date:t,o:o}}
+    }
+    return null;
+  }
+  window.dcHolidaysOf=holidays;
+  window.dcOpen=function(){var m=document.getElementById('dcModal');if(!m)return;m.classList.add('show');document.body.classList.add('dc-lock');dcRender()};
+  window.dcClose=function(){var m=document.getElementById('dcModal');if(m)m.classList.remove('show');document.body.classList.remove('dc-lock')};
+  window.dcShift=function(n){var m=view.m+n,y=view.y;while(m<0){m+=12;y--}while(m>11){m-=12;y++}view={y:y,m:m};dcRender()};
+  window.dcToday=function(){var t=new Date();view={y:t.getFullYear(),m:t.getMonth()};sel={y:t.getFullYear(),m:t.getMonth(),d:t.getDate()};dcRender()};
+  window.dcPick=function(y,m,d){sel={y:y,m:m,d:d};dcRender()};
+  window.dcRender=function(){
+    var host=document.getElementById('dashCal');if(!host||typeof momentkh==='undefined')return;
+    if(!view){var t0=new Date();view={y:t0.getFullYear(),m:t0.getMonth()}}
+    var y=view.y,m0=view.m,now=new Date(),H=holidays(y,m0);
+    var first=new Date(y,m0,1).getDay(),dim=new Date(y,m0+1,0).getDate();
+    var a=safe(y,m0+1,1),b=safe(y,m0+1,dim),mid=safe(y,m0+1,15)||a;
+    var lunar=[a&&a.mn,b&&b.mn].filter(function(v,i,s){return v&&s.indexOf(v)===i}).join(' · ');
+    var sub='ខែ'+lunar;
+    var nh=nextHoliday(now),ban='',ns=nextSil(now),silB='';
+    if(ns){silB='<div class="dc-sil"><span class="lot">🪷</span><div><small>ថ្ងៃសីលបន្ទាប់</small><b>'+(ns.days===0?'ថ្ងៃនេះ':kn(ns.days)+' ថ្ងៃទៀត')+' · '+(ns.o?kn(ns.o.kd)+(ns.o.ph===0?'កើត':'រោច'):'')+'</b></div><span class="dt">'+kn(ns.date.getDate())+' '+GMN[ns.date.getMonth()]+'</span></div>'}
+    if(nh){ban='<div class="dc-banner"><span>🎊</span><b>'+(nh.days===0?'ថ្ងៃនេះ':kn(nh.days)+' ថ្ងៃទៀត')+'</b><span>· '+kn(nh.date.getDate())+' '+GMN[nh.date.getMonth()]+' · '+nh.reason+'</span></div>'}
+    var h='<div class="dc-head"><div class="dc-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/></svg></div><div class="dc-title" onclick="dcToday()" title="ត្រឡប់ទៅថ្ងៃនេះ"><b>'+GMN[m0]+' '+y+'</b><small>'+sub+'</small></div>'+
+      '<button type="button" class="dc-todaybtn" onclick="dcToday()">ថ្ងៃនេះ</button><div class="dc-nav"><button type="button" onclick="dcShift(-1)" aria-label="ខែមុន">‹</button><button type="button" onclick="dcShift(1)" aria-label="ខែក្រោយ">›</button></div><button type="button" class="dc-x" onclick="dcClose()" aria-label="បិទ">✕</button></div>'+silB+ban+
+      '<div class="dc-grid">'+['អាទិត្យ','ចន្ទ','អង្គារ','ពុធ','ព្រហស្បតិ៍','សុក្រ','សៅរ៍'].map(function(w,i){return '<div class="dc-dow'+(i===0?' sun':'')+'"><span class="f">'+w+'</span><span class="s">'+({0:'អា',1:'ច',2:'អ',3:'ពុ',4:'ព្រ',5:'សុ',6:'សៅ'})[i]+'</span></div>'}).join('');
+    for(var i=0;i<first;i++)h+='<div></div>';
+    for(var d=1;d<=dim;d++){
+      var o=safe(y,m0+1,d),dow=(first+d-1)%7,isT=(y===now.getFullYear()&&m0===now.getMonth()&&d===now.getDate());
+      var isS=sel&&sel.y===y&&sel.m===m0&&sel.d===d;
+      var cls='dc-day'+(holy(y,m0+1,d)?' wsil':'')+(dow===0?' sun':'')+(H[d]?' hol':'')+(isT?' today':'')+(isS&&!isT?' sel':'');
+      h+='<div class="'+cls+'" role="button" tabindex="0" onclick="dcPick('+y+','+m0+','+d+')"'+(H[d]?' title="'+H[d]+'"':'')+'><span class="n">'+d+'</span><span class="l">'+(o?o.kd+(o.ph===0?'កើត':'រោច'):'')+'</span>'+(holy(y,m0+1,d)?'<i class="sil">សីល</i>':'')+'</div>';
+    }
+    h+='</div>';
+    if(!sel){var t1=new Date();sel={y:t1.getFullYear(),m:t1.getMonth(),d:t1.getDate()}}
+    var so=safe(sel.y,sel.m+1,sel.d),sdw=new Date(sel.y,sel.m,sel.d).getDay(),sh=holidays(sel.y,sel.m)[sel.d];
+    h+='<div class="dc-detail"><b>ថ្ងៃទី'+sel.d+' ខែ'+GMN[sel.m]+' ឆ្នាំ'+sel.y+'</b>'+
+       (so?'<span>ថ្ងៃ'+DWK[sdw]+' '+so.kd+(so.ph===0?'កើត':'រោច')+' ខែ'+so.mn+' ឆ្នាំ'+so.animal+' '+(so.sak||'')+' ពុទ្ធសករាជ '+so.be+'</span>':'')+
+       (holy(sel.y,sel.m+1,sel.d)?'<em class="sl">🪷 ថ្ងៃសីល</em>':'')+(sh?'<em>🎌 '+sh+'</em>':'')+'</div>';
+    h+='<div class="dc-leg"><span><i class="lg1"></i>ថ្ងៃសីល</span><span><i class="lg2"></i>ថ្ងៃបុណ្យ/ឈប់សម្រាក</span><span><i class="lg3"></i>ថ្ងៃនេះ</span></div>';
+    var days=Object.keys(H).map(Number).sort(function(p,q){return p-q});
+    h+='<div class="dc-list">'+(days.length?days.map(function(d){return '<div class="dc-hi" onclick="dcPick('+y+','+m0+','+d+')"><b>'+d+'</b><span>'+H[d]+'</span></div>'}).join(''):'<div class="dc-none">គ្មានថ្ងៃបុណ្យក្នុងខែនេះ</div>')+'</div>';
+    host.innerHTML=h;
+    var mb=document.getElementById('dcModalBody');if(mb&&document.getElementById('dcModal').classList.contains('show'))mb.innerHTML=h;
+  };
+  function boot(){ if(typeof momentkh!=='undefined')dcRender(); }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+  setInterval(function(){ if(document.getElementById('dashboardView').classList.contains('active')&&view&&new Date().getDate()!==window.__dcDay){window.__dcDay=new Date().getDate();dcRender()} },60000);
+  window.__dcDay=new Date().getDate();
+})();
+
+
+/* ===== 🔄 ពិនិត្យកំណែថ្មី (index + ទំព័រកូនដែលកំពុងបើក) ===== */
+(function(){
+  if (!/^https?:/.test(location.protocol)) return;
+  var base = {}, seen = {}, dismissedSig = {}, busy = false;
+  function sig(t){ var h=0; for (var i=0;i<t.length;i++){ h=(h*31+t.charCodeAt(i))|0; } return t.length+':'+h; }
+  async function fetchSig(url, mode){
+    /* 'fresh' = សួរ server ដោយ ETag (304 តូចបើមិនប្ដូរ) · 'cached' = កំណែដែលកំពុងបង្ហាញក្នុង cache */
+    var r = await fetch(url, mode === 'cached' ? { cache: 'force-cache' } : { cache: 'no-cache' });
+    if (!r.ok) throw 0;
+    return sig(await r.text());
+  }
+  function targets(){
+    var list = [{ key: location.pathname, url: location.pathname }];
+    try {
+      var f = document.getElementById('pageFrame'), lc = f && f.contentWindow && f.contentWindow.location, p = lc && lc.pathname;
+      if (p && p !== 'blank' && p !== location.pathname && lc.origin === location.origin) list.push({ key: p, url: p + (lc.search || '') });
+    } catch(e) {}
+    return list;
+  }
+  async function check(){
+    if (busy || document.hidden) return; busy = true;
+    try {
+      var t = targets();
+      for (var k = 0; k < t.length; k++) {
+        var key = t[k].key;
+        try {
+          var fresh = await fetchSig(t[k].url.split('?')[0], 'fresh');
+          if (base[key] === undefined) {
+            /* កំណែដែលកំពុងបង្ហាញពិតប្រាកដ = ច្បាប់ចម្លងក្នុង cache (មិនមែនកំណែថ្មីបំផុត) */
+            var cur = fresh;
+            try { cur = await fetchSig(t[k].url, 'cached'); } catch(e) {}
+            base[key] = cur;
+          }
+          seen[key] = fresh;
+          if (fresh !== base[key] && fresh !== dismissedSig[key]) document.getElementById('updToast').classList.add('show');
+        } catch(e) {}
+      }
+    } finally { busy = false; }
+  }
+  window.dismissUpdate = function(){ for (var k in seen) dismissedSig[k] = seen[k]; document.getElementById('updToast').classList.remove('show'); };
+  window.applyUpdate = async function(){
+    try { if (window.caches) { var ks = await caches.keys(); await Promise.all(ks.map(function(k){ return caches.delete(k); })); } } catch(e) {}
+    try { if (navigator.serviceWorker) { var rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(function(r){ return r.update().catch(function(){}); })); } } catch(e) {}
+    try { sessionStorage.setItem('krou_bust', String(Date.now())); } catch(e) {}
+    var idxChanged = seen[location.pathname] !== undefined && seen[location.pathname] !== base[location.pathname];
+    var fr = document.getElementById('pageFrame'), fp = ''; try { fp = fr.contentWindow.location.pathname; } catch(e) {}
+    if (idxChanged || !fp || fp === 'blank') { location.reload(); return; }
+    /* ទំព័រកូនប្តូរតែមួយ: ផ្ទុកទំព័រកូនឡើងវិញ ដោយមិនបោះបង់ទំព័រមេ */
+    try {
+      var u = new URL(fr.contentWindow.location.href); u.searchParams.set('_v', String(Date.now()));
+      delete base[fp]; delete seen[fp]; delete dismissedSig[fp];
+      fr.src = u.pathname + u.search + u.hash;
+      document.getElementById('updToast').classList.remove('show');
+    } catch(e) { location.reload(); }
+  };
+  window.checkForUpdate = check;
+  check();
+  setInterval(check, 60000);
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) check(); });
+  window.addEventListener('focus', check);
+  window.addEventListener('online', check);
+  window.addEventListener('pageshow', function(e){ if (e.persisted) check(); });
+  var pf = document.getElementById('pageFrame');
+  if (pf) pf.addEventListener('load', function(){ setTimeout(check, 800); });
+})();
+
+/* 👋 សារស្វាគមន៍តាមម៉ោង */
+function timeGreeting() {
+  const h = new Date().getHours();
+  if (h >= 4 && h < 11) return 'អរុណសួស្ដី';
+  if (h >= 11 && h < 15) return 'ទិវាសួស្ដី';
+  if (h >= 15 && h < 19) return 'សាយ័ណ្ហសួស្ដី';
+  return 'រាត្រីសួស្ដី';
+}
+setInterval(function () { const el = document.getElementById('dashRoleTopTag'); if (el) el.innerText = timeGreeting(); }, 60000);
+
+/* 🕒 នាឡិកា + ថ្ងៃខែចន្ទគតិ/សុរិយគតិ ក្នុងផ្ទាំងស្វាគមន៍ */
+(function(){
+  var LMc={0:'មិគសិរ',1:'បុស្ស',2:'មាឃ',3:'ផល្គុន',4:'ចេត្រ',5:'ពិសាខ',6:'ជេស្ឋ',7:'អាសាឍ',8:'ស្រាពណ៍',9:'ភទ្របទ',10:'អស្សុជ',11:'កត្តិក',12:'បឋមាសាឍ',13:'ទុតិយាសាឍ'};
+  var MN=['មករា','កុម្ភៈ','មីនា','មេសា','ឧសភា','មិថុនា','កក្កដា','សីហា','កញ្ញា','តុលា','វិច្ឆិកា','ធ្នូ'];
+  var DW=['អាទិត្យ','ចន្ទ','អង្គារ','ពុធ','ព្រហស្បតិ៍','សុក្រ','សៅរ៍'];
+  var lastDay=-1;
+  function kh(v){ return String(v).replace(/[0-9]/g,function(d){ return '០១២៣៤៥៦៧៨៩'.charAt(d); }); }
+  function tick(){
+    var el=document.getElementById('ckHm'); if(!el)return;
+    var n=new Date(),h=n.getHours(),h12=h%12||12;
+    el.textContent=kh(h12)+':'+kh(String(n.getMinutes()).padStart(2,'0'));
+    document.getElementById('ckS').textContent=kh(String(n.getSeconds()).padStart(2,'0'));
+    document.getElementById('ckP').textContent=h<12?'ព្រឹក':(h<17?'រសៀល':(h<19?'ល្ងាច':'យប់'));
+    if(lastDay!==n.getDate()){
+      lastDay=n.getDate();
+      document.getElementById('ckSolar').textContent='ថ្ងៃទី'+kh(n.getDate())+' ខែ'+MN[n.getMonth()]+' ឆ្នាំ'+kh(n.getFullYear());
+      try{
+        var k=momentkh.fromGregorian(n.getFullYear(),n.getMonth()+1,n.getDate()).khmer;
+        document.getElementById('ckLunar').textContent='ថ្ងៃ'+DW[n.getDay()]+' '+kh(k.day)+(k.moonPhase===0?'កើត':'រោច')+' ខែ'+(LMc[k.monthIndex]||k.monthName)+' ឆ្នាំ'+k.animalYearName+' '+k.sakName+' ពុទ្ធសករាជ '+kh(k.beYear);
+      }catch(e){}
+    }
+  }
+  tick(); setInterval(tick,1000);
+})();
+
+refreshAutoThemeUI();
+/* 🎨 ពណ៌ប្រចាំថ្ងៃ៖ ប្ដូរដោយស្វ័យប្រវត្តិពេលឆ្លងថ្ងៃ ឬពេលត្រឡប់មកកាន់ App */
+(function(){
+  let day = new Date().getDay();
+  function chk(){ const d = new Date().getDay(); if (d !== day) { day = d; try { refreshSkinAuto(); } catch(e) {} applyDayTheme(); try { syncThemeToIframe(document.documentElement.getAttribute('data-theme')); } catch(e) {} } }
   setInterval(chk, 30000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) chk(); });
   window.addEventListener('focus', chk);
@@ -5833,27 +7753,59 @@ html[data-skin] .hero-banner-card::before{content:"";position:absolute;left:50%;
 html[data-skin] .dc-detail,html[data-skin] .dc-nav button{border:1px solid var(--border)}
 html[data-skin] .sidebar-theme-btn.skin-on{color:#fde68a}
 @media (prefers-reduced-motion:reduce){html[data-skin] .main-wrapper::before{opacity:.1}}
+#skinPick{position:fixed;inset:0;z-index:100000;background:rgba(5,12,24,.55);display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(3px)}
+#skinPick .sp-box{width:min(400px,100%);max-height:88vh;overflow:auto;background:var(--surface-card,#fff);color:var(--text,#0f172a);border:1px solid var(--border,#d3e6ef);border-radius:22px;padding:14px;box-shadow:0 30px 80px rgba(0,0,0,.4)}
+#skinPick .sp-h{font-weight:800;font-size:17px;padding:4px 8px 10px}
+#skinPick .sp-it{width:100%;display:flex;align-items:center;gap:12px;border:0;background:none;color:inherit;padding:9px 8px;border-radius:14px;cursor:pointer;text-align:left;font-family:inherit}
+#skinPick .sp-it:hover{background:var(--primary-soft,rgba(2,132,199,.1))}
+#skinPick .sp-it.on{background:var(--primary-soft,rgba(2,132,199,.12));box-shadow:inset 0 0 0 1.5px var(--primary,#0284c7)}
+#skinPick .sp-ic{width:42px;height:42px;border-radius:13px;background:var(--surface-elevated,#eef4f8);display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+#skinPick .sp-tx{flex:1;min-width:0}#skinPick .sp-tx b{display:block;font-size:14.5px}#skinPick .sp-tx small{color:var(--text-muted,#64748b);font-size:12px}
+#skinPick .sp-ck{color:var(--primary,#0284c7);font-weight:800}
+#skinPick .sp-x{width:100%;margin-top:8px;border:1px solid var(--border,#d3e6ef);background:var(--surface-elevated,#eef4f8);color:inherit;padding:11px;border-radius:14px;font-weight:700;cursor:pointer;font-family:inherit}
 </style>
 <script>
-/* 🎨 ប្តូររចនាបថ: ធម្មតា → លំអខ្មែរ → រដូវរងា (ព្រិលបើកស្វ័យប្រវត្តិ) */
+/* 🎨 រចនាបថ: ជ្រើសក្នុងបញ្ជី — «តាមថ្ងៃ» (ស្វ័យប្រវត្តិ) ឬជ្រើសរចនាបថណាមួយ */
 (function(){
+  var DAYN=['អាទិត្យ','ច័ន្ទ','អង្គារ','ពុធ','ព្រហស្បតិ៍','សុក្រ','សៅរ៍'];
   function paint(){
-    var k=(typeof curSkin==='function')?curSkin():'', n=k&&SKINS[k]?SKINS[k]:null;
-    var ic=document.getElementById('skinIcon'),tx=document.getElementById('skinText'),a=document.getElementById('sidebarSkinBtn'),m=document.getElementById('msSkin');
-    if(ic) ic.textContent=n?n.icon:'🎨'; if(m) m.textContent=n?n.icon:'🎨';
-    if(tx) tx.textContent='រចនាបថ: '+(n?n.nameKh:'ធម្មតា');
-    if(a) a.classList.toggle('skin-on',!!n); if(m) m.classList.toggle('snow-on',!!n);
+    var m=skinMode(), k=curSkin(), n=k?SKINS[k]:null;
+    var ic=document.getElementById('skinIcon'),tx=document.getElementById('skinText'),a=document.getElementById('sidebarSkinBtn'),b=document.getElementById('msSkin');
+    var icon=m==='auto'?'🗓️':(n?n.icon:'🎨'); if(ic) ic.textContent=icon; if(b) b.textContent=icon;
+    if(tx) tx.textContent='រចនាបថ: '+(m==='auto'?'តាមថ្ងៃ'+(n?' · '+n.nameKh:''):(n?n.nameKh:'ធម្មតា'));
+    if(a) a.classList.toggle('skin-on',!!n); if(b) b.classList.toggle('snow-on',!!n);
   }
-  window.setSkin=function(k){
-    var r=document.documentElement; if(k&&SKINS[k]) r.setAttribute('data-skin',k); else{ k=''; r.removeAttribute('data-skin'); }
-    try{ localStorage.setItem('krou_skin',k); }catch(e){}
+  function apply(){
+    var r=document.documentElement,k=effSkin(); if(k) r.setAttribute('data-skin',k); else r.removeAttribute('data-skin');
     try{ var mt=document.getElementById('metaThemeColor'); if(mt&&k) mt.setAttribute('content',SKINS[k].meta); }catch(e){}
+    var st=document.getElementById('skinCss'); /* ជំនួសស្ទីលក្នុង iframe ដែលមានស្រាប់ */
+    try{ var f=document.getElementById('pageFrame'); var d=f&&f.contentDocument; var old=d&&d.getElementById('skinInj'); if(old) old.remove(); }catch(e){}
     if(typeof applyDayTheme==='function') applyDayTheme();
-    if(k==='winter'){ try{ if(localStorage.getItem('krou_snow')!=='1') toggleSnow(); }catch(e){} }
     paint();
+    try{ snowSync(); }catch(e){}
+  }
+  window.setSkin=function(m){
+    try{ localStorage.setItem('krou_skin',m); }catch(e){}
+    apply();
+    if(m==='winter'){ try{ if(localStorage.getItem('krou_snow')!=='1') toggleSnow(); }catch(e){} }
   };
-  window.cycleSkin=function(){ var k=curSkin(); setSkin(k===''?'khmer':(k==='khmer'?'winter':'')); };
+  window.refreshSkinAuto=function(){ if(skinMode()==='auto'&&effSkin()!==curSkin()) apply(); };
+  window.cycleSkin=function(){ openSkinPicker(); };
+  window.openSkinPicker=function(){
+    var old=document.getElementById('skinPick'); if(old){ old.remove(); return; }
+    var m=skinMode(), today=new Date().getDay(), o=document.createElement('div'); o.id='skinPick';
+    function row(val,ic,t,sub){ return '<button type="button" class="sp-it'+(m===val?' on':'')+'" data-v="'+val+'"><span class="sp-ic">'+ic+'</span><span class="sp-tx"><b>'+t+'</b><small>'+sub+'</small></span><span class="sp-ck">'+(m===val?'✓':'')+'</span></button>'; }
+    var h='<div class="sp-box" role="dialog"><div class="sp-h">🎨 រចនាបថ</div>';
+    h+=row('auto','🗓️','តាមថ្ងៃ (ស្វ័យប្រវត្តិ)','ច័ន្ទ→សៅរ៍ ប្តូររចនាបថម្នាក់ៗ · អាទិត្យ = ធម្មតា');
+    h+=row('','🎨','ធម្មតា','ពណ៌តាមថ្ងៃ គ្មានលំនាំលំអ');
+    ['khmer','winter','sakura','forest','sunset','royal'].forEach(function(k,i){ h+=row(k,SKINS[k].icon,SKINS[k].nameKh,'ថ្ងៃ'+DAYN[i+1]+(today===i+1?' · ថ្ងៃនេះ':'')); });
+    h+='<button type="button" class="sp-x" data-v="__x">បិទ</button></div>';
+    o.innerHTML=h;
+    o.addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b){ if(e.target===o) o.remove(); return; } var v=b.dataset.v; o.remove(); if(v!=='__x') setSkin(v); });
+    document.body.appendChild(o);
+  };
   window.addEventListener('load',function(){ paint(); if(curSkin()) applyDayTheme(); });
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) refreshSkinAuto(); });
 })();
 </script>
 <canvas id="snowCv" aria-hidden="true"></canvas>
@@ -5869,7 +7821,7 @@ html[data-skin] .sidebar-theme-btn.skin-on{color:#fde68a}
   var cv=document.getElementById('snowCv'); if(!cv) return;
   var cx=cv.getContext('2d'), flakes=[], raf=0, W=0, H=0, dpr=1, t0=0;
   var reduce=false; try{ reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
-  function enabled(){ try{ var v=localStorage.getItem('krou_snow'); return v===null ? !reduce : v==='1'; }catch(e){ return true; } }
+  function enabled(){ var w=false; try{ w=(typeof effSkin==='function'&&effSkin()==='winter'); }catch(e){} try{ var v=localStorage.getItem('krou_snow'); return v===null ? (w&&!reduce) : v==='1'; }catch(e){ return w; } }
   function size(){
     dpr=Math.min(window.devicePixelRatio||1,2); W=window.innerWidth; H=window.innerHeight;
     cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); cx.setTransform(dpr,0,0,dpr,0,0);
@@ -5901,6 +7853,7 @@ html[data-skin] .sidebar-theme-btn.skin-on{color:#fde68a}
     if(a) a.classList.toggle('snow-on',on); if(b) b.classList.toggle('snow-on',on);
     if(t) t.textContent=on?'ព្រិលធ្លាក់ (បើក)':'ព្រិលធ្លាក់ (បិទ)';
   }
+  window.snowSync=function(){ var on=enabled(); paintBtn(on); on?start():stop(); };
   window.toggleSnow=function(){
     var on=!enabled(); try{ localStorage.setItem('krou_snow',on?'1':'0'); }catch(e){}
     paintBtn(on); on?start():stop();
