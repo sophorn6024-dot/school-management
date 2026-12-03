@@ -748,7 +748,7 @@ body.dc-lock{overflow:hidden}
 .mnav-ico{width:28px;height:28px}
 /* ប៊ូតុងបង្រួម/ពង្រីក៖ ចំកណ្ដាលគែម sidebar (desktop) */
 @media (min-width:769px){
-.collapse-arrow-btn{position:fixed;top:30px;left:calc(var(--sidebar-w) - 16px);transform:translateY(-50%);width:32px;height:32px;font-size:17px;z-index:70;background:var(--sidebar-navy);border:1px solid var(--sidebar-border);color:#e2e8f0;box-shadow:0 4px 14px rgba(0,0,0,.35);transition:left var(--anim-speed,.3s) cubic-bezier(.4,0,.2,1),background .2s ease}
+.collapse-arrow-btn{position:fixed;top:var(--arrow-top,30px);left:calc(var(--sidebar-w) - 16px);transform:translateY(-50%);width:32px;height:32px;font-size:17px;z-index:70;background:var(--sidebar-navy);border:1px solid var(--sidebar-border);color:#e2e8f0;box-shadow:0 4px 14px rgba(0,0,0,.35);transition:left var(--anim-speed,.3s) cubic-bezier(.4,0,.2,1),background .2s ease}
 .collapse-arrow-btn:hover{background:var(--primary);color:#fff;border-color:var(--primary)}
 .sidebar.collapsed .collapse-arrow-btn{left:calc(var(--sidebar-w-collapsed) - 16px);margin:0}
 [data-theme="light"] .collapse-arrow-btn{background:#fff;border-color:rgba(15,23,42,.15);color:#475569}
@@ -7806,6 +7806,31 @@ html[data-skin] .sidebar-theme-btn.skin-on{color:#fde68a}
   };
   window.addEventListener('load',function(){ paint(); if(curSkin()) applyDayTheme(); });
   document.addEventListener('visibilitychange',function(){ if(!document.hidden) refreshSkinAuto(); });
+})();
+</script>
+<script>
+/* ប៊ូតុងបើក/បិទ sidebar: ដាក់ឱ្យស្មើបន្ទាត់ជាមួយប្រអប់ «ថ្នាក់ទី · ឆ្នាំសិក្សា» */
+(function(){
+  var last=0;
+  function align(){
+    try{
+      var pill=document.querySelector('.sidebar .class-year-pill-box'), root=document.documentElement;
+      if(pill && pill.offsetParent!==null && window.innerWidth>768){
+        var r=pill.getBoundingClientRect();
+        if(r.height>8){ last=Math.round(r.top+r.height/2); root.style.setProperty('--arrow-top',last+'px'); return; }
+      }
+      if(last) root.style.setProperty('--arrow-top',last+'px');   /* ពេល sidebar បង្រួម (ប្រអប់លាក់) រក្សាទីតាំងដដែល */
+    }catch(e){}
+  }
+  window.alignSidebarArrow=align;
+  window.addEventListener('load',function(){
+    align(); [150,500,1200,2500].forEach(function(t){ setTimeout(align,t); });
+    try{ var sb=document.querySelector('.sidebar'); if(sb&&window.ResizeObserver){ var ro=new ResizeObserver(align); ro.observe(sb); var h=sb.querySelector('.sidebar-user-header'); if(h) ro.observe(h); } }catch(e){}
+    try{ var mo=new MutationObserver(align); var sb2=document.querySelector('.sidebar'); if(sb2) mo.observe(sb2,{attributes:true,subtree:true,attributeFilter:['class','style']}); }catch(e){}
+  });
+  window.addEventListener('resize',align);
+  document.addEventListener('transitionend',function(e){ if(e.target&&e.target.closest&&e.target.closest('.sidebar')) align(); });
+  document.fonts&&document.fonts.ready&&document.fonts.ready.then(align);
 })();
 </script>
 <canvas id="snowCv" aria-hidden="true"></canvas>
