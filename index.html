@@ -72,6 +72,7 @@ function fmtDobKh(v){
   return kh(d)+' ខែ'+M[mo-1]+' ឆ្នាំ'+kh(y);
 }
 </script>
+<script>(function(){try{var k=localStorage.getItem('krou_skin');if(k==='khmer'||k==='winter')document.documentElement.setAttribute('data-skin',k)}catch(e){}})();</script>
 <script>(function(){try{var t=localStorage.getItem('krou_theme_manual');if(localStorage.getItem('krou_theme_auto')==='1'){var hh=new Date().getHours();t=(hh>=6&&hh<18)?'light':'dark'}if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);var m=document.getElementById('metaThemeColor');if(m)m.content=t==='dark'?'#090e17':'#f8fafc'}}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1512,6 +1513,7 @@ window.hideSoloSplash=function(){var e=document.getElementById('soloSplash');if(
 
     <div class="sidebar-footer">
       <button class="sidebar-theme-btn" onclick="toggleTheme()" id="sidebarThemeBtn" title="ប្ដូរ ងងឹត → ភ្លឺ → តាមម៉ោង"><span id="themeIcon">🌙</span><span class="nav-text" id="themeText">ពន្លឺ / ងងឹត</span></button>
+      <button class="sidebar-theme-btn" onclick="cycleSkin()" id="sidebarSkinBtn" title="ប្តូររចនាបថ: ធម្មតា → លំអខ្មែរ → រដូវរងា"><span id="skinIcon">🎨</span><span class="nav-text" id="skinText">រចនាបថ</span></button>
       <button class="sidebar-theme-btn" onclick="toggleSnow()" id="sidebarSnowBtn" title="បើក/បិទ ព្រិលធ្លាក់"><span id="snowIcon">❄️</span><span class="nav-text" id="snowText">ព្រិលធ្លាក់</span></button>
       <button class="sidebar-logout-btn" onclick="doLogout()" title="ចាកចេញពីប្រព័ន្ធ"><span>🚪</span><span class="nav-text">ចាកចេញ</span></button>
     </div>
@@ -1676,7 +1678,7 @@ document.addEventListener('DOMContentLoaded',function(){ var f=document.getEleme
       <div class="ms-top">
         <button type="button" class="ms-back" onclick="closeMoreSheet()" aria-label="ត្រឡប់">‹</button>
         <div class="ms-pill"><span>🏫</span><span id="msClass">ថ្នាក់...</span></div>
-        <button type="button" class="ms-ib" id="msSnow" onclick="toggleSnow()" aria-label="ព្រិលធ្លាក់" style="margin-right:6px">❄️</button><button type="button" class="ms-ib" id="msTheme" onclick="toggleTheme()" aria-label="ប្តូរ Theme">🌙</button>
+        <button type="button" class="ms-ib" id="msSkin" onclick="cycleSkin()" aria-label="រចនាបថ" style="margin-right:6px">🎨</button><button type="button" class="ms-ib" id="msSnow" onclick="toggleSnow()" aria-label="ព្រិលធ្លាក់" style="margin-right:6px">❄️</button><button type="button" class="ms-ib" id="msTheme" onclick="toggleTheme()" aria-label="ប្តូរ Theme">🌙</button>
       </div>
       <div class="ms-profile" onclick="closeMoreSheet();navigate('my_profile')"><div class="ms-av" id="msAvatar">ស</div><div class="ms-grow"><div class="ms-name" id="msName">...</div><div class="ms-role" id="msRole">គ្រូបង្រៀន</div></div><span class="ms-arrow">›</span></div>
       <div id="msList"></div>
@@ -2976,8 +2978,18 @@ function softPalette(cfg, isDark) {
   return { primary, hover, soft: `rgba(${r}, ${g}, ${b}, ${isDark ? 0.14 : 0.1})`, tint: (t, base) => mixHex(base, cfg.primary, t) };
 }
 
+/* 🎨 រចនាបថ (skin): '' = ធម្មតា · 'khmer' = លំអខ្មែរ · 'winter' = រដូវរងា (ព្រិល) */
+const SKINS = {
+  khmer:  { nameKh:'លំអខ្មែរ', icon:'🪷', primary:'#0b7285', primaryHover:'#095c6b', meta:'#0b5d86' },
+  winter: { nameKh:'រដូវរងា',  icon:'⛄', primary:'#2f7fd1', primaryHover:'#2467ad', meta:'#1d5d8a' }
+};
+function curSkin(){ var a=document.documentElement.getAttribute('data-skin')||''; return SKINS[a]?a:''; }
+function dayCfg(){
+  var c = DAY_THEMES[new Date().getDay()] || DAY_THEMES[6], k = curSkin();
+  return k ? Object.assign({}, c, { primary:SKINS[k].primary, primaryHover:SKINS[k].primaryHover }) : c;
+}
 function applyDayTheme() {
-  const themeConfig = DAY_THEMES[new Date().getDay()] || DAY_THEMES[6];
+  const themeConfig = dayCfg();
   const isDark = (document.documentElement.getAttribute('data-theme') || 'dark') === 'dark';
   const root = document.documentElement;
   root.style.setProperty('--sidebar-navy', themeConfig.sidebarBg);
@@ -3879,11 +3891,11 @@ window.addEventListener('storage', (e) => {
 function syncThemeToIframe(theme) {
   const frame = document.getElementById('pageFrame');
   if (!frame) return;
-  const themeConfig = DAY_THEMES[new Date().getDay()] || DAY_THEMES[6];
+  const themeConfig = dayCfg();
   const sp = softPalette(themeConfig, theme === 'dark');
   if (frame.contentWindow) {
     try {
-      frame.contentWindow.postMessage({ type: 'THEME_CHANGE', theme: theme, primary: sp.primary, primaryHover: sp.hover, primarySoft: sp.soft }, '*');
+      frame.contentWindow.postMessage({ type: 'THEME_CHANGE', theme: theme, skin: curSkin(), primary: sp.primary, primaryHover: sp.hover, primarySoft: sp.soft }, '*');
     } catch(e) {}
   }
   try {
@@ -3891,6 +3903,7 @@ function syncThemeToIframe(theme) {
     if (fDoc && fDoc.documentElement) {
       const root = fDoc.documentElement;
       root.setAttribute('data-theme', theme);
+      if (curSkin()) root.setAttribute('data-skin', curSkin()); else root.removeAttribute('data-skin');
       root.style.setProperty('--primary', sp.primary);
       root.style.setProperty('--primary-hover', sp.hover);
       root.style.setProperty('--primary-dark', sp.hover);
@@ -3987,7 +4000,7 @@ function navigate(page, el) {
   const overlay = document.getElementById('loadingOverlay');
   overlay.classList.add('show');
   const currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
-  const themeConfig = DAY_THEMES[new Date().getDay()] || DAY_THEMES[6];
+  const themeConfig = dayCfg();
   frame.src = `${page}.html?theme=${encodeURIComponent(currentTheme)}&primary=${encodeURIComponent(softPalette(themeConfig, currentTheme === 'dark').primary)}${(PENDING_VIEW && page === PENDING_PAGE) ? '&view=' + encodeURIComponent(PENDING_VIEW) : ''}${(function(){try{var b=sessionStorage.getItem('krou_bust');return b?'&_v='+b:''}catch(e){return ''}})()}`;
   if (!SOLO) PENDING_VIEW = '';   /* tab របាយការណ៍ (SOLO) រក្សាទុក ព្រោះ navigate ត្រូវបានហៅច្រើនដង */
   /* លាក់ «កំពុងផ្ទុក» ភ្លាមពេលទំព័រកូនអាចប្រើបាន (មិនរង់ចាំ font/CDN ចប់) */
@@ -5757,6 +5770,62 @@ try { refreshAutoThemeUI(); } catch (e) {}
     window.enhanceSelect=function(a){var el=typeof a==='string'?document.getElementById(a):a;if(el&&el._as)unwrapAs(el);return _orig.apply(this,arguments)};
     window.enhanceSelect.__asHooked=true}}catch(e){}
   window.__autoSelectScan=scan;
+})();
+</script>
+<style id="skinCss">
+/* ===== រចនាបថ: លំអខ្មែរ + រដូវរងា ===== */
+html[data-skin]{
+  --sk-flower-w:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.13' stroke-width='1.2'%3E%3Cpath d='M32 8c5 7 5 14 0 19-5-5-5-12 0-19zM32 56c5-7 5-14 0-19-5 5-5 12 0 19zM8 32c7-5 14-5 19 0-5 5-12 5-19 0zM56 32c-7-5-14-5-19 0 5 5 12 5 19 0z'/%3E%3Cpath d='M15 15c5 1 8 4 9 9-5-1-8-4-9-9zM49 15c-5 1-8 4-9 9 5-1 8-4 9-9zM15 49c5-1 8-4 9-9-5 1-8 4-9 9zM49 49c-5-1-8-4-9-9 5 1 8 4 9 9z'/%3E%3Ccircle cx='32' cy='32' r='3'/%3E%3C/g%3E%3C/svg%3E");
+  --sk-flower-g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23c9962b' stroke-width='1.1'%3E%3Cpath d='M32 8c5 7 5 14 0 19-5-5-5-12 0-19zM32 56c5-7 5-14 0-19-5 5-5 12 0 19zM8 32c7-5 14-5 19 0-5 5-12 5-19 0zM56 32c-7-5-14-5-19 0 5 5 12 5 19 0z'/%3E%3Cpath d='M15 15c5 1 8 4 9 9-5-1-8-4-9-9zM49 15c-5 1-8 4-9 9 5-1 8-4 9-9zM15 49c5-1 8-4 9-9-5 1-8 4-9 9zM49 49c-5-1-8-4-9-9 5 1 8 4 9 9z'/%3E%3Ccircle cx='32' cy='32' r='3'/%3E%3C/g%3E%3C/svg%3E");
+  --sk-snow-w:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.15' stroke-width='1.3' stroke-linecap='round'%3E%3Cpath d='M32 8v48M8 32h48M15 15l34 34M49 15L15 49'/%3E%3Cpath d='M32 14l-4-4M32 14l4-4M32 50l-4 4M32 50l4 4M14 32l-4-4M14 32l-4 4M50 32l4-4M50 32l4 4'/%3E%3C/g%3E%3C/svg%3E");
+  --sk-snow-b:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%237fb0e0' stroke-width='1.2' stroke-linecap='round'%3E%3Cpath d='M32 8v48M8 32h48M15 15l34 34M49 15L15 49'/%3E%3Cpath d='M32 14l-4-4M32 14l4-4M32 50l-4 4M32 50l4 4M14 32l-4-4M14 32l-4 4M50 32l4-4M50 32l4 4'/%3E%3C/g%3E%3C/svg%3E");
+  --sk-corner-g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23d4a017' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M80 0C52 5 30 24 24 54'/%3E%3Cpath d='M80 14C60 17 44 30 38 50'/%3E%3Cpath d='M80 28C68 30 56 38 52 50'/%3E%3Cpath d='M80 42C74 43 68 47 66 52'/%3E%3C/g%3E%3Ccircle cx='70' cy='10' r='3.2' fill='%23f2c14e'/%3E%3Ccircle cx='60' cy='22' r='2.2' fill='%23f2c14e'/%3E%3C/svg%3E");
+  --sk-corner-s:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%2378aee0' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M58 6v44M36 28h44M42 12l32 32M74 12L42 44'/%3E%3Cpath d='M58 14l-4-4M58 14l4-4M58 42l-4 4M58 42l4 4M44 28l-4-4M44 28l-4 4M72 28l4-4M72 28l4 4'/%3E%3C/g%3E%3Ccircle cx='20' cy='60' r='2.4' fill='%23b9d8f5'/%3E%3Ccircle cx='32' cy='70' r='1.8' fill='%23b9d8f5'/%3E%3C/svg%3E");
+}
+/* ---- លំអខ្មែរ ---- */
+html[data-skin="khmer"]{--bg:#e4f4f6;--surface:#f4fbfc;--surface-card:#ffffff;--surface-elevated:#eaf7f9;--border:rgba(201,150,43,.35);--border-subtle:rgba(201,150,43,.5);--hero-bg:linear-gradient(135deg,#f1fdff,#e2f6fa);--card-shadow:0 8px 26px -8px rgba(11,93,134,.22);--sk-main:linear-gradient(135deg,#cdeef5 0%,#e6f5f0 48%,#fbf1dc 100%);--sk-side:linear-gradient(180deg,#0e6a93 0%,#0a4f78 100%);--sk-pat:var(--sk-flower-g);--sk-side-pat:var(--sk-flower-w);--sk-corner:var(--sk-corner-g);--sk-edge:#d4a017}
+html[data-skin="khmer"][data-theme="dark"]{--bg:#06222d;--surface:#0a2f3e;--surface-card:#0d3a4c;--surface-elevated:#114558;--border:rgba(212,160,23,.4);--border-subtle:rgba(212,160,23,.55);--hero-bg:linear-gradient(135deg,#0f4458,#0a3345);--sk-main:linear-gradient(135deg,#06222d 0%,#082f3a 55%,#10281f 100%);--sk-side:linear-gradient(180deg,#0a4a6c 0%,#06304a 100%)}
+/* ---- រដូវរងា ---- */
+html[data-skin="winter"]{--bg:#e7f2fc;--surface:#f4f9ff;--surface-card:#ffffff;--surface-elevated:#eaf3fd;--border:rgba(120,174,224,.45);--border-subtle:rgba(120,174,224,.65);--hero-bg:linear-gradient(135deg,#f6fbff,#e5f1fc);--card-shadow:0 8px 26px -8px rgba(36,103,173,.25);--sk-main:linear-gradient(160deg,#d8ecfb 0%,#eef6fd 50%,#ffffff 100%);--sk-side:linear-gradient(180deg,#2a6fae 0%,#164a7c 100%);--sk-pat:var(--sk-snow-b);--sk-side-pat:var(--sk-snow-w);--sk-corner:var(--sk-corner-s);--sk-edge:#78aee0}
+html[data-skin="winter"][data-theme="dark"]{--bg:#0a1626;--surface:#0e1e33;--surface-card:#122641;--surface-elevated:#173057;--hero-bg:linear-gradient(135deg,#143358,#0e2441);--sk-main:linear-gradient(160deg,#0a1626 0%,#0d2038 55%,#102a47 100%);--sk-side:linear-gradient(180deg,#14406b 0%,#0b2a4a 100%)}
+/* ផ្ទៃមេ + លំនាំ */
+html[data-skin] body,html[data-skin] .main-wrapper{background:var(--sk-main)!important}
+html[data-skin] .main-wrapper::before{content:"";position:absolute;inset:0;background:var(--sk-pat) 0 0/74px 74px;opacity:.16;pointer-events:none;z-index:0}
+html[data-skin][data-theme="dark"] .main-wrapper::before{opacity:.08;filter:brightness(1.4)}
+html[data-skin] .content-area{z-index:1}
+html[data-skin] #pageFrame{background:transparent}
+/* របាចំហៀង */
+html[data-skin] .sidebar{background:var(--sk-side-pat) 0 0/68px 68px,var(--sk-side)!important;background-blend-mode:normal}
+/* កាត + លំអជ្រុង */
+html[data-skin] .hero-banner-card,html[data-skin] .hero-stat-card,html[data-skin] .hero-today-card{position:relative;border-color:var(--border-subtle)!important}
+html[data-skin] .hero-banner-card{background:var(--hero-bg)!important;box-shadow:var(--card-shadow)}
+html[data-skin] .hero-banner-card::after,html[data-skin] .hero-stat-card::after{content:"";position:absolute;top:0;right:0;width:64px;height:64px;background:var(--sk-corner) top right/contain no-repeat;pointer-events:none;opacity:.85}
+html[data-skin] .hero-stat-card::after{width:44px;height:44px;opacity:.7}
+html[data-skin] .hero-banner-card::before{content:"";position:absolute;left:50%;top:0;transform:translate(-50%,-50%);width:110px;height:10px;background:radial-gradient(circle,var(--sk-edge) 0 2.2px,transparent 2.6px) 0 50%/14px 10px repeat-x;opacity:.7;pointer-events:none}
+html[data-skin] .dc-detail,html[data-skin] .dc-nav button{border:1px solid var(--border)}
+html[data-skin] .sidebar-theme-btn.skin-on{color:#fde68a}
+@media (prefers-reduced-motion:reduce){html[data-skin] .main-wrapper::before{opacity:.1}}
+</style>
+<script>
+/* 🎨 ប្តូររចនាបថ: ធម្មតា → លំអខ្មែរ → រដូវរងា (ព្រិលបើកស្វ័យប្រវត្តិ) */
+(function(){
+  function paint(){
+    var k=(typeof curSkin==='function')?curSkin():'', n=k&&SKINS[k]?SKINS[k]:null;
+    var ic=document.getElementById('skinIcon'),tx=document.getElementById('skinText'),a=document.getElementById('sidebarSkinBtn'),m=document.getElementById('msSkin');
+    if(ic) ic.textContent=n?n.icon:'🎨'; if(m) m.textContent=n?n.icon:'🎨';
+    if(tx) tx.textContent='រចនាបថ: '+(n?n.nameKh:'ធម្មតា');
+    if(a) a.classList.toggle('skin-on',!!n); if(m) m.classList.toggle('snow-on',!!n);
+  }
+  window.setSkin=function(k){
+    var r=document.documentElement; if(k&&SKINS[k]) r.setAttribute('data-skin',k); else{ k=''; r.removeAttribute('data-skin'); }
+    try{ localStorage.setItem('krou_skin',k); }catch(e){}
+    try{ var mt=document.getElementById('metaThemeColor'); if(mt&&k) mt.setAttribute('content',SKINS[k].meta); }catch(e){}
+    if(typeof applyDayTheme==='function') applyDayTheme();
+    if(k==='winter'){ try{ if(localStorage.getItem('krou_snow')!=='1') toggleSnow(); }catch(e){} }
+    paint();
+  };
+  window.cycleSkin=function(){ var k=curSkin(); setSkin(k===''?'khmer':(k==='khmer'?'winter':'')); };
+  window.addEventListener('load',function(){ paint(); if(curSkin()) applyDayTheme(); });
 })();
 </script>
 <canvas id="snowCv" aria-hidden="true"></canvas>
