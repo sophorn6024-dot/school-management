@@ -3888,6 +3888,33 @@ window.addEventListener('storage', (e) => {
   if (e.key === 'krou_theme_manual' && e.newValue && e.newValue !== document.documentElement.getAttribute('data-theme')) applyTheme(e.newValue);
 });
 
+/* 🎨 បញ្ចូលស្ទីលរចនាបថទៅក្នុងទំព័រកូន (iframe) — ទំព័រកូនមិនបាច់កែឯកសារ */
+const SKIN_INJ_RULES = `
+html[data-skin="khmer"]{--card:rgba(255,255,255,.92);--bg2:#e6f5f0;--elev:#eaf7f9;--surface-card:#ffffff}
+html[data-skin="winter"]{--card:rgba(255,255,255,.92);--bg2:#eef6fd;--elev:#eaf3fd;--surface-card:#ffffff}
+html[data-skin="khmer"][data-theme="dark"]{--card:#0d3a4c;--bg2:#082f3a;--elev:#114558;--surface-card:#0d3a4c}
+html[data-skin="winter"][data-theme="dark"]{--card:#122641;--bg2:#0d2038;--elev:#173057;--surface-card:#122641}
+html[data-skin]{background:var(--sk-main)!important;background-attachment:fixed!important}
+html[data-skin] body{background:transparent!important;position:relative}
+html[data-skin] body::before{content:"";position:fixed;inset:0;background:var(--sk-pat) 0 0/74px 74px;opacity:.15;pointer-events:none;z-index:-1}
+html[data-skin][data-theme="dark"] body::before{opacity:.07;filter:brightness(1.5)}
+html[data-skin] :is(.card,.panel,.box,.sc2,.stat-card,.tile,.sec,.section-card){background-image:var(--sk-corner)!important;background-repeat:no-repeat!important;background-position:right top!important;background-size:46px 46px!important;box-shadow:0 8px 22px -10px rgba(11,60,90,.28),0 0 0 1px var(--border-subtle)!important}
+html[data-skin] :is(.card,.panel,.box,.sc2,.tile):hover{box-shadow:0 12px 28px -10px rgba(11,60,90,.34),0 0 0 1.5px var(--sk-edge)!important}
+`;
+function injectSkin(d) {
+  try {
+    if (!d || !d.documentElement || !d.head) return;
+    var k = curSkin(), root = d.documentElement, st = d.getElementById('skinInj');
+    if (!k) { root.removeAttribute('data-skin'); if (st) st.remove(); return; }
+    root.setAttribute('data-skin', k);
+    if (!st) {
+      st = d.createElement('style'); st.id = 'skinInj';
+      var base = (document.getElementById('skinCss').textContent.split('/* ផ្ទៃមេ + លំនាំ */')[0]) || '';
+      st.textContent = base + SKIN_INJ_RULES;
+      d.head.appendChild(st);
+    }
+  } catch (e) {}
+}
 function syncThemeToIframe(theme) {
   const frame = document.getElementById('pageFrame');
   if (!frame) return;
@@ -3903,7 +3930,7 @@ function syncThemeToIframe(theme) {
     if (fDoc && fDoc.documentElement) {
       const root = fDoc.documentElement;
       root.setAttribute('data-theme', theme);
-      if (curSkin()) root.setAttribute('data-skin', curSkin()); else root.removeAttribute('data-skin');
+      injectSkin(fDoc);
       root.style.setProperty('--primary', sp.primary);
       root.style.setProperty('--primary-hover', sp.hover);
       root.style.setProperty('--primary-dark', sp.hover);
@@ -4010,6 +4037,7 @@ function navigate(page, el) {
     tries++;
     try {
       const d = frame.contentDocument;
+      if (d && d.location.pathname.endsWith(want) && d.head) { try { injectSkin(d); } catch (e) {} }
       if (d && d.location.pathname.endsWith(want) && d.readyState !== 'loading' && d.body && d.body.children.length) { overlay.classList.remove('show'); clearInterval(poll); return; }
     } catch (e) {}
     if (tries > 200) clearInterval(poll);
