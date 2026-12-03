@@ -4102,18 +4102,12 @@ window.addEventListener('hashchange', () => {
 function alignCollapseBtn() {
   try {
     var b = document.getElementById('collapseArrowBtn'), a = document.getElementById('sidebarAvatar');
-    if (!b || window.innerWidth <= 768) return;
-    /* ស្មើបន្ទាត់ជាមួយប្រអប់ «ថ្នាក់ទី · ឆ្នាំសិក្សា»; បើប្រអប់លាក់ (sidebar បង្រួម) → រក្សាទីតាំងចុងក្រោយ; បើមិនទាន់មាន → តាមរូបតំណាង */
-    var p = document.querySelector('.sidebar .class-year-pill-box'), r = null;
-    if (p && p.offsetParent !== null) { var pr = p.getBoundingClientRect(); if (pr.height > 8) { r = pr; window.__arrowY = Math.round(pr.top + pr.height / 2); } }
-    if (r) { b.style.top = window.__arrowY + 'px'; return; }
-    if (window.__arrowY) { b.style.top = window.__arrowY + 'px'; return; }
-    if (!a) return;
-    var ar = a.getBoundingClientRect(); if (ar.height) b.style.top = Math.round(ar.top + ar.height / 2) + 'px';
+    if (!b || !a || window.innerWidth <= 768) return;
+    var r = a.getBoundingClientRect(); if (r.height) b.style.top = Math.round(r.top + r.height / 2) + 'px';
   } catch (e) {}
 }
 window.addEventListener('resize', alignCollapseBtn);
-window.addEventListener('load', function(){ alignCollapseBtn(); setTimeout(alignCollapseBtn, 600); setInterval(alignCollapseBtn, 400); });
+window.addEventListener('load', function(){ alignCollapseBtn(); setTimeout(alignCollapseBtn, 600); });
 
 
 var RG_KKT=[['បញ្ជីរួម','list'],['លិខិតបង្គាប់ការ','letter'],['កំណត់ហេតុប្រជុំ','minutes'],['រចនាសម្ព័ន្ធ','chart']];
@@ -6013,18 +6007,12 @@ window.addEventListener('hashchange', () => {
 function alignCollapseBtn() {
   try {
     var b = document.getElementById('collapseArrowBtn'), a = document.getElementById('sidebarAvatar');
-    if (!b || window.innerWidth <= 768) return;
-    /* ស្មើបន្ទាត់ជាមួយប្រអប់ «ថ្នាក់ទី · ឆ្នាំសិក្សា»; បើប្រអប់លាក់ (sidebar បង្រួម) → រក្សាទីតាំងចុងក្រោយ; បើមិនទាន់មាន → តាមរូបតំណាង */
-    var p = document.querySelector('.sidebar .class-year-pill-box'), r = null;
-    if (p && p.offsetParent !== null) { var pr = p.getBoundingClientRect(); if (pr.height > 8) { r = pr; window.__arrowY = Math.round(pr.top + pr.height / 2); } }
-    if (r) { b.style.top = window.__arrowY + 'px'; return; }
-    if (window.__arrowY) { b.style.top = window.__arrowY + 'px'; return; }
-    if (!a) return;
-    var ar = a.getBoundingClientRect(); if (ar.height) b.style.top = Math.round(ar.top + ar.height / 2) + 'px';
+    if (!b || !a || window.innerWidth <= 768) return;
+    var r = a.getBoundingClientRect(); if (r.height) b.style.top = Math.round(r.top + r.height / 2) + 'px';
   } catch (e) {}
 }
 window.addEventListener('resize', alignCollapseBtn);
-window.addEventListener('load', function(){ alignCollapseBtn(); setTimeout(alignCollapseBtn, 600); setInterval(alignCollapseBtn, 400); });
+window.addEventListener('load', function(){ alignCollapseBtn(); setTimeout(alignCollapseBtn, 600); });
 
 
 var RG_KKT=[['បញ្ជីរួម','list'],['លិខិតបង្គាប់ការ','letter'],['កំណត់ហេតុប្រជុំ','minutes'],['រចនាសម្ព័ន្ធ','chart']];
