@@ -29,6 +29,12 @@ th{background:var(--in);color:var(--muted)}.sc{overflow:auto;max-height:60vh}
 .pill{border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:700}.ok{background:var(--oks);color:var(--ok)}.no{background:var(--bads);color:var(--bad)}.wn{background:var(--warns);color:var(--warn)}.gr{background:var(--in);color:var(--muted)}
 .note{background:var(--warns);color:var(--warn);border-radius:10px;padding:9px 12px;font-size:13px;margin-bottom:10px}
 .dlg-bg{position:fixed;inset:0;z-index:100000;background:rgba(10,18,32,.55);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:18px;animation:dlgF .15s ease-out}
+
+.busy-bg{position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;animation:dlgF .15s}
+.busy-box{background:var(--card,#fff);color:var(--text,#1e293b);border-radius:16px;padding:22px 28px;min-width:240px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.3);animation:dlgP .2s}
+.busy-sp{width:42px;height:42px;margin:0 auto 12px;border:4px solid rgba(128,128,128,.25);border-top-color:var(--primary,#2563eb);border-radius:50%;animation:busySpin .8s linear infinite}
+.busy-t{font-weight:700;font-size:15px}.busy-s{font-size:13px;opacity:.7;margin-top:4px}
+@keyframes busySpin{to{transform:rotate(360deg)}}
 @keyframes dlgF{from{opacity:0}to{opacity:1}}@keyframes dlgP{from{transform:translateY(14px) scale(.95);opacity:0}to{transform:none;opacity:1}}
 .dlg{width:min(400px,100%);background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:24px;box-shadow:0 30px 80px rgba(0,0,0,.4);padding:26px 22px 18px;text-align:center;animation:dlgP .22s cubic-bezier(.2,.9,.3,1.2)}
 .dlg .ic{width:62px;height:62px;border-radius:50%;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:30px;background:var(--acs)}
@@ -669,12 +675,19 @@ function csv(){
 function qrUrl(t){return t?new URL('student_portal.html?qr='+t,location.href).href:''}
 
 /* ── 👁 មើលជាមុន រួចបោះពុម្ពកាត ── */
+let _busy=null;
+function busyShow(t,sub){if(!_busy){_busy=document.createElement('div');_busy.className='busy-bg';_busy.innerHTML='<div class="busy-box"><div class="busy-sp"></div><div class="busy-t"></div><div class="busy-s"></div></div>';document.body.appendChild(_busy)}_busy.querySelector('.busy-t').textContent=t;_busy.querySelector('.busy-s').textContent=sub||''}
+function busyHide(){if(_busy){_busy.remove();_busy=null}}
+let _printing=false;
 async function printSlips(){
+  if(_printing)return;
   const rows=LIST.filter(s=>s.has_account&&s.is_active);if(!rows.length){uiAlert('មិនទាន់មានគណនី');return}
-  $('info').textContent='⏳ កំពុងបង្កើតកាត '+rows.length+' ...';
+  _printing=true;const btn=$('prBtn');if(btn)btn.disabled=true;
+  busyShow('⏳ កំពុងបង្កើតកាតបោះពុម្ព...','សូមរង់ចាំ · 0 / '+rows.length);
+  await new Promise(r=>setTimeout(r,40));
+  try{
   let imgs=[];
-  for(const s of rows){const u=await qrCard(s);if(!u){uiAlert('❌ មិនអាចបង្កើតរូប QR (ត្រូវការអ៊ីនធឺណិតដើម្បីផ្ទុក library)');loadInfoTxt();return}imgs.push(u)}
-  loadInfoTxt();
+  for(const s of rows){const u=await qrCard(s);if(!u){busyHide();uiAlert('❌ មិនអាចបង្កើតរូប QR (ត្រូវការអ៊ីនធឺណិតដើម្បីផ្ទុក library)');return}imgs.push(u);busyShow('⏳ កំពុងបង្កើតកាតបោះពុម្ព...','សូមរង់ចាំ · '+imgs.length+' / '+rows.length);await new Promise(r=>setTimeout(r,0))}
   /* ផ្ទាំងបោះពុម្ពពិត (លាក់ លើអេក្រង់) */
   const pa=$('printArea');pa.innerHTML='';
   for(let i=0;i<imgs.length;i+=8){
@@ -692,6 +705,7 @@ async function printSlips(){
   }
   $('pvInfo').textContent=`កាត ${imgs.length} · ${pages} សន្លឹក (A4 ផ្ដេក · ៨ កាត/សន្លឹក)`;
   $('pv').classList.remove('hide');pv.scrollTop=0;
+  }catch(e){uiAlert('❌ '+(e.message||e))}finally{busyHide();_printing=false;if(btn)btn.disabled=false}
 }
 function loadInfoTxt(){$('info').textContent=''}
 function closePv(){$('pv').classList.add('hide')}
