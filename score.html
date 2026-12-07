@@ -1685,6 +1685,21 @@ body.is-locked .score-box{opacity:1}
 .rm-it.dis{opacity:.45;pointer-events:none}
 .rm-it small{display:block;font-size:11px;color:var(--text-muted)}
 </style>
+<style id="annCss">
+.ann-top{display:grid!important;grid-template-columns:1fr auto 1fr;align-items:start;text-align:center;gap:6px}
+.ann-left{text-align:left;color:#15803d}.ann-lh{font-size:11.5px;line-height:1.7}
+.ann-center{grid-column:2}.ann-title{font-size:17px;color:#dc2626;text-decoration:underline;margin-top:14px}
+.ann-right{display:flex;justify-content:flex-end;align-self:end}
+.ann-cnt{border-collapse:collapse;font-size:11px;color:#1e3a8a}.ann-cnt td{border:1.5px solid #2b50c8;padding:2px 6px;text-align:center;white-space:nowrap}
+.ann-rpt{border-collapse:collapse}
+.ann-rpt th,.ann-rpt td{border:1.5px solid #2b50c8!important;padding:1px 1px;text-align:center;color:#1e3a8a;background:#fff}
+.ann-rpt th{color:#15803d!important;font-weight:400}
+.ann-rpt td.ann-g{color:#15803d;font-size:.9em}
+.ann-rpt td.ann-rep{background:#fecaca;color:#dc2626}
+.ann-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:6px;font-size:11px;color:#15803d}
+.ann-r{display:flex;gap:8px;align-items:baseline;margin:2px 0}.ann-r b{color:#1e3a8a;font-weight:400}
+.ann-dist{display:flex;gap:10px;align-items:center;margin-top:2px}
+</style>
 </head>
 <body>
 <div id="krouDlg" class="kd-backdrop" role="dialog" aria-modal="true" tabindex="-1"><div class="kd-card"><div class="kd-icon" id="kdIcon">ℹ️</div><div class="kd-title" id="kdTitle"></div><div class="kd-msg" id="kdMsg"></div><div class="kd-actions" id="kdActions"><button type="button" class="kd-btn kd-no" id="kdNo">បោះបង់</button><button type="button" class="kd-btn kd-yes" id="kdYes">យល់ព្រម</button></div></div></div>
@@ -3166,6 +3181,20 @@ function buildColgroup(table,usableMm){
   var first=table.tHead.rows[0],total=0;
   Array.prototype.forEach.call(first.cells,function(c){total+=c.colSpan});
 
+  if(table.dataset.spec){
+    var sp=table.dataset.spec.split(','),sTotal=sp.length,sNameIdx=sp.indexOf('n'),sFixed=0,sData=0;
+    sp.forEach(function(w){if(w==='d')sData++;else if(w!=='n')sFixed+=parseFloat(w)});
+    var sNameAuto=measureNameMm(table,sNameIdx);
+    var sNameW=(PS.nameW!=null)?PS.nameW:Math.min(sNameAuto,40);
+    var sAuto=(usableMm-sFixed-sNameW)/Math.max(1,sData);if(sAuto<2)sAuto=2;
+    var sDW=(PS.colW!=null)?Math.min(PS.colW,sAuto):sAuto;
+    PSAUTO.nameW=sNameAuto;PSAUTO.colW=sAuto;
+    var scg=document.createElement('colgroup');
+    sp.forEach(function(w){var c=document.createElement('col');var mm=(w==='n')?sNameW:(w==='d'?sDW:parseFloat(w));c.style.width=(Math.round(mm*100)/100)+'mm';scg.appendChild(c)});
+    table.insertBefore(scg,table.firstChild);
+    table.style.width=(Math.round((sFixed+sNameW+sData*sDW)*100)/100)+'mm';
+    return;
+  }
   var leadSpec=String(table.dataset.leadw||'7,n,9').split(',');
   var nameIdx=leadSpec.indexOf('n');
   var tailSpec=String(table.dataset.tailw||'8,8,8').split(',').map(parseFloat);
@@ -3684,77 +3713,132 @@ async function rmOpen(page){
 window.RPT_ANNUAL=false;window.RPT_ANNUAL_DATA=null;
 async function loadAnnualScoreData(){
   const cls=cleanGrade(document.getElementById('classSelect').value||USER_CLASS);
-  const out={};
+  const out={monthly:{}};
+  const parse=function(data){const m={},db={};(data||[]).forEach(row=>{let o=row.scores||{};if(typeof o==='string'){try{o=JSON.parse(o)}catch(e){o={}}}
+      const sid=String(row.student_id);m[sid]=o;if(row.average!==undefined&&row.average!==null)db[sid]=Number(row.average)});return {m:m,db:db}};
   for(const per of ['ឆមាសទី១','ឆមាសទី២']){
     const {data}=await __all(()=>tbq('scores').select('*').eq('assigned_class',cls).eq('score_type','semester').eq('period',per));
-    const m={},db={};
-    (data||[]).forEach(row=>{let o=row.scores||{};if(typeof o==='string'){try{o=JSON.parse(o)}catch(e){o={}}}
-      const sid=String(row.student_id);m[sid]=o;if(row.average!==undefined&&row.average!==null)db[sid]=Number(row.average)});
-    out[per]={m:m,db:db};
+    out[per]=parse(data);
   }
+  const {data:md}=await __all(()=>tbq('scores').select('*').eq('assigned_class',cls).eq('score_type','monthly'));
+  const byPer={};(md||[]).forEach(r=>{(byPer[r.period]=byPer[r.period]||[]).push(r)});
+  Object.keys(byPer).forEach(k=>{out.monthly[k]=parse(byPer[k])});
   return out;
+}
+function annKhName(v){return v>=9.5?'ល្អប្រសើរ':v>=8?'ល្អណាស់':v>=6.5?'ល្អ':v>=5?'ល្អបង្គួរ':'មធ្យម'}
+function annAvgOf(map,db,cols,students){
+  let den=0;
+  cols.forEach(c=>{if(students.some(s=>!isNaN(parseFloat((map[s.id]||{})[c.key]))))den+=Number(c.coef)>0?Number(c.coef):1});
+  const r={};
+  students.forEach(s=>{let ws=0,own=0;
+    cols.forEach(c=>{const v=parseFloat((map[s.id]||{})[c.key]);if(!isNaN(v)){ws+=v*(Number(c.coef)>0?Number(c.coef):1);own++}});
+    r[s.id]=(own>0&&den>0)?Math.floor(ws/den*100+1e-7)/100:((db&&db[s.id])||0)});
+  return r;
 }
 function annualCompute(){
   const D=window.RPT_ANNUAL_DATA;if(!D)return null;
-  const prev=scoreType;scoreType='semester';let cols;try{cols=allCols()}finally{scoreType=prev}
-  const res={};displayedStudents.forEach(s=>{res[s.id]={}});
-  ['ឆមាសទី១','ឆមាសទី២'].forEach(function(per,pi){
-    const m=D[per].m,db=D[per].db;let den=0;
-    cols.forEach(c=>{if(displayedStudents.some(s=>!isNaN(parseFloat((m[s.id]||{})[c.key]))))den+=Number(c.coef)>0?Number(c.coef):1});
-    displayedStudents.forEach(s=>{
-      let ws=0,own=0,tot=0;
-      cols.forEach(c=>{const v=parseFloat((m[s.id]||{})[c.key]);if(!isNaN(v)){ws+=v*(Number(c.coef)>0?Number(c.coef):1);tot+=v;own++}});
-      let avg=0;if(own>0&&den>0)avg=Math.floor(ws/den*100+1e-7)/100;else if(db[s.id])avg=db[s.id];
-      res[s.id]['a'+pi]=avg;res[s.id]['t'+pi]=tot;
+  const prev=scoreType;let sCols,mCols;
+  try{scoreType='semester';sCols=allCols();scoreType='monthly';mCols=allCols()}finally{scoreType=prev}
+  const S=displayedStudents,res={};S.forEach(s=>{res[s.id]={}});
+  const sems=[['ឆមាសទី១',SEMESTER_1_MONTHS],['ឆមាសទី២',SEMESTER_2_MONTHS]];
+  const comb=(a,b)=>(a>0&&b>0)?(a+b)/2:(a>0?a:(b>0?b:0));
+  const fl=v=>Math.floor(v*100+1e-7)/100;
+  sems.forEach(function(sm,i){
+    const ex=annAvgOf(D[sm[0]].m,D[sm[0]].db,sCols,S);
+    const mAv=sm[1].map(function(mo){const d=D.monthly[mo];return d?annAvgOf(d.m,d.db,mCols,S):null}).filter(Boolean);
+    S.forEach(function(s){
+      const vs=mAv.map(a=>a[s.id]).filter(v=>v>0);
+      const mo=vs.length?fl(vs.reduce((x,y)=>x+y,0)/vs.length):0;
+      const r=res[s.id];r['ex'+i]=ex[s.id]||0;r['mo'+i]=mo;r['s'+i]=fl(comb(r['ex'+i],mo));
     });
   });
-  const comb=(a,b)=>(a>0&&b>0)?(a+b)/2:(a>0?a:(b>0?b:0));
-  displayedStudents.forEach(s=>{const r=res[s.id];r.y=Math.floor(comb(r.a0,r.a1)*100+1e-7)/100});
-  ['a0','a1','y'].forEach(function(k){
-    const list=displayedStudents.map(s=>({id:s.id,v:res[s.id][k]})).sort((a,b)=>b.v-a.v);
-    let prevV=null,pr=0;
-    list.forEach(function(it,i){if(it.v===prevV)res[it.id]['r'+k]=pr;else{res[it.id]['r'+k]=i+1;pr=i+1;prevV=it.v}});
+  S.forEach(function(s){const r=res[s.id];r.y=fl(comb(r.s0,r.s1))});
+  ['s0','s1','y'].forEach(function(k){
+    const list=S.map(s=>({id:s.id,v:res[s.id][k]})).sort((a,b)=>b.v-a.v);
+    let pv=null,pr=0;list.forEach(function(it,i){if(it.v===pv)res[it.id]['r'+k]=pr;else{res[it.id]['r'+k]=i+1;pr=i+1;pv=it.v}});
   });
-  return res;
+  res.__sCols=sCols;return res;
+}
+function annStats(R,key,S){
+  const fem=function(s){return s.sex==='ស្រី'||s.sex==='F'};
+  const tot=S.length,tf=S.filter(fem).length;
+  const pass=S.filter(s=>R[s.id][key]>=5),fail=S.filter(s=>R[s.id][key]<5);
+  const rng=[['5.00-6.49',5,6.5],['6.50-7.99',6.5,8],['8.00-9.49',8,9.5],['9.50-10.00',9.5,10.01],['ក្រោម5.00',-1,5]];
+  const pc=function(n){return tot?(n/tot*100).toFixed(2)+'%':'0.00%'};
+  return {tot:tot,tf:tf,pass:pass.length,passF:pass.filter(fem).length,fail:fail.length,failF:fail.filter(fem).length,
+    pp:pc(pass.length),fp:pc(fail.length),
+    rng:rng.map(function(r){const m=S.filter(s=>{const v=R[s.id][key];return v>=r[1]&&v<r[2]});
+      return [r[0],m.length,m.filter(fem).length,pc(m.length)]})};
 }
 function annualPatchPaper(){
   const paper=document.getElementById('printableScorePaper');if(!paper)return;
   const R=annualCompute();
   if(!R){loadAnnualScoreData().then(function(d){window.RPT_ANNUAL_DATA=d;renderScorePrintReport()}).catch(function(e){console.warn(e)});return}
-  const tt=paper.querySelectorAll('.rpt-header-banner .f-moul');const t=tt[tt.length-1];
-  if(t)t.textContent='តារាងស្រង់ពិន្ទុ ប្រចាំឆ្នាំ';
-  const prev=scoreType;scoreType='semester';let grps,cols;try{grps=groups();cols=allCols()}finally{scoreType=prev}
+  const S=displayedStudents,cols=R.__sCols,k=cols.length,K=window.__kc;
+  const cls=document.getElementById('classSelect').value||cleanGrade(USER_CLASS);
+  const now=new Date(),y0=now.getMonth()>=10?now.getFullYear():now.getFullYear()-1;
+  const fem=function(s){return s.sex==='ស្រី'||s.sex==='F'};
+  const nF=S.filter(fem).length,nM=S.length-nF;
+  let heads=[];try{heads=schoolHeadLines(PROF)}catch(e){}
+  const leftHtml=heads.map(function(t){return '<div class="f-moul ann-lh">'+esc2(t)+'</div>'}).join('')+'<div class="ann-lh" style="margin-top:4px;font-weight:bold">ថ្នាក់ទី: '+K(cleanGrade(cls))+'</div>';
+  const banner=paper.querySelector('.rpt-header-banner');
+  if(banner){
+    banner.className='rpt-header-banner ann-top';
+    banner.innerHTML='<div class="ann-left">'+leftHtml+'</div>'
+     +'<div class="ann-center"><div class="f-moul" style="font-size:15px;">ព្រះរាជាណាចក្រកម្ពុជា</div><div class="f-moul" style="font-size:13.5px;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div><div style="font-size:11px;letter-spacing:3px;">─────── ❖ ───────</div>'
+     +'<div class="f-moul ann-title">តារាងស្រង់ពិន្ទុប្រចាំឆមាស និងឆ្នាំ</div><div class="f-moul" style="font-size:12px;color:#15803d;margin-top:6px">ឆ្នាំសិក្សា '+K(y0)+' ~ '+K(y0+1)+'</div></div>'
+     +'<div class="ann-right"><table class="ann-cnt"><tr><td>សិស្សសរុប</td><td>'+K(S.length)+' នាក់</td><td>ប្រុស</td><td>'+K(nM)+' នាក់</td><td>ស្រី</td><td>'+K(nF)+' នាក់</td></tr></table></div>';
+  }
   const D=window.RPT_ANNUAL_DATA;
-  const num=function(v){return isNaN(v)?NaN:v};
-  const sv=function(per,sid,key){const v=parseFloat(((D[per].m[sid])||{})[key]);return isNaN(v)?NaN:v};
-  const subj=function(sid,key){const a=sv('ឆមាសទី១',sid,key),b=sv('ឆមាសទី២',sid,key);
-    if(!isNaN(a)&&!isNaN(b))return Math.floor((a+b)/2*100+1e-7)/100;
-    if(!isNaN(a))return a;if(!isNaN(b))return b;return NaN};
   const fmt=function(v){return isNaN(v)?'':String(Math.round(v*100)/100)};
   const f2=function(v){return v>0?v.toFixed(2):''};
-  let th='<tr><th rowspan="2" style="width:28px;">ល.រ</th><th rowspan="2" style="width:130px;">គោត្តនាម នាម</th><th rowspan="2" style="width:34px;">ភេទ</th>';
-  grps.forEach(function(g){
-    if(g.cols.length>1)th+='<th class="th-rpt-group" colspan="'+g.cols.length+'">'+g.label+'</th>';
-    else th+='<th class="th-rpt-group" rowspan="2" style="width:28px;"><div class="th-rpt-vert-box"><span class="th-rpt-vert">'+g.cols[0].label+'</span></div></th>';
-  });
-  th+='<th class="th-rpt-group" colspan="7">លទ្ធផលប្រចាំឆ្នាំ</th><th class="th-rpt-group" rowspan="2" style="width:28px;"><div class="th-rpt-vert-box"><span class="th-rpt-vert">អវត្តមាន</span></div></th></tr><tr>';
-  grps.forEach(function(g){if(g.cols.length>1)g.cols.forEach(function(c){th+='<th style="width:28px;"><div class="th-rpt-vert-box"><span class="th-rpt-vert">'+c.label+'</span></div></th>'})});
-  th+='<th>មធ្យម ឆ.១</th><th>មធ្យម ឆ.២</th><th>ពិ.ស</th><th>មធ្យម</th><th>ចំ.ថ្នាក់</th><th>និទ្ទេស</th><th>លទ្ធផល</th></tr>';
+  const V=function(label){return '<th><div class="th-rpt-vert-box"><span class="th-rpt-vert">'+label+'</span></div></th>'};
+  const VR=function(label){return '<th><div class="th-rpt-vert-box"><span class="th-rpt-vert" style="color:#dc2626">'+label+'</span></div></th>'};
+  const sub=cols.map(function(c){return V(c.label)}).join('');
+  const semHead=function(n){return '<th class="th-rpt-group" colspan="'+(k+8)+'">ឆមាសទី'+n+'</th>'};
+  let th='<tr><th rowspan="3">ល.រ</th><th rowspan="3">គោត្តនាម និងនាម</th><th rowspan="3">ភេទ</th>'+semHead('១')+semHead('២')
+   +'<th class="th-rpt-group" colspan="6">ប្រចាំឆ្នាំ</th><th rowspan="3" class="th-rpt-group"><div class="th-rpt-vert-box"><span class="th-rpt-vert">សម្រេចលទ្ធផល</span></div></th></tr><tr>';
+  [1,2].forEach(function(n){th+='<th class="th-rpt-group" colspan="'+k+'">ពិន្ទុប្រឡងឆមាសទី'+(n==1?'១':'២')+'</th><th class="th-rpt-group" colspan="4">លទ្ធផលប្រចាំឆមាស</th><th class="th-rpt-group" colspan="4">និទ្ទេសតាមផ្នែក</th>'});
+  th+='<th class="th-rpt-group" colspan="2">លទ្ធផល</th><th class="th-rpt-group" colspan="4">និទ្ទេសតាមផ្នែក</th></tr><tr>';
+  const rate=V('ចំណេះដឹង')+V('បំណិន-ជំនាញ')+V('ឥរិយាបថ-សីលធម៌')+V('សមត្ថភាព-ការចូលរួម');
+  [1,2].forEach(function(){th+=sub+V('ម.ភាគប្រឡងឆមាស')+V('ម.ភាគប្រចាំខែ')+V('ម.ភាគប្រចាំឆមាស')+VR('ចំណាត់ថ្នាក់')+rate});
+  th+=V('ម.ភាគប្រចាំឆ្នាំ')+VR('ចំណាត់ថ្នាក់')+rate+'</tr>';
+  const rateCells=function(v){if(!(v>0))return '<td></td><td></td><td></td><td></td>';const g=getGradeBadge(v).code,n=annKhName(v);
+    return '<td style="font-weight:bold;color:#1e3a8a">'+g+'</td><td class="ann-g">'+n+'</td><td class="ann-g">'+n+'</td><td class="ann-g">'+n+'</td>'};
   let rows='';
-  displayedStudents.forEach(function(s,idx){
-    const r=R[s.id],isF=s.sex==='ស្រី'||s.sex==='F',y=r.y,gr=getGradeBadge(y);
-    let tot=0;const cells=cols.map(function(c){const v=subj(s.id,c.key);if(!isNaN(v))tot+=v;return '<td>'+fmt(v)+'</td>'}).join('');
-    rows+='<tr class="srow"><td>'+(idx+1)+'</td><td style="text-align:left;padding-left:6px;font-weight:bold;">'+s.name+'</td><td>'+(isF?'ស្រី':'ប្រុស')+'</td>'
-     +cells
-     +'<td>'+f2(r.a0)+'</td><td>'+f2(r.a1)+'</td><td style="font-weight:bold;">'+(tot>0?tot.toFixed(2):'')+'</td>'
-     +'<td style="font-weight:bold;">'+f2(y)+'</td><td style="font-weight:bold;color:#dc2626;">'+(y>0?r.ry:'')+'</td>'
-     +'<td>'+(y>0?gr.label:'')+'</td><td style="font-weight:bold;color:'+(y>=5?'#16a34a':'#dc2626')+';">'+(y>0?(y>=5?'ជាប់':'ធ្លាក់'):'')+'</td>'
-     +'<td style="color:#b91c1c;font-weight:bold;">'+(studentAbsenceData[s.id]||'')+'</td></tr>';
+  S.forEach(function(s,idx){
+    const r=R[s.id];
+    const semCells=function(i,per){
+      const sc=cols.map(function(c){const v=parseFloat(((D[per].m[s.id])||{})[c.key]);return '<td>'+fmt(v)+'</td>'}).join('');
+      return sc+'<td>'+f2(r['ex'+i])+'</td><td>'+f2(r['mo'+i])+'</td><td style="font-weight:bold">'+f2(r['s'+i])+'</td><td style="color:#dc2626">'+(r['s'+i]>0?r['rs'+i]:'')+'</td>'+rateCells(r['s'+i]);
+    };
+    const y=r.y;
+    rows+='<tr class="srow"><td>'+(idx+1)+'</td><td style="text-align:left;padding-left:4px;">'+esc2(s.name)+'</td><td>'+(fem(s)?'ស':'ប')+'</td>'
+     +semCells(0,'ឆមាសទី១')+semCells(1,'ឆមាសទី២')
+     +'<td style="font-weight:bold">'+f2(y)+'</td><td style="color:#dc2626">'+(y>0?r.ry:'')+'</td>'+rateCells(y)
+     +'<td class="'+(y>0&&y<5?'ann-rep':'')+'" style="font-weight:bold">'+(y>0?(y>=5?'ឡើង':'ត្រួត'):'')+'</td></tr>';
   });
   const old=paper.querySelector('.print-report-table');if(!old)return;
-  const nt=document.createElement('table');nt.className='print-report-table';nt.dataset.leadw='7,n,9';nt.dataset.tailw='9,9,10,10,9,10,10,7.5';
+  const nt=document.createElement('table');nt.className='print-report-table ann-rpt';
+  const semSpec=Array(k).fill('d').concat(['5.5','5.5','5.5','4.8','4.8','7.3','7.3','7.3']);
+  nt.dataset.spec=['5','n','5.5'].concat(semSpec,semSpec,['5.5','4.8','4.8','7.3','7.3','7.3','6.5']).join(',');
   nt.innerHTML='<thead>'+th+'</thead><tbody>'+rows+'</tbody>';
   old.replaceWith(nt);
+  /* ស្ថិតិខាងក្រោម */
+  const box=function(st,title){
+    return '<div class="ann-st"><div class="ann-r"><span>បញ្ចប់បញ្ជី :</span><b>'+K(st.tot)+' នាក់</b><span>ស្រី</span><b>'+K(st.tf)+' នាក់</b></div>'
+     +'<div class="ann-r"><span>មធ្យមភាគសិស្សជាប់ :</span><b>'+K(st.pass)+' នាក់</b><span>ស្រី</span><b>'+K(st.passF)+' នាក់</b><span>ភាគរយជាប់</span><b style="color:#1e3a8a">'+K(st.pp)+'</b></div>'
+     +'<div class="ann-r"><span>មធ្យមភាគសិស្សធ្លាក់ :</span><b>'+K(st.fail)+' នាក់</b><span>ស្រី</span><b>'+K(st.failF)+' នាក់</b><span>ភាគរយធ្លាក់</span><b style="color:#dc2626">'+K(st.fp)+'</b></div>'
+     +'<div class="ann-dist"><span>សិស្សបានមធ្យមភាគ :</span><table class="ann-cnt">'+st.rng.map(function(x){return '<tr><td>'+K(x[0])+'</td><td>មាន</td><td>'+K(x[1])+'</td><td>នាក់</td><td>ស្រី</td><td>'+K(x[2])+'</td><td>នាក់</td><td>'+K(x[3])+'</td></tr>'}).join('')+'</table></div></div>';
+  };
+  const sa=annStats(R,'y',S),up=S.filter(s=>R[s.id].y>=5),down=S.filter(s=>R[s.id].y<5);
+  const upF=up.filter(fem).length,downF=down.filter(fem).length,pc=function(n){return S.length?(n/S.length*100).toFixed(2)+'%':'0.00%'};
+  const third='<div class="ann-st"><div class="ann-r"><span>សិស្សសរុប</span><b>'+K(S.length)+' នាក់</b><span>ស្រី</span><b>'+K(nF)+' នាក់</b></div>'
+    +'<div class="ann-r"><span>សិស្សឡើងថ្នាក់ :</span><b>'+K(up.length)+' នាក់</b><span>ស្រី</span><b>'+K(upF)+' នាក់</b><span>ភាគរយ :</span><b style="color:#1e3a8a">'+K(pc(up.length))+'</b></div>'
+    +'<div class="ann-r"><span>សិស្សត្រួតថ្នាក់ :</span><b>'+K(down.length)+' នាក់</b><span>ស្រី</span><b>'+K(downF)+' នាក់</b><span>ភាគរយ :</span><b style="color:#dc2626">'+K(pc(down.length))+'</b></div></div>';
+  const wrap=document.createElement('div');wrap.className='ann-stats';
+  wrap.innerHTML=box(annStats(R,'s0',S))+box(annStats(R,'s1',S))+third;
+  nt.insertAdjacentElement('afterend',wrap);
 }
 async function openAnnualScoreReport(){
   if(!displayedStudents.length){try{showToast('មិនមានទិន្នន័យសិស្ស',true)}catch(e){}return}
