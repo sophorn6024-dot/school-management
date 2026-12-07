@@ -2898,9 +2898,17 @@ async function loadKit(done){
   }catch(e){console.warn('kit',e)}
 }
 
+function rptPref(){try{const p=JSON.parse(localStorage.getItem('krou_rpt_pref')||'null');localStorage.removeItem('krou_rpt_pref');if(p&&Date.now()-p.ts<120000)return p}catch(e){}return null}
+    function applyRptPref(){const p=rptPref();if(!p)return;try{
+      if(p.type==='semester'){
+        if(p.sem==='annual'){reportMode='yearly';CS.type.setValue('yearly');CS.month.hide();CS.semester.hide()}
+        else{reportMode='semester';selectedSemester=p.sem;CS.type.setValue('semester');CS.semester.setValue(p.sem);CS.month.hide();CS.semester.show('flex')}
+      }else if(p.month){reportMode='monthly';selectedMonth=p.month;CS.type.setValue('monthly');CS.month.setValue(p.month);CS.month.show('flex');CS.semester.hide()}
+    }catch(e){}}
     window.addEventListener('DOMContentLoaded', async () => {
       if (!checkAuthentication()) return;
       initCustomSelects();
+      applyRptPref();
       await initClassDropdown();
       loadKit(function() { try { refreshSignTexts(); if (document.querySelector('.report-sheet')) renderReportWorkspace(); } catch (e) { console.warn(e); } });
     });

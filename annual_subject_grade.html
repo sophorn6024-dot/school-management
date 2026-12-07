@@ -2917,11 +2917,18 @@ async function loadKit(done){
       g('kitTeaSpace').innerHTML = kitSig();
       try { renderSignDates(); } catch (e) {}
     }
+function rptPref(){try{const p=JSON.parse(localStorage.getItem('krou_rpt_pref')||'null');localStorage.removeItem('krou_rpt_pref');if(p&&Date.now()-p.ts<120000)return p}catch(e){}return null}
+    function applyRptPref(){const p=rptPref();if(!p)return;try{
+      if(p.type==='semester'){ if(p.sem==='annual'){currentPeriodType='annual';currentPeriod='ANNUAL'} else {currentPeriodType='semester';currentPeriod=p.sem} }
+      else if(p.month){currentPeriodType='monthly';currentPeriod=p.month}
+      updatePeriodSelectionUI();updateMainDocumentTitle();
+    }catch(e){}}
     window.addEventListener('DOMContentLoaded', async () => {
       const isAuth = await checkAuthentication();
       if (!isAuth) return;
 
       await initAdminClassDropdown();
+      applyRptPref();
       await loadReportData();
       renderSignDates();
       applyPsStyles();

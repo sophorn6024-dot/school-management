@@ -2569,6 +2569,13 @@ exports.default = {
       await initClassesDropdown();
     });
 
+function rptPref(){try{const p=JSON.parse(localStorage.getItem('krou_rpt_pref')||'null');localStorage.removeItem('krou_rpt_pref');if(p&&Date.now()-p.ts<120000)return p}catch(e){}return null}
+    function applyRptPref(){const p=rptPref();if(!p)return;try{
+      if(p.type==='semester'){const v=p.sem==='annual'?'ប្រចាំឆ្នាំ':p.sem;const s=document.getElementById('semesterSelect');s.value=v;syncCustomSelect('semesterSelect');
+        document.getElementById('monthSelectWrap').classList.remove('active');document.getElementById('semesterSelectWrap').classList.add('active');
+        document.getElementById('typeMonthBtn').classList.remove('active');document.getElementById('typeSemesterBtn').classList.add('active')}
+      else if(p.month){const m=document.getElementById('monthSelect');m.value=p.month;syncCustomSelect('monthSelect')}
+    }catch(e){}}
     async function initClassesDropdown() {
       const adminBox = document.getElementById('adminClassBox');
       const select = document.getElementById('classSelect');
@@ -2598,6 +2605,7 @@ exports.default = {
 
         select.innerHTML = classes.map(c => `<option value="${c}">ថ្នាក់ទី ${c}</option>`).join('');
         if (cleanCls && classes.includes(cleanCls)) select.value = cleanCls;
+        applyRptPref();
         loadRankData();
       } catch (err) {
         select.innerHTML = '<option value="">កំហុសទាញយកថ្នាក់</option>';

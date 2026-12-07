@@ -1824,6 +1824,11 @@ const RASTER = {"bee": {"img": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABA
     }
 
     /* ══════════════ 🏫 SUPABASE DATA & ROLE LOGIC ══════════════ */
+function rptPref(){try{const p=JSON.parse(localStorage.getItem('krou_rpt_pref')||'null');localStorage.removeItem('krou_rpt_pref');if(p&&Date.now()-p.ts<120000)return p}catch(e){}return null}
+    function applyRptPref(){const p=rptPref();if(!p)return;const _l=loadHonorRoll;loadHonorRoll=function(){};try{
+      if(p.type==='semester'){ if(p.sem==='annual')selectPeriodType('yearly','ប្រចាំឆ្នាំ'); else{selectPeriodType('exam_semester','ការប្រឡងឆមាស');selectChildPeriod(p.sem)} }
+      else if(p.month){selectPeriodType('monthly','ប្រចាំខែ');selectChildPeriod(p.month)}
+    }catch(e){}finally{loadHonorRoll=_l}}
     async function initPage() {
       if (!CURRENT_USER || !CURRENT_USER.username) {
         document.getElementById('authDeniedWrap').style.display = 'flex';
@@ -1864,6 +1869,7 @@ const RASTER = {"bee": {"img": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABA
       // 🌟 កាលបរិច្ឆេទថ្ងៃនេះតាមប្រតិទិន MomentKH ដែលផ្ញើមក
       applySelectedDate(calToday.y, calToday.m, calToday.d);
 
+      applyRptPref();
       await loadHonorRoll();
       fitPaper();
     }

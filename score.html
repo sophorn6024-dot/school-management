@@ -2974,6 +2974,7 @@ function renderScorePrintReport(){
         <div style="font-weight:bold;font-size:12px;color:#1e3a8a;margin-top:2px;text-align:center;padding-left:70px;">${TEACHER_NAME||''}</div>
       </div>
     </div>`;
+  if(window.RPT_ANNUAL){try{annualPatchPaper()}catch(e){console.warn(e)}}
   renderSignDates();
   applyPageSetup(true);
 }
@@ -3476,12 +3477,14 @@ var st=document.createElement('style');st.textContent='.landing-header,.cards-wr
 window.closeScoreReportModal=function(){try{closePageSetup()}catch(e){}try{window.top.close()}catch(e){}setTimeout(function(){try{window.top.location.href='index.html'}catch(e){location.href='index.html'}},250)};
 function addMonthPick(){try{var bar=document.querySelector('#scoreReportModal .vt-group');if(!bar||document.getElementById('rptMonthPick'))return;
  var months=SEMESTER_1_MONTHS.concat(SEMESTER_2_MONTHS);
- var cur=(scoreType==='semester')?('S:'+document.getElementById('semesterExamSelect').value):('M:'+document.getElementById('monthSelect').value);
+ var cur=window.RPT_ANNUAL?'A:annual':((scoreType==='semester')?('S:'+document.getElementById('semesterExamSelect').value):('M:'+document.getElementById('monthSelect').value));
  var sel=document.createElement('select');sel.id='rptMonthPick';sel.className='pill-select';sel.title='ជ្រើសខែ ឬឆមាស';
  sel.style.cssText='height:36px;font-weight:700;border-radius:999px;padding:0 12px';
- sel.innerHTML='<optgroup label="ពិន្ទុប្រចាំខែ">'+months.map(function(m){return '<option value="M:'+m+'">ខែ '+m+'</option>'}).join('')+'</optgroup><optgroup label="ពិន្ទុប្រចាំឆមាស"><option value="S:ឆមាសទី១">ឆមាសទី ១</option><option value="S:ឆមាសទី២">ឆមាសទី ២</option></optgroup>';
+ sel.innerHTML='<optgroup label="ពិន្ទុប្រចាំខែ">'+months.map(function(m){return '<option value="M:'+m+'">ខែ '+m+'</option>'}).join('')+'</optgroup><optgroup label="ពិន្ទុប្រចាំឆមាស"><option value="S:ឆមាសទី១">ឆមាសទី ១</option><option value="S:ឆមាសទី២">ឆមាសទី ២</option><option value="A:annual">ប្រចាំឆ្នាំ</option></optgroup>';
  sel.value=cur;
  sel.onchange=function(){var k=sel.value.charAt(0),v=sel.value.slice(2);
+  if(k==='A'){scoreType='semester';Promise.resolve(loadStudents()).then(function(){return loadAnnualScoreData()}).then(function(d){window.RPT_ANNUAL_DATA=d;window.RPT_ANNUAL=true;renderScorePrintReport()});return}
+  window.RPT_ANNUAL=false;
   if(k==='M'){scoreType='monthly';var sem=SEMESTER_1_MONTHS.indexOf(v)>-1?'1':'2';
    document.getElementById('semesterFilterSelect').value=sem;updateMonthOptionsBySemester(sem,v)}
   else{scoreType='semester';document.getElementById('semesterExamSelect').value=v}
@@ -3654,14 +3657,16 @@ function renderReportMenu(){
     h+='<div class="rm-seg">'+[['ឆមាសទី១','ឆមាសទី១'],['ឆមាសទី២','ឆមាសទី២'],['annual','ប្រចាំឆ្នាំ']].map(function(x){return '<button type="button" class="'+(RM_SEM===x[0]?'on':'')+'" onclick="rmSetSem(\''+x[0]+'\')">'+x[1]+'</button>'}).join('')+'</div>';
   }
   items.forEach(function(it){
-    var dis=(it[2]==='score'&&annual);
-    h+='<button type="button" class="rm-it'+(dis?' dis':'')+'" onclick="rmOpen(\''+it[2]+'\')"><i class="fa-regular '+it[0]+'"></i><span>'+it[1]+(dis?'<small>ជ្រើសឆមាសទី១ ឬទី២ ដើម្បីបោះពុម្ពតារាងពិន្ទុ</small>':'')+'</span></button>';
+    var dis=false;
+    h+='<button type="button" class="rm-it'+(dis?' dis':'')+'" onclick="rmOpen(\''+it[2]+'\')"><i class="fa-regular '+it[0]+'"></i><span>'+it[1]+(dis?'':'')+'</span></button>';
   });
   pop.innerHTML=h;
 }
 async function rmOpen(page){
   closeReportMenu();
   if(page==='score'){
+    if(rmPeriod()&&RM_SEM==='annual'){await openAnnualScoreReport();return}
+    window.RPT_ANNUAL=false;
     if(rmPeriod()&&RM_SEM!=='annual'){
       var sel=document.getElementById('semesterExamSelect');
       if(sel.value!==RM_SEM){sel.value=RM_SEM;try{await loadStudents()}catch(e){}}
@@ -3672,6 +3677,76 @@ async function rmOpen(page){
   try{localStorage.setItem('krou_rpt_pref',JSON.stringify(pref))}catch(e){}
   if(window.parent&&window.parent!==window){try{window.parent.postMessage({type:'NAVIGATE',page:page},'*');return}catch(e){}}
   location.href=page+'.html';
+}
+</script>
+<script>
+/* 📘 របាយការណ៍ស្រង់ពិន្ទុ ប្រចាំឆ្នាំ (ឆមាសទី១ + ឆមាសទី២ + លទ្ធផលប្រចាំឆ្នាំ) */
+window.RPT_ANNUAL=false;window.RPT_ANNUAL_DATA=null;
+async function loadAnnualScoreData(){
+  const cls=cleanGrade(document.getElementById('classSelect').value||USER_CLASS);
+  const out={};
+  for(const per of ['ឆមាសទី១','ឆមាសទី២']){
+    const {data}=await __all(()=>tbq('scores').select('*').eq('assigned_class',cls).eq('score_type','semester').eq('period',per));
+    const m={},db={};
+    (data||[]).forEach(row=>{let o=row.scores||{};if(typeof o==='string'){try{o=JSON.parse(o)}catch(e){o={}}}
+      const sid=String(row.student_id);m[sid]=o;if(row.average!==undefined&&row.average!==null)db[sid]=Number(row.average)});
+    out[per]={m:m,db:db};
+  }
+  return out;
+}
+function annualCompute(){
+  const D=window.RPT_ANNUAL_DATA;if(!D)return null;
+  const prev=scoreType;scoreType='semester';let cols;try{cols=allCols()}finally{scoreType=prev}
+  const res={};displayedStudents.forEach(s=>{res[s.id]={}});
+  ['ឆមាសទី១','ឆមាសទី២'].forEach(function(per,pi){
+    const m=D[per].m,db=D[per].db;let den=0;
+    cols.forEach(c=>{if(displayedStudents.some(s=>!isNaN(parseFloat((m[s.id]||{})[c.key]))))den+=Number(c.coef)>0?Number(c.coef):1});
+    displayedStudents.forEach(s=>{
+      let ws=0,own=0,tot=0;
+      cols.forEach(c=>{const v=parseFloat((m[s.id]||{})[c.key]);if(!isNaN(v)){ws+=v*(Number(c.coef)>0?Number(c.coef):1);tot+=v;own++}});
+      let avg=0;if(own>0&&den>0)avg=Math.floor(ws/den*100+1e-7)/100;else if(db[s.id])avg=db[s.id];
+      res[s.id]['a'+pi]=avg;res[s.id]['t'+pi]=tot;
+    });
+  });
+  const comb=(a,b)=>(a>0&&b>0)?(a+b)/2:(a>0?a:(b>0?b:0));
+  displayedStudents.forEach(s=>{const r=res[s.id];r.y=Math.floor(comb(r.a0,r.a1)*100+1e-7)/100});
+  ['a0','a1','y'].forEach(function(k){
+    const list=displayedStudents.map(s=>({id:s.id,v:res[s.id][k]})).sort((a,b)=>b.v-a.v);
+    let prevV=null,pr=0;
+    list.forEach(function(it,i){if(it.v===prevV)res[it.id]['r'+k]=pr;else{res[it.id]['r'+k]=i+1;pr=i+1;prevV=it.v}});
+  });
+  return res;
+}
+function annualPatchPaper(){
+  const paper=document.getElementById('printableScorePaper');if(!paper)return;
+  const R=annualCompute();
+  if(!R){loadAnnualScoreData().then(function(d){window.RPT_ANNUAL_DATA=d;renderScorePrintReport()}).catch(function(e){console.warn(e)});return}
+  const tt=paper.querySelectorAll('.rpt-header-banner .f-moul');const t=tt[tt.length-1];
+  if(t)t.textContent='តារាងស្រង់ពិន្ទុ ប្រចាំឆ្នាំ';
+  const f2=function(v){return v>0?v.toFixed(2):''};
+  let th='<tr><th rowspan="2" style="width:28px;">ល.រ</th><th rowspan="2" style="width:130px;">គោត្តនាម នាម</th><th rowspan="2" style="width:34px;">ភេទ</th>'
+   +'<th class="th-rpt-group" colspan="3">ឆមាសទី១</th><th class="th-rpt-group" colspan="3">ឆមាសទី២</th><th class="th-rpt-group" colspan="4">លទ្ធផលប្រចាំឆ្នាំ</th>'
+   +'<th class="th-rpt-group" rowspan="2" style="width:28px;"><div class="th-rpt-vert-box"><span class="th-rpt-vert">អវត្តមាន</span></div></th></tr><tr>'
+   +'<th>ពិ.ស</th><th>មធ្យម</th><th>ចំ.ថ្នាក់</th><th>ពិ.ស</th><th>មធ្យម</th><th>ចំ.ថ្នាក់</th><th>មធ្យម</th><th>ចំ.ថ្នាក់</th><th>និទ្ទេស</th><th>លទ្ធផល</th></tr>';
+  let rows='';
+  displayedStudents.forEach(function(s,idx){
+    const r=R[s.id],isF=s.sex==='ស្រី'||s.sex==='F',y=r.y,gr=getGradeBadge(y);
+    rows+='<tr class="srow"><td>'+(idx+1)+'</td><td style="text-align:left;padding-left:6px;font-weight:bold;">'+s.name+'</td><td>'+(isF?'ស្រី':'ប្រុស')+'</td>'
+     +'<td>'+f2(r.t0)+'</td><td style="font-weight:bold;">'+f2(r.a0)+'</td><td>'+(r.a0>0?r.ra0:'')+'</td>'
+     +'<td>'+f2(r.t1)+'</td><td style="font-weight:bold;">'+f2(r.a1)+'</td><td>'+(r.a1>0?r.ra1:'')+'</td>'
+     +'<td style="font-weight:bold;">'+f2(y)+'</td><td style="font-weight:bold;color:#dc2626;">'+(y>0?r.ry:'')+'</td>'
+     +'<td>'+(y>0?gr.label:'')+'</td><td style="font-weight:bold;color:'+(y>=5?'#16a34a':'#dc2626')+';">'+(y>0?(y>=5?'ជាប់':'ធ្លាក់'):'')+'</td>'
+     +'<td style="color:#b91c1c;font-weight:bold;">'+(studentAbsenceData[s.id]||'')+'</td></tr>';
+  });
+  const old=paper.querySelector('.print-report-table');if(!old)return;
+  const nt=document.createElement('table');nt.className='print-report-table';nt.dataset.leadw='7,n,9';nt.dataset.tailw='11,10,10,10,9';
+  nt.innerHTML='<thead>'+th+'</thead><tbody>'+rows+'</tbody>';
+  old.replaceWith(nt);
+}
+async function openAnnualScoreReport(){
+  if(!displayedStudents.length){try{showToast('មិនមានទិន្នន័យសិស្ស',true)}catch(e){}return}
+  try{window.RPT_ANNUAL_DATA=await loadAnnualScoreData()}catch(e){try{showToast('❌ ទាញទិន្នន័យប្រចាំឆ្នាំមិនបាន',true)}catch(_){}return}
+  window.RPT_ANNUAL=true;openScoreReportModal();
 }
 </script>
 </body>
