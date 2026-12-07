@@ -1728,6 +1728,7 @@ body.is-locked .score-box{opacity:1}
 .ann-rpt tr.srow td{height:5.4mm;line-height:1.2;overflow:hidden}
 .ann-signwrap{display:flex!important;justify-content:space-between!important;align-items:flex-start!important;padding:0 14mm!important;margin-top:8mm!important}
 .ann-signwrap>div{width:78mm;min-width:0!important;margin-top:0!important;padding:0!important;display:flex;flex-direction:column;align-items:center;text-align:center}
+.ann-signwrap.one{justify-content:center!important}
 .ann-signwrap .kit-stamp{margin-top:1mm!important}
 .ann-signwrap .ann-sigbox{height:22mm;display:flex;align-items:center;justify-content:center;margin:2px 0}
 .ann-signwrap .ann-sigbox img{height:18mm!important;width:auto!important;max-width:60mm!important}
@@ -3372,8 +3373,8 @@ function updatePanelInfo(){
 }
 
 function psChanged(){savePS();applyPageSetup()}
-function psSetPaper(v){PS.paper=v;psChanged()}
-function psSetOrient(v){PS.orient=v;psChanged()}
+function psSetPaper(v){PS.paper=v;PS.colW=null;PS.nameW=null;psChanged()}
+function psSetOrient(v){PS.orient=v;PS.colW=null;PS.nameW=null;psChanged()}
 function psPreset(v){PS.margin=v;psChanged()}
 
 var PS_LIMITS={
@@ -3898,8 +3899,21 @@ function annualPatchPaper(){
     /* ផ្នែកទី២៖ មិនមានឈ្មោះ/ចំណងជើង — ទុកចន្លោះស្មើក្បាលក្រដាសទី១ ដើម្បីឱ្យជួរត្រូវគ្នា */
     const hd=document.createElement('div');hd.className='ann-part2';hd.id='annSpacer';
     const st1=t1.nextElementSibling;
-    st1.insertAdjacentElement('afterend',hd);hd.insertAdjacentElement('afterend',t2);
-    t2.insertAdjacentElement('afterend',mkStats(box(annStats(R,'s1',S))+third,2));
+    /* ត្រា/ហត្ថលេខា៖ នាយក ក្រោមសន្លឹកទី១ — គ្រូ ក្រោមសន្លឹកទី២ */
+    const sg=paper.querySelector('.rpt-sign');
+    let sg1=null,sg2=null;
+    if(sg&&sg.children.length>=2){
+      const pr=sg.children[0],te=sg.children[1];
+      sg1=document.createElement('div');sg1.className='rpt-sign ann-signwrap one';sg1.appendChild(pr);
+      sg2=document.createElement('div');sg2.className='rpt-sign ann-signwrap one';sg2.appendChild(te);
+      sg.remove();
+    }
+    let tail=st1;
+    if(sg1){tail.insertAdjacentElement('afterend',sg1);tail=sg1}
+    tail.insertAdjacentElement('afterend',hd);hd.insertAdjacentElement('afterend',t2);
+    const st2=mkStats(box(annStats(R,'s1',S))+third,2);
+    t2.insertAdjacentElement('afterend',st2);
+    if(sg2)st2.insertAdjacentElement('afterend',sg2);
   }else{
     const nt=makeTable(['s1','s2','y']);
     old.replaceWith(nt);
@@ -3921,8 +3935,8 @@ function syncSplitBtn(){var b=document.getElementById('btnSplit');if(!b)return;i
   b.style.background=window.RPT_SPLIT?'#0369a1':'#0ea5e9';b.querySelector('.lbl').textContent=window.RPT_SPLIT?'បំបែក ២ ផ្នែក ✓':'បំបែក ២ ផ្នែក'}
 function toggleReportSplit(){
   window.RPT_SPLIT=!window.RPT_SPLIT;
-  try{if(window.RPT_SPLIT){window.__prevOrient=PS.orient;PS.orient='portrait';PS.paper='A4';psChanged&&psChanged()}
-      else{PS.orient=window.__prevOrient||'landscape';psChanged&&psChanged()}}catch(e){}
+  try{if(window.RPT_SPLIT){window.__prevOrient=PS.orient;PS.orient='portrait';PS.paper='A4';PS.colW=null;PS.nameW=null;psChanged&&psChanged()}
+      else{PS.orient=window.__prevOrient||'landscape';PS.colW=null;PS.nameW=null;psChanged&&psChanged()}}catch(e){}
   renderScorePrintReport();
 }
 (function(){var f=window.renderScorePrintReport;if(typeof f!=='function')return;
