@@ -1661,6 +1661,16 @@ body.is-locked .score-box{opacity:1}
  [data-theme="dark"] .modern-score-table tbody tr.gf td.stk-2{color:#f9a8d4}
 }
 </style>
+<style id="pinHead">
+/* pin ក្បាលតារាង (មុខវិជ្ជា) ពេលអូនទៅក្រោម */
+.modern-score-table thead tr:nth-child(1)>th{position:sticky;top:0;z-index:30}
+.modern-score-table thead tr:nth-child(2)>th{position:sticky;top:var(--hr1,0px);z-index:30}
+.modern-score-table thead tr.coef-row>td{position:sticky;top:var(--hr2,0px);z-index:30;background:var(--surface-elevated)}
+.modern-score-table thead th.stk,.modern-score-table thead tr.coef-row>td.stk{z-index:45}
+.modern-score-table thead tr:nth-child(1)>th.stk{top:0}
+.modern-score-table thead tr.coef-row>td.stk{top:var(--hr2,0px)}
+.modern-score-table thead tr:nth-child(1)>th{box-shadow:inset 0 -1px 0 var(--border)}
+</style>
 </head>
 <body>
 <div id="krouDlg" class="kd-backdrop" role="dialog" aria-modal="true" tabindex="-1"><div class="kd-card"><div class="kd-icon" id="kdIcon">ℹ️</div><div class="kd-title" id="kdTitle"></div><div class="kd-msg" id="kdMsg"></div><div class="kd-actions" id="kdActions"><button type="button" class="kd-btn kd-no" id="kdNo">បោះបង់</button><button type="button" class="kd-btn kd-yes" id="kdYes">យល់ព្រម</button></div></div></div>
@@ -2375,6 +2385,14 @@ function computeRanks(){
   return ranks;
 }
 
+
+function pinHead(){
+  const t=document.querySelector('.modern-score-table');if(!t)return;
+  const r=t.tHead&&t.tHead.rows;if(!r||r.length<3)return;
+  const h1=r[0].getBoundingClientRect().height,h2=r[1].getBoundingClientRect().height;
+  t.style.setProperty('--hr1',h1+'px');t.style.setProperty('--hr2',(h1+h2)+'px');
+}
+window.addEventListener('resize',()=>{try{pinHead()}catch(e){}});
 function renderTable(){
   const area=document.getElementById('tableArea');
   const grps=groups();
@@ -2459,6 +2477,7 @@ function renderTable(){
   }
   h+='</tbody></table>';
   area.innerHTML=h;
+  pinHead();requestAnimationFrame(pinHead);setTimeout(pinHead,300);
   updateAutoCoef();
   watchNameColumns();
   updateLockUI();
