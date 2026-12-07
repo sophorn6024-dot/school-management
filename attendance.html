@@ -462,6 +462,7 @@
         width: 100% !important; min-height: 0 !important; padding: 0 !important; box-shadow: none !important;
         transform: none !important; border-radius: 0 !important;
       }
+      html:root:root:root { background: #fff !important; }
       .print-table thead { display: table-header-group; }
       .print-table tr { break-inside: avoid; page-break-inside: avoid; }
       .report-paper-container *:not(.f-moul) { font-family: 'Khmer OS Battambang', 'Battambang', sans-serif !important; }
@@ -524,7 +525,18 @@
     }
     .print-table { table-layout: fixed; margin-left: auto !important; margin-right: auto !important; }
     .print-table td { overflow: hidden; }
-    .print-table.rh-custom tbody tr.srow td { padding-top: 0; padding-bottom: 0; line-height: 1.15; }
+    .print-table.rh-custom tbody tr.srow td, .print-table.rh-custom tbody tr.frow td { padding-top: 0; padding-bottom: 0; line-height: 1.15; }
+    /* ✂️ បំបែក ២ ផ្នែក */
+    .att-sheet { box-sizing: border-box; }
+    .att-part2 { break-before: page; page-break-before: always; }
+    .att-s2 .print-table { margin-top: 0 !important; }
+    .print-table.att-split thead th { padding-top: 0; padding-bottom: 0; line-height: 1.15; }
+    .print-table.att-split thead tr:first-child th:not([rowspan]) { height: 6.5mm; }
+    .print-table.att-split thead tr:nth-child(2) th { height: 5.5mm; }
+    .att-signone { display: flex !important; justify-content: center !important; align-items: flex-start !important; margin-top: 6mm !important; padding: 0 !important; }
+    .att-signone > div { min-width: 0 !important; margin-top: 0 !important; padding: 0 !important; text-align: center; }
+    .att-signone [style*="padding-left:70px"] { padding-left: 0 !important; }
+    .att-signone .clean-lunar-input { min-width: 0 !important; }
     .footer-row-1 { flex-wrap: wrap !important; row-gap: 2px; }
     .report-summary-footer, .rpt-sign, .rpt-header-banner { break-inside: avoid; page-break-inside: avoid; }
     .print-table td.unmerged { overflow: visible; }
@@ -1125,6 +1137,7 @@
         <div class="vt-group">
           <button class="tab-pill-btn vt-date" onclick="sgOpen('teacher')" title="ថ្ងៃខែហត្ថលេខា គ្រូ"><i class="fa-regular fa-calendar-days" style="color:#0284c7;"></i> <span>គ្រូ</span><span class="dbadge" id="teacherDateBadge"></span></button>
           <button class="tab-pill-btn vt-date" onclick="sgOpen('principal')" title="ថ្ងៃខែហត្ថលេខា នាយក"><i class="fa-regular fa-calendar-days" style="color:#f59e0b;"></i> <span>នាយក</span><span class="dbadge" id="principalDateBadge"></span></button>
+          <button class="tab-pill-btn" id="btnSplit" style="display:none; background:#0ea5e9; color:#fff;" onclick="toggleReportSplit()" title="បំបែកជា ២ សន្លឹក A4 បញ្ឈរ">✂️ <span class="lbl">បំបែក ២ ផ្នែក</span></button>
           <button class="tab-pill-btn" id="btnPageSetup" onclick="openPageSetup()" title="ការរៀបចំទំព័រ">
             <i class="fa-solid fa-sliders"></i> <span class="lbl">កំណត់ទំព័រ</span>
           </button>
@@ -3518,6 +3531,10 @@ exports.default = {
       fitPaper();
       paper.innerHTML = '<div style="text-align:center; padding:50px; color:var(--text-muted);"><i class="fa-solid fa-spinner fa-spin fa-2x" style="color:var(--primary);"></i><p style="margin-top:10px;">កំពុងរៀបចំរបាយការណ៍...</p></div>';
 
+      if (type !== 'monthly' && window.RPT_SPLIT) {
+        window.RPT_SPLIT = false; PS.orient = window.__prevOrient || 'landscape'; PS.colW = null; PS.nameW = null; savePS();
+      }
+      syncSplitBtn();
       if (type === 'monthly') renderMonthlyPrintReport();
       else renderYearlyPrintReport();
     }
@@ -3738,7 +3755,7 @@ exports.default = {
         });
 
         var daysCount = endOfMonthDate.getDate();
-        var thDays = '', thWeekdays = '';
+        var thD = [], thW = [];
         var sundayCols = [];
         var nonSchoolDaysCount = 0;
 
@@ -3751,19 +3768,19 @@ exports.default = {
           if (isSun) sundayCols.push(d);
 
           var cellClass = isSun ? 'weekend-col' : isHol ? 'holiday-cell' : '';
-          thDays += `<th style="width:20px;" class="${cellClass}">${d}</th>`;
-          thWeekdays += `<th class="${cellClass}">${WEEKDAYS_KH[dow]}</th>`;
+          thD[d] = `<th style="width:20px;" class="${cellClass}">${d}</th>`;
+          thW[d] = `<th class="${cellClass}">${WEEKDAYS_KH[dow]}</th>`;
         }
 
         var dailyTotalAbsence = new Array(daysCount + 1).fill(0);
         var dailyFemaleAbsence = new Array(daysCount + 1).fill(0);
-        var rowsHtml = '';
+        var srowData = [];
         var numStudents = students.length || 1;
         var totalAllPerm = 0, totalAllAbs = 0;
         var totalFemalePerm = 0, totalFemaleAbs = 0;
 
         students.forEach(function(s, idx) {
-          var dayCells = '';
+          var dArr = [];
           var studentPermCount = 0;
           var studentAbsCount = 0;
           var sexStr = (s.sex || '').toString().trim().toLowerCase();
@@ -3775,12 +3792,12 @@ exports.default = {
             var isHol = holidayDaysList.includes(d);
 
             if (isSun) {
-              if (idx === 0) dayCells += `<td class="weekend-merged-cell" rowspan="${numStudents}"><div class="vertical-sun-box"><span class="vertical-sun-text">អាទិត្យ</span></div></td>`;
+              dArr[d] = (idx === 0) ? `<td class="weekend-merged-cell" rowspan="${numStudents}"><div class="vertical-sun-box"><span class="vertical-sun-text">អាទិត្យ</span></div></td>` : '';
             } else if (isHol) {
               if (idx === 0) {
                 var holObj = monthHolidays.find(h => h.day === d);
-                dayCells += `<td class="holiday-cell" rowspan="${numStudents}"><div class="vertical-sun-box"><span class="vertical-sun-text">${holObj ? escapeHtml(holObj.reason) : 'ឈប់'}</span></div></td>`;
-              }
+                dArr[d] = `<td class="holiday-cell" rowspan="${numStudents}"><div class="vertical-sun-box"><span class="vertical-sun-text">${holObj ? escapeHtml(holObj.reason) : 'ឈប់'}</span></div></td>`;
+              } else dArr[d] = '';
             } else {
               var code = s.days[d] || 'P';
               if (code === 'C') studentPermCount++;
@@ -3790,7 +3807,7 @@ exports.default = {
                 if (isFemale) dailyFemaleAbsence[d]++;
               }
               var mark = (code === 'C') ? 'ច្ប' : (code === 'A') ? 'អច្ប' : '';
-              dayCells += `<td style="font-size:8px; font-weight:bold; color:${code === 'C' ? '#2563eb' : '#dc2626'};">${mark}</td>`;
+              dArr[d] = `<td style="font-size:8px; font-weight:bold; color:${code === 'C' ? '#2563eb' : '#dc2626'};">${mark}</td>`;
             }
           }
 
@@ -3800,30 +3817,29 @@ exports.default = {
 
           var dropTag = drop.isDropped ? ` <span style="font-size:8px; color:#dc2626;">(បោះបង់)</span>` : '';
 
-          rowsHtml += `
-            <tr class="srow">
-              <td>${toKhmerNum(idx + 1)}</td>
+          srowData.push({
+            lead: `<td>${toKhmerNum(idx + 1)}</td>
               <td style="text-align:left; padding-left:4px; font-weight:bold;">${s.name}${dropTag}</td>
-              <td>${s.sex || 'ប្រុស'}</td>
-              ${dayCells}
-              <td style="font-weight:bold;">${studentPermCount > 0 ? studentPermCount : ''}</td>
+              <td>${s.sex || 'ប្រុស'}</td>`,
+            days: dArr,
+            tail: `<td style="font-weight:bold;">${studentPermCount > 0 ? studentPermCount : ''}</td>
               <td style="font-weight:bold; color:#dc2626;">${studentAbsCount > 0 ? studentAbsCount : ''}</td>
-              <td style="font-weight:bold;">${(studentPermCount + studentAbsCount) > 0 ? (studentPermCount + studentAbsCount) : ''}</td>
-            </tr>`;
+              <td style="font-weight:bold;">${(studentPermCount + studentAbsCount) > 0 ? (studentPermCount + studentAbsCount) : ''}</td>`
+          });
         });
 
-        var totalDailyCells = '', femaleDailyCells = '';
+        var tdT = [], tdF = [];
         for (var d = 1; d <= daysCount; d++) {
           var isSun = sundayCols.includes(d);
           var isHol = holidayDaysList.includes(d);
           if (isSun || isHol) {
-            totalDailyCells += `<td class="${isHol ? 'holiday-cell' : 'weekend-col'}"></td>`;
-            femaleDailyCells += `<td class="${isHol ? 'holiday-cell' : 'weekend-col'}"></td>`;
+            tdT[d] = `<td class="${isHol ? 'holiday-cell' : 'weekend-col'}"></td>`;
+            tdF[d] = `<td class="${isHol ? 'holiday-cell' : 'weekend-col'}"></td>`;
           } else {
             var tVal = dailyTotalAbsence[d] > 0 ? dailyTotalAbsence[d] : '';
             var fVal = dailyFemaleAbsence[d] > 0 ? dailyFemaleAbsence[d] : '';
-            totalDailyCells += `<td style="font-weight:bold; font-size:9px;">${tVal}</td>`;
-            femaleDailyCells += `<td style="font-weight:bold; font-size:9px; color:#dc2626;">${fVal}</td>`;
+            tdT[d] = `<td style="font-weight:bold; font-size:9px;">${tVal}</td>`;
+            tdF[d] = `<td style="font-weight:bold; font-size:9px; color:#dc2626;">${fVal}</td>`;
           }
         }
 
@@ -3840,7 +3856,40 @@ exports.default = {
         var percentAbsent = totalSlots > 0 ? ((totalAbsenceTimes / totalSlots) * 100).toFixed(2) : "0.00";
         var percentAbsentComma = percentAbsent.replace('.', ',');
 
-        var html = `
+        /* 🔧 សង់តារាងពីថ្ងៃ from→to (lead = ល.រ/ឈ្មោះ/ភេទ, tail = ច្ប/អច្ប/សរុប) */
+        var mkTable = function(from, to, lead, tail, cls) {
+          var h1 = '', h2 = '', foT = '', foF = '', body = '';
+          for (var d = from; d <= to; d++) { h1 += thD[d]; h2 += thW[d]; foT += tdT[d]; foF += tdF[d]; }
+          srowData.forEach(function(r) {
+            var dc = '';
+            for (var d = from; d <= to; d++) dc += r.days[d];
+            body += '<tr class="srow">' + (lead ? r.lead : '') + dc + (tail ? r.tail : '') + '</tr>';
+          });
+          var tTot = `<td>${totalAllPerm}</td><td>${totalAllAbs}</td><td>${totalAllPerm + totalAllAbs}</td>`;
+          var tFem = `<td>${totalFemalePerm}</td><td>${totalFemaleAbs}</td><td>${totalFemalePerm + totalFemaleAbs}</td>`;
+          return `
+          <table class="print-table${cls ? ' ' + cls : ''}" data-leadw="${lead ? '7,n,8' : ''}" data-tail="${tail ? 3 : 0}">
+            <thead>
+              <tr>
+                ${lead ? '<th rowspan="2" style="width:24px;">ល.រ</th><th rowspan="2" style="width:125px;">គោត្តនាម និងនាម</th><th rowspan="2" style="width:28px;">ភេទ</th>' : ''}
+                ${h1}
+                ${tail ? '<th rowspan="2" style="width:22px;">ច្ប</th><th rowspan="2" style="width:22px;">អច្ប</th><th rowspan="2" style="width:24px;">សរុប</th>' : ''}
+              </tr>
+              <tr>${h2}</tr>
+            </thead>
+            <tbody>
+              ${body}
+              <tr class="frow" style="font-weight:bold; background:#f8fafc;">
+                ${lead ? '<td colspan="3">សរុបអវត្តមានក្នុងមួយថ្ងៃ</td>' : ''}${foT}${tail ? tTot : ''}
+              </tr>
+              <tr class="frow" style="font-weight:bold; background:#f8fafc;">
+                ${lead ? '<td colspan="3">ក្នុងនោះស្រី</td>' : ''}${foF}${tail ? tFem : ''}
+              </tr>
+            </tbody>
+          </table>`;
+        };
+
+        var topHtml = `
           <div class="rpt-header-banner">
             <div class="f-moul" style="font-size:15px; margin-bottom:1px;">ព្រះរាជាណាចក្រកម្ពុជា</div>
             <div class="f-moul" style="font-size:13.5px; margin-bottom:2px;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
@@ -3853,36 +3902,9 @@ exports.default = {
           <div style="text-align:left; font-weight:bold; font-size:11px; margin-bottom:4px; line-height: 1.3;">
             <div>${kitHasProf() ? schoolHeadLines(PROF).map(escapeHtml).join('</div><div>') : 'សាលាបឋមសិក្សាកំពង់ល្ពៅ'}</div>
             <div>ថ្នាក់ទី ${__kc(currentClassName)}</div>
-          </div>
+          </div>`;
 
-          <table class="print-table" data-leadw="7,n,8" data-tail="3">
-            <thead>
-              <tr>
-                <th rowspan="2" style="width:24px;">ល.រ</th>
-                <th rowspan="2" style="width:125px;">គោត្តនាម និងនាម</th>
-                <th rowspan="2" style="width:28px;">ភេទ</th>
-                ${thDays}
-                <th rowspan="2" style="width:22px;">ច្ប</th>
-                <th rowspan="2" style="width:22px;">អច្ប</th>
-                <th rowspan="2" style="width:24px;">សរុប</th>
-              </tr>
-              <tr>${thWeekdays}</tr>
-            </thead>
-            <tbody>
-              ${rowsHtml}
-              <tr style="font-weight:bold; background:#f8fafc;">
-                <td colspan="3">សរុបអវត្តមានក្នុងមួយថ្ងៃ</td>
-                ${totalDailyCells}
-                <td>${totalAllPerm}</td><td>${totalAllAbs}</td><td>${totalAllPerm + totalAllAbs}</td>
-              </tr>
-              <tr style="font-weight:bold; background:#f8fafc;">
-                <td colspan="3">ក្នុងនោះស្រី</td>
-                ${femaleDailyCells}
-                <td>${totalFemalePerm}</td><td>${totalFemaleAbs}</td><td>${totalFemalePerm + totalFemaleAbs}</td>
-              </tr>
-            </tbody>
-          </table>
-
+        var summaryHtml = `
           <div class="report-summary-footer">
             <div class="footer-row-1">
               <span>បញ្ឈប់បញ្ជីសិស្សត្រឹម &nbsp;&nbsp;<strong>${totalStudents} នាក់/ ស្រី ${femaleCount} នាក់</strong></span>
@@ -3894,26 +3916,71 @@ exports.default = {
             <div class="footer-row-2">
               បញ្ឈប់បញ្ជីក្នុងខែនេះនូវ ចំនួន &nbsp;<strong>${actualSchoolDays} ពេល</strong>
             </div>
-          </div>
+          </div>`;
 
-          <div class="rpt-sign" style="display:flex; justify-content:space-between; align-items:flex-start; margin-top:20px; padding:0 20px;">
+        var principalDiv = `
             <div style="text-align:center; min-width:180px; margin-top:42px;">
               ${khDate.principalHtml}
               <div class="f-moul" style="font-size:12px; color:#1e3a8a;">បានឃើញ និងឯកភាព</div>
               <div style="font-size:12px; font-weight:bold; color:#1e3a8a; margin-top:4px;">${escapeHtml(((PROF && PROF.director_title) || '').trim() || 'នាយកសាលា')}</div>
               ${kitStamp()}
               ${kitDirName() ? '<div style="font-size:12px; font-weight:bold; color:#1e3a8a; margin-top:2px;">' + escapeHtml(kitDirName()) + '</div>' : ''}
-            </div>
-
+            </div>`;
+        var teacherDiv = `
             <div style="text-align:center; min-width:370px;">
               ${khDate.lunarInputHtml}
               <div style="font-size:11px; color:#1e3a8a; margin-top:3px;">${khDate.solarLine}</div>
               <div class="f-moul" style="font-size:12px; color:#1e3a8a; margin-top:4px;">គ្រូទទួលបន្ទុកថ្នាក់</div>
               <div style="height:15mm; display:flex; align-items:center; justify-content:center;">${kitSig()}</div>
               <div style="font-size:12px; font-weight:bold; color:#1e3a8a; margin-top:2px; text-align:center; padding-left:70px;">${TEACHER_NAME || ''}</div>
+            </div>`;
+
+        var html;
+        if (window.RPT_SPLIT && daysCount >= 20) {
+          /* ✂️ បំបែក ២ ផ្នែក៖ សន្លឹក១ = ឈ្មោះ + ថ្ងៃដើមខែ + ត្រានាយក ; សន្លឹក២ = ថ្ងៃចុងខែ + សរុប + ហត្ថលេខាគ្រូ */
+          var U = 210 - 2 * PS.margin, leadMm = 15 + ((PS.nameW != null) ? PS.nameW : 42), tailMm = 24;
+          var dw0 = (2 * U - leadMm - tailMm) / daysCount;
+          var K = Math.round((U - leadMm) / dw0);
+          K = Math.max(8, Math.min(daysCount - 8, K));
+          var sumA = `
+          <div class="report-summary-footer att-sum">
+            <div class="footer-row-1">
+              <span>បញ្ឈប់បញ្ជីសិស្សត្រឹម &nbsp;&nbsp;<strong>${totalStudents} នាក់/ ស្រី ${femaleCount} នាក់</strong></span>
+              <span>ចំនួនពេលដែលសិស្សត្រូវមករៀន &nbsp;<strong>${totalSlots}</strong></span>
             </div>
+          </div>`;
+          var sumB = `
+          <div class="report-summary-footer att-sum">
+            <div class="footer-row-1">
+              <span>ចំនួនពេលអវត្តមាន &nbsp;<strong>${totalAbsenceTimes}</strong></span>
+              <span>ចំនួនពេលដែលសិស្សត្រូវមករៀនពិតប្រាកដ &nbsp;<strong>${actualPresentTimes}</strong></span>
+              <span>ភាគរយអវត្តមាន &nbsp;<strong>${percentAbsentComma}%</strong></span>
+            </div>
+            <div class="footer-row-2">
+              បញ្ឈប់បញ្ជីក្នុងខែនេះនូវ ចំនួន &nbsp;<strong>${actualSchoolDays} ពេល</strong>
+            </div>
+          </div>`;
+          html = `
+          <div class="att-sheet att-s1">
+            ${topHtml}
+            ${mkTable(1, K, true, false, 'att-split')}
+            ${sumA}
+            <div class="rpt-sign att-signone">${principalDiv}</div>
+          </div>
+          <div class="att-sheet att-s2 att-part2">
+            <div class="att-spacer"></div>
+            ${mkTable(K + 1, daysCount, false, true, 'att-split')}
+            ${sumB}
+            <div class="rpt-sign att-signone">${teacherDiv}</div>
+          </div>`;
+        } else {
+          html = topHtml + mkTable(1, daysCount, true, true, '') + summaryHtml + `
+          <div class="rpt-sign" style="display:flex; justify-content:space-between; align-items:flex-start; margin-top:20px; padding:0 20px;">
+            ${principalDiv}
+            ${teacherDiv}
           </div>
         `;
+        }
         document.getElementById('printableReportPaper').innerHTML = html;
         applyPageSetup(true);
       } catch (err) {
@@ -4270,9 +4337,10 @@ exports.default = {
       var first = table.tHead.rows[0], total = 0;
       Array.prototype.forEach.call(first.cells, function(c) { total += c.colSpan; });
 
-      var leadSpec = String(table.dataset.leadw || '7,n,8').split(',');
+      var lw = table.dataset.leadw;
+      var leadSpec = (lw === undefined) ? ['7', 'n', '8'] : (lw === '' ? [] : String(lw).split(','));
       var nameIdx = leadSpec.indexOf('n');
-      var tail = parseInt(table.dataset.tail || '3', 10);
+      var tail = parseInt(table.dataset.tail === undefined ? '3' : table.dataset.tail, 10) || 0;
       var tailW = 8;
       var lead = leadSpec.length;
       var nData = Math.max(1, total - lead - tail);
@@ -4280,13 +4348,14 @@ exports.default = {
       var fixed = 0;
       leadSpec.forEach(function(w) { if (w !== 'n') fixed += parseFloat(w); });
 
-      var nameAuto = measureNameMm(table, nameIdx);
-      var nameW = (PS.nameW != null) ? PS.nameW : nameAuto;
+      var nameAuto = nameIdx >= 0 ? measureNameMm(table, nameIdx) : 0;
+      var nameW = nameIdx < 0 ? 0 : ((PS.nameW != null) ? PS.nameW : nameAuto);
       var dataAuto = (usableMm - fixed - nameW - tail * tailW) / nData;
       if (dataAuto < 2) dataAuto = 2;
       var dataW = (PS.colW != null) ? Math.min(PS.colW, dataAuto) : dataAuto;
+      if (window.__forceDW) dataW = Math.min(window.__forceDW, dataAuto);
 
-      PSAUTO.nameW = nameAuto;
+      if (nameIdx >= 0) PSAUTO.nameW = nameAuto;
       PSAUTO.colW = dataAuto;
 
       var cg = document.createElement('colgroup');
@@ -4303,6 +4372,7 @@ exports.default = {
 
       var sum = fixed + nameW + nData * dataW + tail * tailW;
       table.style.width = (Math.round(sum * 100) / 100) + 'mm';
+      return dataAuto;
     }
 
     /* ក្រឡា rowspan (ថ្ងៃអាទិត្យ/ថ្ងៃឈប់) រារាំងការបំបែកសន្លឹក → បំបែកជាក្រឡាក្នុងជួរនីមួយៗ ពេលមានច្រើនសន្លឹក */
@@ -4369,17 +4439,48 @@ exports.default = {
         el.style.fontSize = (parseFloat(el.dataset.fs0) * scale) + 'px';
       });
 
+      var splitTabs = paper.querySelectorAll('.print-table.att-split');
+      var isSplit = splitTabs.length === 2;
+
       /* ២. ទទឹងជួរឈរ */
-      buildColgroup(table, usable);
+      if (isSplit) {
+        window.__forceDW = null;
+        var a1 = buildColgroup(splitTabs[0], usable), a2 = buildColgroup(splitTabs[1], usable);
+        window.__forceDW = Math.min(a1, a2);
+        buildColgroup(splitTabs[0], usable); buildColgroup(splitTabs[1], usable);
+        window.__forceDW = null;
+      } else {
+        buildColgroup(table, usable);
+      }
 
       /* ៣. កម្ពស់ជួរ */
       var srows = table.querySelectorAll('tr.srow');
-      table.classList.remove('rh-custom');
-      srows.forEach(function(r) { r.style.height = ''; });
-      PSAUTO.rowH = srows.length ? srows[0].offsetHeight / PX : 0;
-      if (PS.rowH != null) {
-        table.classList.add('rh-custom');
-        srows.forEach(function(r) { r.style.height = PS.rowH + 'mm'; });
+      if (isSplit) {
+        var s1 = paper.querySelector('.att-s1'), s2 = paper.querySelector('.att-s2'), sp = paper.querySelector('.att-spacer');
+        sp.style.height = Math.max(0, splitTabs[0].offsetTop - s1.offsetTop) + 'px';
+        s1.style.minHeight = (printableH - 2) + 'mm';
+        var rowsAll = paper.querySelectorAll('.print-table tr.srow, .print-table tr.frow');
+        var nRows = srows.length + 2;
+        var setRH = function(v) { splitTabs.forEach(function(t) { t.classList.add('rh-custom'); }); rowsAll.forEach(function(r) { r.style.height = v + 'mm'; }); };
+        PSAUTO.rowH = 6;
+        var rh = (PS.rowH != null) ? PS.rowH : 6;
+        setRH(rh);
+        if (PS.rowH == null) {
+          for (var it = 0; it < 8; it++) {
+            var over = Math.max(s1.offsetHeight, s2.offsetHeight) / PX - (printableH - 2);
+            if (over <= 0.2 || rh <= 3.2) break;
+            rh = Math.max(3.2, rh - over / nRows - 0.03);
+            setRH(rh);
+          }
+        }
+      } else {
+        table.classList.remove('rh-custom');
+        srows.forEach(function(r) { r.style.height = ''; });
+        PSAUTO.rowH = srows.length ? srows[0].offsetHeight / PX : 0;
+        if (PS.rowH != null) {
+          table.classList.add('rh-custom');
+          srows.forEach(function(r) { r.style.height = PS.rowH + 'mm'; });
+        }
       }
 
       /* ៤. សមអេក្រង់ */
@@ -4388,8 +4489,8 @@ exports.default = {
       /* ៥. គណនាចំនួនសន្លឹក + បន្ទាត់ចែកសន្លឹក */
       Array.prototype.forEach.call(paper.querySelectorAll('.page-guide'), function(g) { g.remove(); });
       var marginPx = m * PX, printablePx = printableH * PX;
-      var sheets = calcSheets(paper, m, printableH);
-      if (sheets > 1) {
+      var sheets = isSplit ? 2 : calcSheets(paper, m, printableH);
+      if (sheets > 1 && !isSplit) {
         unmergeRows(table);
         fitPaper();
         sheets = calcSheets(paper, m, printableH);
@@ -4398,7 +4499,7 @@ exports.default = {
       for (var k = 1; k < sheets; k++) {
         var g = document.createElement('div');
         g.className = 'page-guide';
-        g.style.top = (marginPx + k * printablePx) + 'px';
+        g.style.top = isSplit ? (paper.querySelector('.att-s2').offsetTop + 'px') : ((marginPx + k * printablePx) + 'px');
         g.innerHTML = '<span>សន្លឹកទី' + toKhmerNum(k + 1) + '</span>';
         paper.appendChild(g);
       }
@@ -4406,7 +4507,8 @@ exports.default = {
       var pr = paper.getBoundingClientRect();
       var limit = (marginPx + printablePx) * curScale + 0.5;
       var rowsFirst = 0;
-      srows.forEach(function(r) { if (r.getBoundingClientRect().bottom - pr.top <= limit) rowsFirst++; });
+      if (isSplit) rowsFirst = srows.length;
+      else srows.forEach(function(r) { if (r.getBoundingClientRect().bottom - pr.top <= limit) rowsFirst++; });
 
       PS._sheets = sheets;
       PS._rowsFirst = rowsFirst;
@@ -4457,8 +4559,25 @@ exports.default = {
 
     function psChanged() { savePS(); applyPageSetup(); }
 
-    function psSetPaper(v) { PS.paper = v; psChanged(); }
-    function psSetOrient(v) { PS.orient = v; psChanged(); }
+    function psSetPaper(v) { PS.paper = v; PS.colW = null; PS.nameW = null; psChanged(); }
+    function psSetOrient(v) { PS.orient = v; PS.colW = null; PS.nameW = null; psChanged(); }
+
+    /* ✂️ បំបែករបាយការណ៍ប្រចាំខែជា ២ សន្លឹក A4 បញ្ឈរ */
+    function syncSplitBtn() {
+      var b = byId('btnSplit'); if (!b) return;
+      b.style.display = (lastReportType === 'monthly') ? '' : 'none';
+      b.style.background = window.RPT_SPLIT ? '#0369a1' : '#0ea5e9';
+      b.querySelector('.lbl').textContent = window.RPT_SPLIT ? 'បំបែក ២ ផ្នែក ✓' : 'បំបែក ២ ផ្នែក';
+    }
+    function toggleReportSplit() {
+      window.RPT_SPLIT = !window.RPT_SPLIT;
+      if (window.RPT_SPLIT) { window.__prevOrient = PS.orient; PS.orient = 'portrait'; PS.paper = 'A4'; }
+      else { PS.orient = window.__prevOrient || 'landscape'; }
+      PS.colW = null; PS.nameW = null;
+      savePS();
+      syncSplitBtn();
+      renderMonthlyPrintReport();
+    }
     function psPreset(v) { PS.margin = v; psChanged(); }
 
     var PS_LIMITS = {
