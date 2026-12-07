@@ -1395,6 +1395,18 @@ function qrStampLogo(box){
 }
 
 </script>
+<style id="tabletNav">
+/* tablet: បង្ហាញ tab ទាំងអស់ក្នុងរបារខាងក្រោម */
+.m-nav-extra{display:none!important}
+.mx-e{font-size:23px;line-height:1;display:block}
+@media (min-width:560px) and (max-width:768px){
+  .mobile-bottom-nav{width:min(calc(100% - 24px),46rem)}
+  .m-nav-extra{display:flex!important}
+  .m-nav-item{font-size:10.5px}
+  .mnav-lbl{max-width:100%;white-space:normal;text-align:center;font-size:10px;line-height:1.15;overflow:visible}
+  .m-nav-item{gap:2px}.mnav-ico,.mnav-ico .ico3{width:24px;height:24px}.mx-e{font-size:20px}
+}
+</style>
 </head>
 <body>
 <script>
@@ -1701,6 +1713,10 @@ document.addEventListener('DOMContentLoaded',function(){ var f=document.getEleme
           <span class="mnav-ico"><svg viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="16.5" rx="3"/><rect x="9" y="2.5" width="6" height="4" rx="1.5"/><path d="M9 11h.01M9 15h.01M12.5 11H16M12.5 15H16"/></svg></span>
           <span class="mnav-lbl">ស្រង់ពិន្ទុ</span>
         </div>
+        <div class="m-nav-item m-nav-extra" id="mNavChat" data-pg="chat" onclick="navigate('chat', null)"><span class="mnav-ico"><span class="mx-e">💬</span><span class="nav-badge" data-chat-badge></span></span><span class="mnav-lbl">សារសន្ទនា</span></div>
+        <div class="m-nav-item m-nav-extra" id="mNavRep" data-pg="reportsHub" onclick="navigate('reportsHub', null)"><span class="mnav-ico"><span class="mx-e">📄</span></span><span class="mnav-lbl">របាយការណ៍</span></div>
+        <div class="m-nav-item m-nav-extra" id="mNavSav" onclick="openSavings()"><span class="mnav-ico"><span class="mx-e">💰</span></span><span class="mnav-lbl">ការសន្សំប្រាក់</span></div>
+        <div class="m-nav-item m-nav-extra" id="mNavAcc" data-pg="student_accounts" onclick="navigate('student_accounts', null)"><span class="mnav-ico"><span class="mx-e">🎓</span></span><span class="mnav-lbl">គណនីសិស្ស</span></div>
         <div class="m-nav-item" id="mNavMenu" onclick="openSidebarMobile()">
           <span class="mnav-ico"><svg viewBox="0 0 24 24"><path d="M5.5 12h.01M12 12h.01M18.5 12h.01" stroke-width="3.2"/></svg><span class="nav-badge" data-chat-badge></span></span>
           <span class="mnav-lbl">ម៉ឺនុយ</span>
@@ -7861,6 +7877,20 @@ html[data-skin] .sidebar-theme-btn.skin-on{color:#fde68a}
   window.addEventListener('resize',function(){ if(raf) size(); });
   document.addEventListener('visibilitychange',function(){ if(document.hidden){ if(raf){cancelAnimationFrame(raf);raf=0;} } else if(enabled()) start(); });
   paintBtn(enabled()); if(enabled()) start();
+})();
+</script>
+<script>
+(function(){
+ const f=window.updateMobileNavIndicator;if(typeof f!=='function')return;
+ window.updateMobileNavIndicator=function(){
+  try{const nav=document.getElementById('mobileNav');
+   if(nav&&!(document.getElementById('moreSheet')||{classList:{contains:()=>false}}).classList.contains('open')){
+    const ex=nav.querySelector('.m-nav-extra[data-pg="'+(typeof currentPage!=='undefined'?currentPage:'')+'"]');
+    if(ex&&ex.offsetWidth){nav.querySelectorAll('.m-nav-item').forEach(m=>m.classList.remove('active'));ex.classList.add('active')}
+   }}catch(e){}
+  return f.apply(this,arguments);
+ };
+ window.addEventListener('resize',()=>{try{updateMobileNavIndicator()}catch(e){}});
 })();
 </script>
 </body>
