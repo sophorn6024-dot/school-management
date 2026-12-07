@@ -1721,6 +1721,7 @@ body.is-locked .score-box{opacity:1}
 .ann-r{display:flex;gap:8px;align-items:baseline;margin:3px 0;flex-wrap:wrap}.ann-r b{color:#1e3a8a;font-weight:600}
 .ann-dist{display:flex;gap:10px;align-items:center;margin-top:4px}
 .rpt-sign{break-inside:avoid;page-break-inside:avoid}
+.ann-part2{text-align:center;break-before:page;page-break-before:always;margin:0 0 8px}
 @media print{
   html,body,#scoreReportModal,.report-paper-container{background:#fff!important;background-image:none!important}
   html:root:root,html:root:root[data-skin],html:root:root[data-theme],html:root:root[data-skin][data-theme],html:root:root body,html:root:root[data-skin] body{background:#fff!important;background-image:none!important;background-attachment:scroll!important;min-height:0!important;height:auto!important}
@@ -1819,6 +1820,7 @@ body.is-locked .score-box{opacity:1}
       <button class="pill-btn" id="btnPageSetup" onclick="openPageSetup()" title="ការរៀបចំទំព័រ"><i class="fa-solid fa-sliders"></i> <span class="lbl">កំណត់ទំព័រ</span></button>
       <button class="pill-btn vt-date" onclick="openKhmerCalendar('teacher')" title="ថ្ងៃខែហត្ថលេខា គ្រូ"><i class="fa-regular fa-calendar-days" style="color:var(--primary);"></i> <span>គ្រូ</span><span class="dbadge" id="teacherDateBadge"></span></button>
       <button class="pill-btn vt-date" onclick="openKhmerCalendar('principal')" title="ថ្ងៃខែហត្ថលេខា នាយក"><i class="fa-regular fa-calendar-days" style="color:#f59e0b;"></i> <span>នាយក</span><span class="dbadge" id="principalDateBadge"></span></button>
+      <button class="pill-btn" id="btnSplit" style="display:none;background:#0ea5e9;color:#fff;" onclick="toggleReportSplit()" title="បំបែកជា ២ ផ្នែក A4 បញ្ឈរ">✂️ <span class="lbl">បំបែក ២ ផ្នែក</span></button>
       <button class="pill-btn" style="background:var(--primary);color:#fff;" onclick="downloadScorePDF()" title="ទាញយក PDF">📄 <span class="lbl">ទាញយក PDF</span></button>
       <button class="pill-btn" style="background:#16a34a;color:#fff;" onclick="exportToExcel()" title="Excel">📥 <span class="lbl">Excel</span></button>
       <button class="pill-btn" style="background:#7c3aed;color:#fff;" onclick="printScoreReport()" title="បោះពុម្ព">🖨️ <span class="lbl">បោះពុម្ព</span></button>
@@ -3824,56 +3826,94 @@ function annualPatchPaper(){
   const V=function(label){return '<th><div class="th-rpt-vert-box"><span class="th-rpt-vert">'+label+'</span></div></th>'};
   const VR=function(label){return '<th><div class="th-rpt-vert-box"><span class="th-rpt-vert" style="color:#dc2626">'+label+'</span></div></th>'};
   const sub=cols.map(function(c){return V(c.label)}).join('');
-  const semHead=function(n){return '<th class="th-rpt-group g'+(n==='១'?'1':'2')+'" colspan="'+(k+8)+'">ឆមាសទី'+n+'</th>'};
-  let th='<tr><th rowspan="3">ល.រ</th><th rowspan="3">គោត្តនាម និងនាម</th><th rowspan="3">ភេទ</th>'+semHead('១')+semHead('២')
-   +'<th class="th-rpt-group gy" colspan="6">ប្រចាំឆ្នាំ</th><th rowspan="3" class="th-rpt-group"><div class="th-rpt-vert-box"><span class="th-rpt-vert">សម្រេចលទ្ធផល</span></div></th></tr><tr>';
-  [1,2].forEach(function(n){th+='<th class="th-rpt-group" colspan="'+k+'">ពិន្ទុប្រឡងឆមាសទី'+(n==1?'១':'២')+'</th><th class="th-rpt-group" colspan="4">លទ្ធផលប្រចាំឆមាស</th><th class="th-rpt-group" colspan="4">និទ្ទេសតាមផ្នែក</th>'});
-  th+='<th class="th-rpt-group" colspan="2">លទ្ធផល</th><th class="th-rpt-group" colspan="4">និទ្ទេសតាមផ្នែក</th></tr><tr>';
   const rate=V('ចំណេះដឹង')+V('បំណិន-ជំនាញ')+V('ឥរិយាបថ-សីលធម៌')+V('សមត្ថភាព-ការចូលរួម');
-  [1,2].forEach(function(){th+=sub+V('ម.ភាគប្រឡងឆមាស')+V('ម.ភាគប្រចាំខែ')+V('ម.ភាគប្រចាំឆមាស')+VR('ចំណាត់ថ្នាក់')+rate});
-  th+=V('ម.ភាគប្រចាំឆ្នាំ')+VR('ចំណាត់ថ្នាក់')+rate+'</tr>';
   const rateCells=function(v){if(!(v>0))return '<td></td><td></td><td></td><td></td>';const g=getGradeBadge(v).code,n=annKhName(v);
     return '<td style="font-weight:bold;color:#1e3a8a">'+g+'</td><td class="ann-g">'+n+'</td><td class="ann-g">'+n+'</td><td class="ann-g">'+n+'</td>'};
-  let rows='';
-  S.forEach(function(s,idx){
-    const r=R[s.id];
-    const semCells=function(i,per){
-      const sc=cols.map(function(c){const v=parseFloat(((D[per].m[s.id])||{})[c.key]);return '<td>'+fmt(v)+'</td>'}).join('');
-      return sc+'<td>'+f2(r['ex'+i])+'</td><td>'+f2(r['mo'+i])+'</td><td class="k-res">'+f2(r['s'+i])+'</td><td style="color:#dc2626">'+(r['s'+i]>0?r['rs'+i]:'')+'</td>'+rateCells(r['s'+i]);
-    };
-    const y=r.y;
-    rows+='<tr class="srow"><td>'+(idx+1)+'</td><td>'+esc2(s.name)+'</td><td>'+(fem(s)?'ស':'ប')+'</td>'
-     +semCells(0,'ឆមាសទី១')+semCells(1,'ឆមាសទី២')
-     +'<td class="k-res">'+f2(y)+'</td><td style="color:#dc2626">'+(y>0?r.ry:'')+'</td>'+rateCells(y)
-     +'<td class="'+(y>0&&y<5?'ann-rep':'ann-up')+'" style="font-weight:bold">'+(y>0?(y>=5?'ឡើង':'ត្រួត'):'')+'</td></tr>';
-  });
-  const old=paper.querySelector('.print-report-table');if(!old)return;
-  const nt=document.createElement('table');nt.className='print-report-table ann-rpt';
   const semSpec=Array(k).fill('d').concat(['5.5','5.5','5.5','4.8','4.8','9','9','9']);
-  nt.dataset.spec=['5','n','5.5'].concat(semSpec,semSpec,['5.5','4.8','4.8','9','9','9','6.5']).join(',');
-  nt.innerHTML='<thead>'+th+'</thead><tbody>'+rows+'</tbody>';
-  old.replaceWith(nt);
+  /* ផ្នែកនីមួយៗនៃតារាង */
+  const PART={
+    s1:{r1:'<th class="th-rpt-group g1" colspan="'+(k+8)+'">ឆមាសទី១</th>',
+        r2:'<th class="th-rpt-group" colspan="'+k+'">ពិន្ទុប្រឡងឆមាសទី១</th><th class="th-rpt-group" colspan="4">លទ្ធផលប្រចាំឆមាស</th><th class="th-rpt-group" colspan="4">និទ្ទេសតាមផ្នែក</th>',
+        r3:sub+V('ម.ភាគប្រឡងឆមាស')+V('ម.ភាគប្រចាំខែ')+V('ម.ភាគប្រចាំឆមាស')+VR('ចំណាត់ថ្នាក់')+rate,
+        spec:semSpec,
+        cell:function(s,r){return semCells(s,r,0,'ឆមាសទី១')}},
+    s2:{r1:'<th class="th-rpt-group g2" colspan="'+(k+8)+'">ឆមាសទី២</th>',
+        r2:'<th class="th-rpt-group" colspan="'+k+'">ពិន្ទុប្រឡងឆមាសទី២</th><th class="th-rpt-group" colspan="4">លទ្ធផលប្រចាំឆមាស</th><th class="th-rpt-group" colspan="4">និទ្ទេសតាមផ្នែក</th>',
+        r3:sub+V('ម.ភាគប្រឡងឆមាស')+V('ម.ភាគប្រចាំខែ')+V('ម.ភាគប្រចាំឆមាស')+VR('ចំណាត់ថ្នាក់')+rate,
+        spec:semSpec,
+        cell:function(s,r){return semCells(s,r,1,'ឆមាសទី២')}},
+    y:{r1:'<th class="th-rpt-group gy" colspan="6">ប្រចាំឆ្នាំ</th><th rowspan="3" class="th-rpt-group"><div class="th-rpt-vert-box"><span class="th-rpt-vert">សម្រេចលទ្ធផល</span></div></th>',
+        r2:'<th class="th-rpt-group" colspan="2">លទ្ធផល</th><th class="th-rpt-group" colspan="4">និទ្ទេសតាមផ្នែក</th>',
+        r3:V('ម.ភាគប្រចាំឆ្នាំ')+VR('ចំណាត់ថ្នាក់')+rate,
+        spec:['5.5','4.8','4.8','9','9','9','6.5'],
+        cell:function(s,r){const y=r.y;return '<td class="k-res">'+f2(y)+'</td><td style="color:#dc2626">'+(y>0?r.ry:'')+'</td>'+rateCells(y)
+          +'<td class="'+(y>0&&y<5?'ann-rep':'ann-up')+'" style="font-weight:bold">'+(y>0?(y>=5?'ឡើង':'ត្រួត'):'')+'</td>'}}
+  };
+  function semCells(s,r,i,per){
+    const sc=cols.map(function(c){const v=parseFloat(((D[per].m[s.id])||{})[c.key]);return '<td>'+fmt(v)+'</td>'}).join('');
+    return sc+'<td>'+f2(r['ex'+i])+'</td><td>'+f2(r['mo'+i])+'</td><td class="k-res">'+f2(r['s'+i])+'</td><td style="color:#dc2626">'+(r['s'+i]>0?r['rs'+i]:'')+'</td>'+rateCells(r['s'+i]);
+  }
+  function makeTable(parts){
+    let th='<tr><th rowspan="3">ល.រ</th><th rowspan="3">គោត្តនាម និងនាម</th><th rowspan="3">ភេទ</th>'+parts.map(x=>PART[x].r1).join('')+'</tr><tr>'+parts.map(x=>PART[x].r2).join('')+'</tr><tr>'+parts.map(x=>PART[x].r3).join('')+'</tr>';
+    let rows='';
+    S.forEach(function(s,idx){
+      const r=R[s.id];
+      rows+='<tr class="srow"><td>'+(idx+1)+'</td><td>'+esc2(s.name)+'</td><td>'+(fem(s)?'ស':'ប')+'</td>'+parts.map(x=>PART[x].cell(s,r)).join('')+'</tr>';
+    });
+    const t=document.createElement('table');t.className='print-report-table ann-rpt';
+    t.dataset.spec=['5','n','5.5'].concat.apply(['5','n','5.5'],parts.map(x=>PART[x].spec)).join(',');
+    t.innerHTML='<thead>'+th+'</thead><tbody>'+rows+'</tbody>';
+    return t;
+  }
+  const old=paper.querySelector('.print-report-table');if(!old)return;
   /* ស្ថិតិខាងក្រោម */
-  const box=function(st,title){
+  const box=function(st){
     return '<div class="ann-st"><div class="ann-r"><span>បញ្ចប់បញ្ជី :</span><b>'+K(st.tot)+' នាក់</b><span>ស្រី</span><b>'+K(st.tf)+' នាក់</b></div>'
      +'<div class="ann-r"><span>មធ្យមភាគសិស្សជាប់ :</span><b>'+K(st.pass)+' នាក់</b><span>ស្រី</span><b>'+K(st.passF)+' នាក់</b><span>ភាគរយជាប់</span><b style="color:#1e3a8a">'+K(st.pp)+'</b></div>'
      +'<div class="ann-r"><span>មធ្យមភាគសិស្សធ្លាក់ :</span><b>'+K(st.fail)+' នាក់</b><span>ស្រី</span><b>'+K(st.failF)+' នាក់</b><span>ភាគរយធ្លាក់</span><b style="color:#dc2626">'+K(st.fp)+'</b></div>'
      +'<div class="ann-dist"><span>សិស្សបានមធ្យមភាគ :</span><table class="ann-cnt">'+st.rng.map(function(x){return '<tr><td>'+K(x[0])+'</td><td>មាន</td><td>'+K(x[1])+'</td><td>នាក់</td><td>ស្រី</td><td>'+K(x[2])+'</td><td>នាក់</td><td>'+K(x[3])+'</td></tr>'}).join('')+'</table></div></div>';
   };
-  const sa=annStats(R,'y',S),up=S.filter(s=>R[s.id].y>=5),down=S.filter(s=>R[s.id].y<5);
+  const up=S.filter(s=>R[s.id].y>=5),down=S.filter(s=>R[s.id].y<5);
   const upF=up.filter(fem).length,downF=down.filter(fem).length,pc=function(n){return S.length?(n/S.length*100).toFixed(2)+'%':'0.00%'};
   const third='<div class="ann-st"><div class="ann-r"><span>សិស្សសរុប</span><b>'+K(S.length)+' នាក់</b><span>ស្រី</span><b>'+K(nF)+' នាក់</b></div>'
     +'<div class="ann-r"><span>សិស្សឡើងថ្នាក់ :</span><b>'+K(up.length)+' នាក់</b><span>ស្រី</span><b>'+K(upF)+' នាក់</b><span>ភាគរយ :</span><b style="color:#1e3a8a">'+K(pc(up.length))+'</b></div>'
     +'<div class="ann-r"><span>សិស្សត្រួតថ្នាក់ :</span><b>'+K(down.length)+' នាក់</b><span>ស្រី</span><b>'+K(downF)+' នាក់</b><span>ភាគរយ :</span><b style="color:#dc2626">'+K(pc(down.length))+'</b></div></div>';
-  const wrap=document.createElement('div');wrap.className='ann-stats';
-  wrap.innerHTML=box(annStats(R,'s0',S))+box(annStats(R,'s1',S))+third;
-  nt.insertAdjacentElement('afterend',wrap);
+  const mkStats=function(html,cols){const w=document.createElement('div');w.className='ann-stats';w.style.gridTemplateColumns='repeat('+cols+',1fr)';w.innerHTML=html;return w};
+  if(window.RPT_SPLIT){
+    const t1=makeTable(['s1']),t2=makeTable(['s2','y']);
+    old.replaceWith(t1);
+    t1.insertAdjacentElement('afterend',mkStats(box(annStats(R,'s0',S)),1));
+    /* ក្បាលផ្នែកទី២ (ក្រដាសថ្មី) */
+    const hd=document.createElement('div');hd.className='ann-part2';
+    hd.innerHTML='<div class="f-moul ann-title">តារាងស្រង់ពិន្ទុប្រចាំឆមាស និងឆ្នាំ <span style="font-size:.8em">(ត)</span></div><div class="ann-lh" style="color:#15803d;margin-top:4px;font-weight:bold">ថ្នាក់ទី '+K(cleanGrade(cls))+' · ឆ្នាំសិក្សា '+K(y0)+' ~ '+K(y0+1)+'</div>';
+    const st1=t1.nextElementSibling;
+    st1.insertAdjacentElement('afterend',hd);hd.insertAdjacentElement('afterend',t2);
+    t2.insertAdjacentElement('afterend',mkStats(box(annStats(R,'s1',S))+third,2));
+  }else{
+    const nt=makeTable(['s1','s2','y']);
+    old.replaceWith(nt);
+    nt.insertAdjacentElement('afterend',mkStats(box(annStats(R,'s0',S))+box(annStats(R,'s1',S))+third,3));
+  }
 }
 async function openAnnualScoreReport(){
   if(!displayedStudents.length){try{showToast('មិនមានទិន្នន័យសិស្ស',true)}catch(e){}return}
   try{window.RPT_ANNUAL_DATA=await loadAnnualScoreData()}catch(e){try{showToast('❌ ទាញទិន្នន័យប្រចាំឆ្នាំមិនបាន',true)}catch(_){}return}
   window.RPT_ANNUAL=true;openScoreReportModal();
 }
+</script>
+<script>
+/* ✂️ បំបែករបាយការណ៍ប្រចាំឆ្នាំ ជា ២ ផ្នែក (A4 បញ្ឈរ) */
+window.RPT_SPLIT=false;
+function syncSplitBtn(){var b=document.getElementById('btnSplit');if(!b)return;if(!window.RPT_ANNUAL&&window.RPT_SPLIT){window.RPT_SPLIT=false;try{PS.orient=window.__prevOrient||'landscape';psChanged()}catch(e){}}b.style.display=window.RPT_ANNUAL?'':'none';
+  b.style.background=window.RPT_SPLIT?'#0369a1':'#0ea5e9';b.querySelector('.lbl').textContent=window.RPT_SPLIT?'បំបែក ២ ផ្នែក ✓':'បំបែក ២ ផ្នែក'}
+function toggleReportSplit(){
+  window.RPT_SPLIT=!window.RPT_SPLIT;
+  try{if(window.RPT_SPLIT){window.__prevOrient=PS.orient;PS.orient='portrait';PS.paper='A4';psChanged&&psChanged()}
+      else{PS.orient=window.__prevOrient||'landscape';psChanged&&psChanged()}}catch(e){}
+  renderScorePrintReport();
+}
+(function(){var f=window.renderScorePrintReport;if(typeof f!=='function')return;
+  window.renderScorePrintReport=function(){var r=f.apply(this,arguments);try{syncSplitBtn()}catch(e){}return r}})();
 </script>
 </body>
 </html>
