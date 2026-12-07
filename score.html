@@ -3723,23 +3723,36 @@ function annualPatchPaper(){
   if(!R){loadAnnualScoreData().then(function(d){window.RPT_ANNUAL_DATA=d;renderScorePrintReport()}).catch(function(e){console.warn(e)});return}
   const tt=paper.querySelectorAll('.rpt-header-banner .f-moul');const t=tt[tt.length-1];
   if(t)t.textContent='តារាងស្រង់ពិន្ទុ ប្រចាំឆ្នាំ';
+  const prev=scoreType;scoreType='semester';let grps,cols;try{grps=groups();cols=allCols()}finally{scoreType=prev}
+  const D=window.RPT_ANNUAL_DATA;
+  const num=function(v){return isNaN(v)?NaN:v};
+  const sv=function(per,sid,key){const v=parseFloat(((D[per].m[sid])||{})[key]);return isNaN(v)?NaN:v};
+  const subj=function(sid,key){const a=sv('ឆមាសទី១',sid,key),b=sv('ឆមាសទី២',sid,key);
+    if(!isNaN(a)&&!isNaN(b))return Math.floor((a+b)/2*100+1e-7)/100;
+    if(!isNaN(a))return a;if(!isNaN(b))return b;return NaN};
+  const fmt=function(v){return isNaN(v)?'':String(Math.round(v*100)/100)};
   const f2=function(v){return v>0?v.toFixed(2):''};
-  let th='<tr><th rowspan="2" style="width:28px;">ល.រ</th><th rowspan="2" style="width:130px;">គោត្តនាម នាម</th><th rowspan="2" style="width:34px;">ភេទ</th>'
-   +'<th class="th-rpt-group" colspan="3">ឆមាសទី១</th><th class="th-rpt-group" colspan="3">ឆមាសទី២</th><th class="th-rpt-group" colspan="4">លទ្ធផលប្រចាំឆ្នាំ</th>'
-   +'<th class="th-rpt-group" rowspan="2" style="width:28px;"><div class="th-rpt-vert-box"><span class="th-rpt-vert">អវត្តមាន</span></div></th></tr><tr>'
-   +'<th>ពិ.ស</th><th>មធ្យម</th><th>ចំ.ថ្នាក់</th><th>ពិ.ស</th><th>មធ្យម</th><th>ចំ.ថ្នាក់</th><th>មធ្យម</th><th>ចំ.ថ្នាក់</th><th>និទ្ទេស</th><th>លទ្ធផល</th></tr>';
+  let th='<tr><th rowspan="2" style="width:28px;">ល.រ</th><th rowspan="2" style="width:130px;">គោត្តនាម នាម</th><th rowspan="2" style="width:34px;">ភេទ</th>';
+  grps.forEach(function(g){
+    if(g.cols.length>1)th+='<th class="th-rpt-group" colspan="'+g.cols.length+'">'+g.label+'</th>';
+    else th+='<th class="th-rpt-group" rowspan="2" style="width:28px;"><div class="th-rpt-vert-box"><span class="th-rpt-vert">'+g.cols[0].label+'</span></div></th>';
+  });
+  th+='<th class="th-rpt-group" colspan="7">លទ្ធផលប្រចាំឆ្នាំ</th><th class="th-rpt-group" rowspan="2" style="width:28px;"><div class="th-rpt-vert-box"><span class="th-rpt-vert">អវត្តមាន</span></div></th></tr><tr>';
+  grps.forEach(function(g){if(g.cols.length>1)g.cols.forEach(function(c){th+='<th style="width:28px;"><div class="th-rpt-vert-box"><span class="th-rpt-vert">'+c.label+'</span></div></th>'})});
+  th+='<th>មធ្យម ឆ.១</th><th>មធ្យម ឆ.២</th><th>ពិ.ស</th><th>មធ្យម</th><th>ចំ.ថ្នាក់</th><th>និទ្ទេស</th><th>លទ្ធផល</th></tr>';
   let rows='';
   displayedStudents.forEach(function(s,idx){
     const r=R[s.id],isF=s.sex==='ស្រី'||s.sex==='F',y=r.y,gr=getGradeBadge(y);
+    let tot=0;const cells=cols.map(function(c){const v=subj(s.id,c.key);if(!isNaN(v))tot+=v;return '<td>'+fmt(v)+'</td>'}).join('');
     rows+='<tr class="srow"><td>'+(idx+1)+'</td><td style="text-align:left;padding-left:6px;font-weight:bold;">'+s.name+'</td><td>'+(isF?'ស្រី':'ប្រុស')+'</td>'
-     +'<td>'+f2(r.t0)+'</td><td style="font-weight:bold;">'+f2(r.a0)+'</td><td>'+(r.a0>0?r.ra0:'')+'</td>'
-     +'<td>'+f2(r.t1)+'</td><td style="font-weight:bold;">'+f2(r.a1)+'</td><td>'+(r.a1>0?r.ra1:'')+'</td>'
+     +cells
+     +'<td>'+f2(r.a0)+'</td><td>'+f2(r.a1)+'</td><td style="font-weight:bold;">'+(tot>0?tot.toFixed(2):'')+'</td>'
      +'<td style="font-weight:bold;">'+f2(y)+'</td><td style="font-weight:bold;color:#dc2626;">'+(y>0?r.ry:'')+'</td>'
      +'<td>'+(y>0?gr.label:'')+'</td><td style="font-weight:bold;color:'+(y>=5?'#16a34a':'#dc2626')+';">'+(y>0?(y>=5?'ជាប់':'ធ្លាក់'):'')+'</td>'
      +'<td style="color:#b91c1c;font-weight:bold;">'+(studentAbsenceData[s.id]||'')+'</td></tr>';
   });
   const old=paper.querySelector('.print-report-table');if(!old)return;
-  const nt=document.createElement('table');nt.className='print-report-table';nt.dataset.leadw='7,n,9';nt.dataset.tailw='11,10,10,10,9';
+  const nt=document.createElement('table');nt.className='print-report-table';nt.dataset.leadw='7,n,9';nt.dataset.tailw='9,9,10,10,9,10,10,7.5';
   nt.innerHTML='<thead>'+th+'</thead><tbody>'+rows+'</tbody>';
   old.replaceWith(nt);
 }
