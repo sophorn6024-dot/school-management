@@ -1399,13 +1399,21 @@ function qrStampLogo(box){
 /* tablet: បង្ហាញ tab ទាំងអស់ក្នុងរបារខាងក្រោម */
 .m-nav-extra{display:none!important}
 .mx-e{font-size:23px;line-height:1;display:block}
+.mx-av{width:26px;height:26px;border-radius:50%;background:#059669;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;overflow:hidden}.mx-av img{width:100%;height:100%;object-fit:cover}
 @media (min-width:560px) and (max-width:768px){
   .mobile-bottom-nav{width:min(calc(100% - 24px),46rem)}
   .m-nav-extra{display:flex!important}
+  #mNavMenu{display:none!important}
   .m-nav-item{font-size:10.5px}
   .mnav-lbl{max-width:100%;white-space:normal;text-align:center;font-size:10px;line-height:1.15;overflow:visible}
-  .m-nav-item{gap:2px}.mnav-ico,.mnav-ico .ico3{width:24px;height:24px}.mx-e{font-size:20px}
+  .m-nav-item{gap:2px}.mnav-ico,.mnav-ico .ico3{width:24px;height:24px}.mx-e{font-size:20px}.mx-av{width:24px;height:24px}
 }
+</style>
+<style id="dcCenter">
+/* ប្រតិទិន: បង្ហាញចំកណ្ដាលអេក្រង់ */
+.dc-modal{align-items:center!important;justify-content:center!important;padding:16px;box-sizing:border-box}
+.dc-sheet{border-radius:26px!important;max-height:calc(100dvh - 32px)!important;padding:16px 14px 18px!important;animation:dcPop .3s cubic-bezier(.2,.9,.3,1.15) both!important}
+@keyframes dcPop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
 </style>
 </head>
 <body>
@@ -1717,6 +1725,8 @@ document.addEventListener('DOMContentLoaded',function(){ var f=document.getEleme
         <div class="m-nav-item m-nav-extra" id="mNavRep" data-pg="reportsHub" onclick="navigate('reportsHub', null)"><span class="mnav-ico"><span class="mx-e">📄</span></span><span class="mnav-lbl">របាយការណ៍</span></div>
         <div class="m-nav-item m-nav-extra" id="mNavSav" onclick="openSavings()"><span class="mnav-ico"><span class="mx-e">💰</span></span><span class="mnav-lbl">ការសន្សំប្រាក់</span></div>
         <div class="m-nav-item m-nav-extra" id="mNavAcc" data-pg="student_accounts" onclick="navigate('student_accounts', null)"><span class="mnav-ico"><span class="mx-e">🎓</span></span><span class="mnav-lbl">គណនីសិស្ស</span></div>
+        <div class="m-nav-item m-nav-extra" id="mNavProf" data-pg="my_profile" onclick="navigate('my_profile', null)"><span class="mnav-ico"><span class="mx-av" id="mNavAv">ស</span></span><span class="mnav-lbl">ប្រវត្តិរូប</span></div>
+        <div class="m-nav-item m-nav-extra" id="mNavTheme" onclick="toggleTheme();syncTabletNav()"><span class="mnav-ico"><span class="mx-e" id="mNavThIco">🌙</span></span><span class="mnav-lbl" id="mNavThLbl">ងងឹត</span></div>
         <div class="m-nav-item" id="mNavMenu" onclick="openSidebarMobile()">
           <span class="mnav-ico"><svg viewBox="0 0 24 24"><path d="M5.5 12h.01M12 12h.01M18.5 12h.01" stroke-width="3.2"/></svg><span class="nav-badge" data-chat-badge></span></span>
           <span class="mnav-lbl">ម៉ឺនុយ</span>
@@ -7892,6 +7902,16 @@ html[data-skin] .sidebar-theme-btn.skin-on{color:#fde68a}
  };
  window.addEventListener('resize',()=>{try{updateMobileNavIndicator()}catch(e){}});
 })();
+</script>
+<script>
+function syncTabletNav(){try{
+ const av=document.getElementById('sidebarAvatar'),t=document.getElementById('mNavAv');
+ if(av&&t&&t.dataset.src!==av.innerHTML){t.innerHTML=av.innerHTML;t.dataset.src=av.innerHTML}
+ const dark=document.documentElement.getAttribute('data-theme')==='dark';
+ const i=document.getElementById('mNavThIco'),l=document.getElementById('mNavThLbl');
+ if(i)i.textContent=dark?'☀️':'🌙';if(l)l.textContent=dark?'ភ្លឺ':'ងងឹត';
+}catch(e){}}
+setInterval(syncTabletNav,1500);setTimeout(syncTabletNav,300);
 </script>
 </body>
 </html>
