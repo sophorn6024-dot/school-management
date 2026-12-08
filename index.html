@@ -3941,6 +3941,12 @@ html[data-skin] body::before{content:"";position:fixed;inset:0;background:var(--
 html[data-skin][data-theme="dark"] body::before{opacity:.07;filter:brightness(1.5)}
 html[data-skin] :is(.card,.panel,.box,.sc2,.stat-card,.tile,.sec,.section-card){background-image:var(--sk-corner)!important;background-repeat:no-repeat!important;background-position:right top!important;background-size:46px 46px!important;box-shadow:0 8px 22px -10px rgba(11,60,90,.28),0 0 0 1px var(--border-subtle)!important}
 html[data-skin] :is(.card,.panel,.box,.sc2,.tile):hover{box-shadow:0 12px 28px -10px rgba(11,60,90,.34),0 0 0 1.5px var(--sk-edge)!important}
+/* 🖨️ ពេលព្រីន៖ ផ្ទៃសសុទ្ធ មិនជាប់ theme/លំនាំ/ជ្រុងតុបតែង */
+@media print{
+html:root:root[data-skin],html:root:root[data-skin] body,html:root:root[data-skin] .main-wrapper,html:root:root[data-theme="dark"],html:root:root[data-theme="dark"] body{background:#fff!important;background-image:none!important}
+html:root:root[data-skin] body::before,html:root:root[data-skin] body::after,html:root:root[data-theme="dark"] body::before{display:none!important;content:none!important;background:none!important}
+html:root:root[data-skin] :is(.card,.panel,.box,.sc2,.stat-card,.tile,.sec,.section-card){background-image:none!important}
+}
 `;
 function injectSkin(d) {
   try {
@@ -7604,6 +7610,12 @@ try { refreshAutoThemeUI(); } catch (e) {}
 @media (min-width:769px){.pwa-btn{bottom:18px}}
 .pwa-ios{position:fixed;inset:0;z-index:100001;background:rgba(8,12,24,.6);display:flex;align-items:flex-end;justify-content:center;padding:18px}
 .pwa-ios div{background:var(--surface-card,#fff);color:var(--text,#0f172a);border-radius:20px;padding:18px 20px;text-align:center;line-height:1.9;max-width:380px;margin-bottom:20px}
+/* 🖨️ ពេលព្រីន៖ ផ្ទៃសសុទ្ធ មិនជាប់ theme/លំនាំ/ជ្រុងតុបតែង */
+@media print{
+html:root:root[data-skin],html:root:root[data-skin] body,html:root:root[data-skin] .main-wrapper,html:root:root[data-theme="dark"],html:root:root[data-theme="dark"] body{background:#fff!important;background-image:none!important}
+html:root:root[data-skin] body::before,html:root:root[data-skin] body::after,html:root:root[data-theme="dark"] body::before{display:none!important;content:none!important;background:none!important}
+html:root:root[data-skin] :is(.card,.panel,.box,.sc2,.stat-card,.tile,.sec,.section-card){background-image:none!important}
+}
 </style>
 <script>
 (function(){
