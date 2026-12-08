@@ -2485,24 +2485,40 @@ function kitStamp(){
 function kitSig(){return PROFILE_SIG?'<img class="kit-sig" alt="" src="'+PROFILE_SIG+'" style="height:16mm!important;width:auto!important;max-width:55mm!important;max-height:none!important;object-fit:contain;display:block;margin:0 auto">':''}
 function kitDirName(){return STAMP_META?'':(((PROF&&PROF.director_name)||'').trim())}
 async function loadKit(done){
-  try{
-    let pw='';try{pw=localStorage.getItem('krou_pw')||''}catch(e){}
-    if(!sb||!CURRENT_USER||!CURRENT_USER.username||!pw)return;
-    const a={p_u:CURRENT_USER.username,p_p:pw};
-    const [pr,sc]=await Promise.all([sb.rpc('staff_my_profile_get',a),sb.rpc('staff_school_get',a)]);
-    PROFILE_SIG=(pr.data&&pr.data.signature_url)||'';
-    const sd=sc.data;
-    if(sd&&sd.ok){
-      PROF=sd.data||{};
-      if(sd.stamp_url){
-        const m=PROF.stamp_circle&&PROF.stamp_circle.d?Object.assign({},PROF.stamp_circle,{url:sd.stamp_url}):await analyzeStamp(sd.stamp_url);
-        if(m)STAMP_META=m;
+  /* ទាញព័ត៌មានសាលា ត្រា និងហត្ថលេខា ដូចទំព័រ "ប្រវត្តិរូបរបស់ខ្ញុំ" (my_profile) */
+  const fin=()=>{try{if(done)done()}catch(e){console.warn('kit-apply',e)}};
+  let pw='';try{pw=localStorage.getItem('krou_pw')||''}catch(e){}
+  if(!sb||!CURRENT_USER||!CURRENT_USER.username||!pw){fin();return}
+  const a={p_u:CURRENT_USER.username,p_p:pw};
+  const call=async fn=>{
+    try{
+      const r=await sb.rpc(fn,a);
+      if(r.error){console.warn(fn,r.error.message||r.error);return null}
+      if(r.data&&r.data.error){
+        if(r.data.error==='auth'){try{localStorage.removeItem('krou_pw')}catch(e){}}
+        console.warn(fn,r.data.error);return null
       }
+      return r.data||null;
+    }catch(e){console.warn(fn,e);return null}
+  };
+  const [pr,sd]=await Promise.all([call('staff_my_profile_get'),call('staff_school_get')]);
+  /* ហត្ថលេខាគ្រូ */
+  PROFILE_SIG=(pr&&pr.signature_url)||'';
+  /* ព័ត៌មានសាលា + ត្រា (មិនត្រូវការ field "ok" ទេ ដូចទំព័រ my_profile) */
+  if(sd){
+    PROF=sd.data||{};
+    const stampUrl=sd.stamp_url||'';
+    if(stampUrl){
+      let sc=PROF.stamp_circle;
+      if(typeof sc==='string'){try{sc=JSON.parse(sc)}catch(e){sc=null}}
+      let m=null;
+      if(sc&&sc.d)m=Object.assign({},sc,{url:stampUrl});
+      else{try{m=await analyzeStamp(stampUrl)}catch(e){m=null}}
+      if(m)STAMP_META=m;
     }
-    if(done)done();
-  }catch(e){console.warn('kit',e)}
+  }
+  fin();
 }
-
 
 function applyKit(){
   const g=id=>document.getElementById(id);
