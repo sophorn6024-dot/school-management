@@ -532,8 +532,12 @@
     .att-part2 { break-before: page; page-break-before: always; }
     .att-s2 .print-table { margin-top: 0 !important; }
     .print-table.att-split thead th { padding-top: 0; padding-bottom: 0; line-height: 1.15; }
-    .print-table.att-split thead tr:first-child th:not([rowspan]) { height: 6.5mm; }
-    .print-table.att-split thead tr:nth-child(2) th { height: 5.5mm; }
+    .print-table.att-split thead tr:first-child th:not([rowspan]) { height: 7mm; }
+    .print-table.att-split thead tr:nth-child(2) th { height: 6mm; }
+    /* 🔠 អក្សរ ១២pt (១៦px) ពេលបំបែក */
+    .print-table.att-split th, .print-table.att-split td { font-size: calc(16px * var(--attfs, 1)) !important; }
+    .print-table.att-split .vertical-sun-text { font-size: calc(14px * var(--attfs, 1)) !important; }
+    .att-sheet .att-sum, .att-sheet .att-sum span, .att-sheet .att-sum strong, .att-top > div:nth-child(2) { font-size: calc(16px * var(--attfs, 1)) !important; }
     .footer-row-1 { flex-wrap: wrap !important; row-gap: 2px; }
     .report-summary-footer, .rpt-sign, .rpt-header-banner { break-inside: avoid; page-break-inside: avoid; }
     .print-table td.unmerged { overflow: visible; }
@@ -3944,7 +3948,7 @@ exports.default = {
         var html;
         if (window.RPT_SPLIT && daysCount >= 20) {
           /* ✂️ បំបែក ២ ផ្នែក៖ សន្លឹក១ = ឈ្មោះ + ថ្ងៃដើមខែ + ត្រានាយក ; សន្លឹក២ = ថ្ងៃចុងខែ + សរុប + ហត្ថលេខាគ្រូ */
-          var U = 210 - 2 * PS.margin, leadMm = 15 + ((PS.nameW != null) ? PS.nameW : 42), tailMm = 24;
+          var U = 210 - 2 * PS.margin, leadMm = 15 + ((PS.nameW != null) ? PS.nameW : 48), tailMm = 24;
           var dw0 = (2 * U - leadMm - tailMm) / daysCount;
           var K = Math.round((U - leadMm) / dw0);
           K = Math.max(8, Math.min(daysCount - 8, K));
@@ -4433,6 +4437,7 @@ exports.default = {
       var d = paperDims(), W = d[0], H = d[1], m = PS.margin;
       var usable = W - 2 * m, printableH = H - 2 * m;
 
+      paper.style.setProperty('--attfs', PS.font / 100);
       /* ១. ទំហំអក្សរ (អានទំហំដើមមុន រួចសរសេរម្តង — ជៀសវាងគណនាជាន់គ្នា) */
       var els = paper.querySelectorAll('*');
       var scale = PS.font / 100;
@@ -4469,47 +4474,22 @@ exports.default = {
       /* ៣. កម្ពស់ជួរ */
       var srows = table.querySelectorAll('tr.srow');
       if (isSplit) {
+        /* អក្សរ ១២pt (១៦px) ទាំងតារាង → ជួរខ្ពស់ → តារាងហូរទៅសន្លឹកទី២ ដូចគំរូ PDF (រក្សាកម្ពស់ជួរស្មើគ្នាទាំងពីរភាគ ដើម្បីបំបែកត្រង់ជួរតែមួយ) */
         var s1 = paper.querySelector('.att-s1'), s2 = paper.querySelector('.att-s2'), sp = paper.querySelector('.att-spacer');
         sp.style.height = Math.max(0, splitTabs[0].offsetTop - s1.offsetTop) + 'px';
-        s1.style.minHeight = (printableH - 8) + 'mm';
-        var extras = paper.querySelectorAll('.att-top, .att-sum');
-        extras.forEach(function(e) { e.style.zoom = ''; });
         var rowsAll = paper.querySelectorAll('.print-table tr.srow, .print-table tr.frow');
-        var nRows = srows.length + 2;
-        var setRH = function(v) { splitTabs.forEach(function(t) { t.classList.add('rh-custom'); }); rowsAll.forEach(function(r) { r.style.height = v + 'mm'; }); };
-        PSAUTO.rowH = 6;
-        var fitsOk = function() { return Math.max(s1.offsetHeight, s2.offsetHeight) / PX <= (printableH - 6) + 0.2; };
-        var tblEls = paper.querySelectorAll('.print-table *');
-        var setFz = function(f) {
-          tblEls.forEach(function(el) {
-            if (el.dataset.fs0 === undefined || el.tagName === 'COL' || el.tagName === 'COLGROUP') return;
-            el.style.fontSize = (parseFloat(el.dataset.fs0) * scale * f) + 'px';
-          });
-        };
-        var fz = 1, rh = 6;
-        for (;;) {
-          rh = (PS.rowH != null) ? PS.rowH : 6;
-          setRH(rh);
-          if (PS.rowH == null) {
-            var minRh = Math.max(2.8, 3.2 * fz);
-            for (var it = 0; it < 10; it++) {
-              var over = Math.max(s1.offsetHeight, s2.offsetHeight) / PX - (printableH - 6);
-              if (over <= 0.2 || rh <= minRh) break;
-              rh = Math.max(minRh, rh - over / nRows - 0.03);
-              setRH(rh);
-            }
-          }
-          /* ជួរតូចបំផុតហើយនៅតែលើស → បង្រួមអក្សរក្នុងតារាង */
-          if (fitsOk() || PS.rowH != null || fz <= 0.9) break;
-          fz -= 0.05; setFz(fz);
-        }
-        /* នៅតែលើស → បង្រួមតែក្បាល/សង្ខេប (ត្រា និងហត្ថលេខារក្សាទំហំដើម) */
-        var zm = 1;
-        while (zm > 0.85 && !fitsOk()) {
-          zm -= 0.05;
-          extras.forEach(function(e) { e.style.zoom = zm; });
-          sp.style.height = Math.max(0, splitTabs[0].offsetTop - s1.offsetTop) + 'px';
-        }
+        /* ក្រឡា rowspan (អាទិត្យ/ថ្ងៃឈប់) រារាំងការហូរទៅសន្លឹកបន្ទាប់ → បំបែកជាក្រឡាក្នុងជួរនីមួយៗ */
+        splitTabs.forEach(function(t) { unmergeRows(t); });
+        var rhS = (PS.rowH != null) ? PS.rowH : 7;
+        splitTabs.forEach(function(t) { t.classList.add('rh-custom'); });
+        rowsAll.forEach(function(r) { r.style.height = rhS + 'mm'; });
+        PSAUTO.rowH = 7;
+        var pgPx = printableH * PX;
+        var pages1 = Math.max(1, Math.ceil((s1.offsetHeight - 2) / pgPx));
+        s1.style.minHeight = (pages1 * printableH - 2) + 'mm';
+        sp.style.height = Math.max(0, splitTabs[0].offsetTop - s1.offsetTop) + 'px';
+        PS._pages1 = pages1;
+        PS._pages2 = Math.max(1, Math.ceil((s2.offsetHeight - 2) / pgPx));
       } else {
         table.classList.remove('rh-custom');
         srows.forEach(function(r) { r.style.height = ''; });
@@ -4526,7 +4506,7 @@ exports.default = {
       /* ៥. គណនាចំនួនសន្លឹក + បន្ទាត់ចែកសន្លឹក */
       Array.prototype.forEach.call(paper.querySelectorAll('.page-guide'), function(g) { g.remove(); });
       var marginPx = m * PX, printablePx = printableH * PX;
-      var sheets = isSplit ? 2 : calcSheets(paper, m, printableH);
+      var sheets = isSplit ? (PS._pages1 + PS._pages2) : calcSheets(paper, m, printableH);
       if (sheets > 1 && !isSplit) {
         unmergeRows(table);
         fitPaper();
@@ -4536,7 +4516,7 @@ exports.default = {
       for (var k = 1; k < sheets; k++) {
         var g = document.createElement('div');
         g.className = 'page-guide';
-        g.style.top = isSplit ? (paper.querySelector('.att-s2').offsetTop + 'px') : ((marginPx + k * printablePx) + 'px');
+        g.style.top = isSplit ? (k < PS._pages1 ? (marginPx + k * printablePx) : (paper.querySelector('.att-s2').offsetTop + (k - PS._pages1) * printablePx)) + 'px' : ((marginPx + k * printablePx) + 'px');
         g.innerHTML = '<span>សន្លឹកទី' + toKhmerNum(k + 1) + '</span>';
         paper.appendChild(g);
       }
@@ -4544,8 +4524,7 @@ exports.default = {
       var pr = paper.getBoundingClientRect();
       var limit = (marginPx + printablePx) * curScale + 0.5;
       var rowsFirst = 0;
-      if (isSplit) rowsFirst = srows.length;
-      else srows.forEach(function(r) { if (r.getBoundingClientRect().bottom - pr.top <= limit) rowsFirst++; });
+      srows.forEach(function(r) { if (r.getBoundingClientRect().bottom - pr.top <= limit) rowsFirst++; });
 
       PS._sheets = sheets;
       PS._rowsFirst = rowsFirst;
