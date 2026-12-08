@@ -1415,6 +1415,21 @@ function qrStampLogo(box){
 .dc-sheet{border-radius:26px!important;max-height:calc(100dvh - 32px)!important;padding:16px 14px 18px!important;animation:dcPop .3s cubic-bezier(.2,.9,.3,1.15) both!important}
 @keyframes dcPop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
 </style>
+<style id="angkorPhotoSkin">
+/* Theme អង្គរវត្ត៖ រូបថតពិតពេលថ្ងៃរះ (CC0) */
+html[data-skin="angkor"] body::before{
+  background-image:linear-gradient(rgba(255,248,235,.42),rgba(255,248,235,.42)),url("https://upload.wikimedia.org/wikipedia/commons/6/64/Angkor_Wat_in_Cambodia.jpg")!important;
+  background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;
+  opacity:.42!important;filter:none!important;
+}
+html[data-skin="angkor"][data-theme="dark"] body::before{
+  background-image:linear-gradient(rgba(24,15,9,.58),rgba(24,15,9,.58)),url("https://upload.wikimedia.org/wikipedia/commons/6/64/Angkor_Wat_in_Cambodia.jpg")!important;
+  background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;
+  opacity:.48!important;filter:none!important;
+}
+@media(max-width:700px){html[data-skin="angkor"] body::before,html[data-skin="angkor"][data-theme="dark"] body::before{background-position:48% center!important}}
+@media print{html[data-skin="angkor"] body::before{display:none!important}}
+</style>
 </head>
 <body>
 <script>
@@ -3947,6 +3962,9 @@ html[data-skin="royal"]{--card:rgba(255,255,255,.92);--bg2:#f3ecff;--elev:#efe6f
 html[data-skin="royal"][data-theme="dark"]{--card:#27184a;--bg2:#1b1032;--elev:#30205c;--surface-card:#27184a}
 html[data-skin="angkor"]{--card:rgba(255,255,255,.92);--bg2:#fff3df;--elev:#ffecd0;--surface-card:#ffffff}
 html[data-skin="angkor"][data-theme="dark"]{--card:#35231a;--bg2:#241711;--elev:#432c20;--surface-card:#35231a}
+html[data-skin="angkor"] body::before{background-image:linear-gradient(rgba(255,248,235,.42),rgba(255,248,235,.42)),url("https://upload.wikimedia.org/wikipedia/commons/6/64/Angkor_Wat_in_Cambodia.jpg");background-size:cover;background-position:center center;background-repeat:no-repeat;opacity:.42;filter:none}
+html[data-skin="angkor"][data-theme="dark"] body::before{background-image:linear-gradient(rgba(24,15,9,.58),rgba(24,15,9,.58)),url("https://upload.wikimedia.org/wikipedia/commons/6/64/Angkor_Wat_in_Cambodia.jpg");background-size:cover;background-position:center center;background-repeat:no-repeat;opacity:.48;filter:none}
+@media(max-width:700px){html[data-skin="angkor"] body::before,html[data-skin="angkor"][data-theme="dark"] body::before{background-position:48% center}}
 html[data-skin]{background:var(--sk-main)!important;background-attachment:fixed!important}
 html[data-skin] body{background:transparent!important;position:relative}
 html[data-skin] body::before{content:"";position:fixed;inset:0;background:var(--sk-pat) 0 0/74px 74px;opacity:.15;pointer-events:none;z-index:-1}
