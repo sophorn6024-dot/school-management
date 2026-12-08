@@ -462,7 +462,8 @@
         width: 100% !important; min-height: 0 !important; padding: 0 !important; box-shadow: none !important;
         transform: none !important; border-radius: 0 !important;
       }
-      html:root:root:root { background: #fff !important; }
+      html:root:root:root, html:root:root:root body { background: #fff !important; background-image: none !important; }
+      html:root:root:root body::before, html:root:root:root body::after { display: none !important; content: none !important; background: none !important; }
       .print-table thead { display: table-header-group; }
       .print-table tr { break-inside: avoid; page-break-inside: avoid; }
       .report-paper-container *:not(.f-moul) { font-family: 'Khmer OS Battambang', 'Battambang', sans-serif !important; }
@@ -3967,7 +3968,7 @@ exports.default = {
           </div>`;
           html = `
           <div class="att-sheet att-s1">
-            ${topHtml}
+            <div class="att-top">${topHtml}</div>
             ${mkTable(1, K, true, false, 'att-split')}
             ${sumA}
             <div class="rpt-sign" style="display:flex; justify-content:flex-start; align-items:flex-start; margin-top:20px; padding:0 20px;">${principalDiv}</div>
@@ -4470,20 +4471,44 @@ exports.default = {
       if (isSplit) {
         var s1 = paper.querySelector('.att-s1'), s2 = paper.querySelector('.att-s2'), sp = paper.querySelector('.att-spacer');
         sp.style.height = Math.max(0, splitTabs[0].offsetTop - s1.offsetTop) + 'px';
-        s1.style.minHeight = (printableH - 2) + 'mm';
+        s1.style.minHeight = (printableH - 8) + 'mm';
+        var extras = paper.querySelectorAll('.att-top, .att-sum, .att-sheet .rpt-sign');
+        extras.forEach(function(e) { e.style.zoom = ''; });
         var rowsAll = paper.querySelectorAll('.print-table tr.srow, .print-table tr.frow');
         var nRows = srows.length + 2;
         var setRH = function(v) { splitTabs.forEach(function(t) { t.classList.add('rh-custom'); }); rowsAll.forEach(function(r) { r.style.height = v + 'mm'; }); };
         PSAUTO.rowH = 6;
-        var rh = (PS.rowH != null) ? PS.rowH : 6;
-        setRH(rh);
-        if (PS.rowH == null) {
-          for (var it = 0; it < 8; it++) {
-            var over = Math.max(s1.offsetHeight, s2.offsetHeight) / PX - (printableH - 2);
-            if (over <= 0.2 || rh <= 3.2) break;
-            rh = Math.max(3.2, rh - over / nRows - 0.03);
-            setRH(rh);
+        var fitsOk = function() { return Math.max(s1.offsetHeight, s2.offsetHeight) / PX <= (printableH - 6) + 0.2; };
+        var tblEls = paper.querySelectorAll('.print-table *');
+        var setFz = function(f) {
+          tblEls.forEach(function(el) {
+            if (el.dataset.fs0 === undefined || el.tagName === 'COL' || el.tagName === 'COLGROUP') return;
+            el.style.fontSize = (parseFloat(el.dataset.fs0) * scale * f) + 'px';
+          });
+        };
+        var fz = 1, rh = 6;
+        for (;;) {
+          rh = (PS.rowH != null) ? PS.rowH : 6;
+          setRH(rh);
+          if (PS.rowH == null) {
+            var minRh = Math.max(2.2, 3.2 * fz);
+            for (var it = 0; it < 10; it++) {
+              var over = Math.max(s1.offsetHeight, s2.offsetHeight) / PX - (printableH - 6);
+              if (over <= 0.2 || rh <= minRh) break;
+              rh = Math.max(minRh, rh - over / nRows - 0.03);
+              setRH(rh);
+            }
           }
+          /* ជួរតូចបំផុតហើយនៅតែលើស → បង្រួមអក្សរក្នុងតារាង */
+          if (fitsOk() || PS.rowH != null || fz <= 0.65) break;
+          fz -= 0.05; setFz(fz);
+        }
+        /* នៅតែលើស → បង្រួមក្បាល/សង្ខេប/ហត្ថលេខា */
+        var zm = 1;
+        while (zm > 0.6 && !fitsOk()) {
+          zm -= 0.05;
+          extras.forEach(function(e) { e.style.zoom = zm; });
+          sp.style.height = Math.max(0, splitTabs[0].offsetTop - s1.offsetTop) + 'px';
         }
       } else {
         table.classList.remove('rh-custom');
