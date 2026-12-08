@@ -85,6 +85,10 @@ body{background:var(--bg);color:var(--text);padding:14px 14px 70px;min-height:10
 .is-portrait.dense .table-roster th,.is-portrait.dense .table-roster td{padding:3px 1.5px}
 .is-portrait.dense .table-roster thead th,.is-portrait.dense .table-roster tbody td{font-size:8.6px}
 .table-roster td.l{text-align:left;padding-left:6px}
+/* ⚙️ ទំហំអក្សរ/កម្ពស់ជួរតាមការកំណត់ក្រដាស (មុននេះ font-size px ថេរក្នុងក្រឡា មិនតាម %) */
+.report-paper .table-roster thead th{font-size:calc(10.5px*var(--ps-fs,1))!important}
+.report-paper .table-roster tbody td{font-size:calc(10.5px*var(--ps-fs,1))!important;padding-top:0!important;padding-bottom:0!important;line-height:1.25!important}
+.report-paper.is-portrait.dense .table-roster thead th,.report-paper.is-portrait.dense .table-roster tbody td{font-size:calc(8.6px*var(--ps-fs,1))!important}
 .table-roster{width:100%;border-collapse:collapse;text-align:center;margin-bottom:16px;border:1px solid #000;font-size:10.5px}
 .table-roster th,.table-roster td{border:1px solid #000;padding:5px 3px;vertical-align:middle;white-space:nowrap}
 .table-roster thead th{background:#f1f5f9;font-weight:700;font-size:10.5px}
@@ -1381,13 +1385,15 @@ function applyPsStyles() {
   paper.style.minHeight = `${h}mm`;
   paper.style.padding = `${PS.margin}mm`;
   paper.style.fontSize = `${(11 * PS.font) / 100}px`;
+  paper.style.setProperty('--ps-fs', PS.font / 100);
   paper.classList.toggle('is-portrait', !isL);
   paper.classList.toggle('dense', document.querySelectorAll('#rosterTable thead th').length > 8);
   /* បញ្ឈរ៖ ប្រើទទឹងជួរតាម % ដើម្បីតារាងមិនហួសក្រដាស · ផ្តេក៖ px */
   const ths = [...document.querySelectorAll('#rosterTable thead th')];
   let tot = 0; ths.forEach(th => { tot += parseFloat(th.dataset.wp) || 60; });
   ths.forEach(th => { th.style.width = isL ? `${parseFloat(th.dataset.w) || 60}px` : `${((parseFloat(th.dataset.wp) || 60) / tot * 100).toFixed(2)}%`; });
-  document.querySelectorAll('.table-roster tr').forEach(r => { r.style.height = `${PS.rowH}mm`; });
+  document.querySelectorAll('.table-roster thead tr').forEach(r => { r.style.height = ''; });
+  document.querySelectorAll('.table-roster tbody tr').forEach(r => { r.style.height = `${PS.rowH}mm`; });
   /* ✅ ឱ្យការព្រីនប្រើទំហំ/ទិស/រឹមក្រដាសតាមការកំណត់ (មុននេះ browser ប្រើតម្លៃលំនាំដើម) */
   let pg = document.getElementById('psPageRule');
   if (!pg) { pg = document.createElement('style'); pg.id = 'psPageRule'; document.head.appendChild(pg); }
