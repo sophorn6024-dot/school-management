@@ -4472,7 +4472,7 @@ exports.default = {
         var s1 = paper.querySelector('.att-s1'), s2 = paper.querySelector('.att-s2'), sp = paper.querySelector('.att-spacer');
         sp.style.height = Math.max(0, splitTabs[0].offsetTop - s1.offsetTop) + 'px';
         s1.style.minHeight = (printableH - 8) + 'mm';
-        var extras = paper.querySelectorAll('.att-top, .att-sum, .att-sheet .rpt-sign');
+        var extras = paper.querySelectorAll('.att-top, .att-sum');
         extras.forEach(function(e) { e.style.zoom = ''; });
         var rowsAll = paper.querySelectorAll('.print-table tr.srow, .print-table tr.frow');
         var nRows = srows.length + 2;
@@ -4500,10 +4500,10 @@ exports.default = {
             }
           }
           /* ជួរតូចបំផុតហើយនៅតែលើស → បង្រួមអក្សរក្នុងតារាង */
-          if (fitsOk() || PS.rowH != null || fz <= 0.65) break;
+          if (fitsOk() || PS.rowH != null || fz <= 0.55) break;
           fz -= 0.05; setFz(fz);
         }
-        /* នៅតែលើស → បង្រួមក្បាល/សង្ខេប/ហត្ថលេខា */
+        /* នៅតែលើស → បង្រួមតែក្បាល/សង្ខេប (ត្រា និងហត្ថលេខារក្សាទំហំដើម) */
         var zm = 1;
         while (zm > 0.6 && !fitsOk()) {
           zm -= 0.05;
