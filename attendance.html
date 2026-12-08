@@ -533,10 +533,6 @@
     .print-table.att-split thead th { padding-top: 0; padding-bottom: 0; line-height: 1.15; }
     .print-table.att-split thead tr:first-child th:not([rowspan]) { height: 6.5mm; }
     .print-table.att-split thead tr:nth-child(2) th { height: 5.5mm; }
-    .att-signone { display: flex !important; justify-content: center !important; align-items: flex-start !important; margin-top: 6mm !important; padding: 0 !important; }
-    .att-signone > div { min-width: 0 !important; margin-top: 0 !important; padding: 0 !important; text-align: center; }
-    .att-signone [style*="padding-left:70px"] { padding-left: 0 !important; }
-    .att-signone .clean-lunar-input { min-width: 0 !important; }
     .footer-row-1 { flex-wrap: wrap !important; row-gap: 2px; }
     .report-summary-footer, .rpt-sign, .rpt-header-banner { break-inside: avoid; page-break-inside: avoid; }
     .print-table td.unmerged { overflow: visible; }
@@ -602,6 +598,15 @@
       .viewer-top-bar { padding: 8px 10px; }
       .viewer-top-bar .tab-pill-btn { padding: 8px 12px; }
       .viewer-top-bar .lbl { display: none; }
+      /* 🧰 toolbar ទូរស័ព្ទ៖ ជួរទី១ = ត្រឡប់ក្រោយ + ជ្រើសខែ/ថ្នាក់ ; ជួរទី២ = ប៊ូតុងស្មើគ្នា */
+      .viewer-top-bar { display: grid !important; grid-template-columns: repeat(8, 1fr); gap: 8px; padding: 10px; border-radius: 18px; }
+      .viewer-top-bar .vt-group { display: contents; }
+      .viewer-top-bar .tab-pill-btn { justify-content: center; align-items: center; height: 42px; padding: 0 4px; min-width: 0; border-radius: 12px; gap: 4px; font-size: 12px; order: 3; }
+      .viewer-top-bar > .tab-pill-btn:first-child { order: 0; grid-column: span 1; }
+      .viewer-top-bar .vt-date { grid-column: span 2; }
+      .viewer-top-bar .only-month { order: 1; grid-column: span 4; width: 100%; min-width: 0; height: 42px; border-radius: 12px; }
+      .viewer-top-bar #rptClassPick { order: 2; grid-column: span 3; }
+      .viewer-top-bar:not(:has(#rptClassPick)) .only-month { grid-column: span 7; }
       #reportViewerModal { padding: 8px 8px 30px; }
       .ps-backdrop.show { background: rgba(0,0,0,.55); }
       .ps-panel {
@@ -3944,20 +3949,20 @@ exports.default = {
           K = Math.max(8, Math.min(daysCount - 8, K));
           var sumA = `
           <div class="report-summary-footer att-sum">
-            <div class="footer-row-1">
+            <div class="footer-row-1" style="justify-content:flex-start; gap:10mm;">
               <span>បញ្ឈប់បញ្ជីសិស្សត្រឹម &nbsp;&nbsp;<strong>${totalStudents} នាក់/ ស្រី ${femaleCount} នាក់</strong></span>
               <span>ចំនួនពេលដែលសិស្សត្រូវមករៀន &nbsp;<strong>${totalSlots}</strong></span>
+            </div>
+            <div class="footer-row-2">
+              បញ្ឈប់បញ្ជីក្នុងខែនេះនូវ ចំនួន &nbsp;<strong>${actualSchoolDays} ពេល</strong>
             </div>
           </div>`;
           var sumB = `
           <div class="report-summary-footer att-sum">
-            <div class="footer-row-1">
+            <div class="footer-row-1" style="justify-content:flex-end; gap:8mm;">
               <span>ចំនួនពេលអវត្តមាន &nbsp;<strong>${totalAbsenceTimes}</strong></span>
               <span>ចំនួនពេលដែលសិស្សត្រូវមករៀនពិតប្រាកដ &nbsp;<strong>${actualPresentTimes}</strong></span>
               <span>ភាគរយអវត្តមាន &nbsp;<strong>${percentAbsentComma}%</strong></span>
-            </div>
-            <div class="footer-row-2">
-              បញ្ឈប់បញ្ជីក្នុងខែនេះនូវ ចំនួន &nbsp;<strong>${actualSchoolDays} ពេល</strong>
             </div>
           </div>`;
           html = `
@@ -3965,13 +3970,13 @@ exports.default = {
             ${topHtml}
             ${mkTable(1, K, true, false, 'att-split')}
             ${sumA}
-            <div class="rpt-sign att-signone">${principalDiv}</div>
+            <div class="rpt-sign" style="display:flex; justify-content:flex-start; align-items:flex-start; margin-top:20px; padding:0 20px;">${principalDiv}</div>
           </div>
           <div class="att-sheet att-s2 att-part2">
             <div class="att-spacer"></div>
             ${mkTable(K + 1, daysCount, false, true, 'att-split')}
             ${sumB}
-            <div class="rpt-sign att-signone">${teacherDiv}</div>
+            <div class="rpt-sign" style="display:flex; justify-content:flex-end; align-items:flex-start; margin-top:20px; padding:0 20px;">${teacherDiv}</div>
           </div>`;
         } else {
           html = topHtml + mkTable(1, daysCount, true, true, '') + summaryHtml + `
@@ -4341,7 +4346,7 @@ exports.default = {
       var leadSpec = (lw === undefined) ? ['7', 'n', '8'] : (lw === '' ? [] : String(lw).split(','));
       var nameIdx = leadSpec.indexOf('n');
       var tail = parseInt(table.dataset.tail === undefined ? '3' : table.dataset.tail, 10) || 0;
-      var tailW = 8;
+      var tailW = 8 + (window.__xTail || 0);
       var lead = leadSpec.length;
       var nData = Math.max(1, total - lead - tail);
 
@@ -4349,7 +4354,7 @@ exports.default = {
       leadSpec.forEach(function(w) { if (w !== 'n') fixed += parseFloat(w); });
 
       var nameAuto = nameIdx >= 0 ? measureNameMm(table, nameIdx) : 0;
-      var nameW = nameIdx < 0 ? 0 : ((PS.nameW != null) ? PS.nameW : nameAuto);
+      var nameW = nameIdx < 0 ? 0 : ((PS.nameW != null) ? PS.nameW : nameAuto) + (window.__xName || 0);
       var dataAuto = (usableMm - fixed - nameW - tail * tailW) / nData;
       if (dataAuto < 2) dataAuto = 2;
       var dataW = (PS.colW != null) ? Math.min(PS.colW, dataAuto) : dataAuto;
@@ -4448,6 +4453,13 @@ exports.default = {
         var a1 = buildColgroup(splitTabs[0], usable), a2 = buildColgroup(splitTabs[1], usable);
         window.__forceDW = Math.min(a1, a2);
         buildColgroup(splitTabs[0], usable); buildColgroup(splitTabs[1], usable);
+        /* ចែកទទឹងដែលសល់ → តារាងទាំងពីរពេញទទឹងស្មើគ្នា (ផ្គុំគ្នាស្អាតដូចតារាងតែមួយ) */
+        var w1 = parseFloat(splitTabs[0].style.width), w2 = parseFloat(splitTabs[1].style.width);
+        window.__xName = Math.max(0, usable - w1); window.__xTail = 0;
+        buildColgroup(splitTabs[0], usable);
+        window.__xName = 0; window.__xTail = Math.max(0, usable - w2) / 3;
+        buildColgroup(splitTabs[1], usable);
+        window.__xName = 0; window.__xTail = 0;
         window.__forceDW = null;
       } else {
         buildColgroup(table, usable);
