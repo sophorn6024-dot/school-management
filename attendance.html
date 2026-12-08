@@ -532,7 +532,7 @@
     .att-spacer { display: flex; align-items: flex-end; justify-content: flex-end; box-sizing: border-box; padding-bottom: 3mm; }
     .att-spacer .att-count, .att-spacer .att-count strong { font-size: calc(16px * var(--attfs, 1)) !important; white-space: nowrap; }
     .print-table.att-split th { white-space: normal; }
-    .print-table.att-split td.att-remark { text-align: left; padding-left: 2px; }
+    .print-table td.att-remark { text-align: left; padding-left: 2px; }
     .att-part2 { break-before: page; page-break-before: always; }
     .att-s2 .print-table { margin-top: 0 !important; }
     .print-table.att-split thead th { padding-top: 0; padding-bottom: 0; line-height: 1.15; }
@@ -3873,7 +3873,7 @@ exports.default = {
         /* 🔧 សង់តារាងពីថ្ងៃ from→to (lead = ល.រ/ឈ្មោះ/ភេទ, tail = ច្ប/អច្ប/សរុប) */
         var mkTable = function(from, to, lead, tail, cls) {
           var h1 = '', h2 = '', foT = '', foF = '', body = '';
-          var rem = !!(tail && cls === 'att-split');   /* ផ្នែកទី២ ពេលបំបែក → មានជួរ សេចក្ដីផ្សេងៗ */
+          var rem = !!tail;   /* ជួរ សេចក្ដីផ្សេងៗ ក្នុងគ្រប់ទម្រង់ (ធម្មតា + ផ្នែកទី២ ពេលបំបែក) */
           for (var d = from; d <= to; d++) { h1 += thD[d]; h2 += thW[d]; foT += tdT[d]; foF += tdF[d]; }
           srowData.forEach(function(r) {
             var dc = '';
@@ -3883,7 +3883,7 @@ exports.default = {
           var tTot = `<td>${totalAllPerm}</td><td>${totalAllAbs}</td><td>${totalAllPerm + totalAllAbs}</td>`;
           var tFem = `<td>${totalFemalePerm}</td><td>${totalFemaleAbs}</td><td>${totalFemalePerm + totalFemaleAbs}</td>`;
           return `
-          <table class="print-table${cls ? ' ' + cls : ''}" data-leadw="${lead ? '7,n,8' : ''}" data-tail="${tail ? (rem ? 4 : 3) : 0}"${rem ? ' data-remark="1"' : ''}>
+          <table class="print-table${cls ? ' ' + cls : ''}" data-leadw="${lead ? '7,n,8' : ''}" data-tail="${tail ? (rem ? 4 : 3) : 0}"${rem ? (cls === 'att-split' ? ' data-remark="1"' : ' data-remark="30"') : ''}>
             <thead>
               <tr>
                 ${lead ? '<th rowspan="2" style="width:24px;">ល.រ</th><th rowspan="2" style="width:125px;">គោត្តនាម និងនាម</th><th rowspan="2" style="width:28px;">ភេទ</th>' : ''}
@@ -4085,6 +4085,7 @@ exports.default = {
               <td style="font-weight:bold;">${totC}</td>
               <td style="font-weight:bold; color:var(--danger);">${totA}</td>
               <td style="font-weight:bold;">${totC + totA}</td>
+              <td class="att-remark"></td>
             </tr>
           `;
         });
@@ -4099,7 +4100,7 @@ exports.default = {
             <div style="font-size:12px; font-weight:bold;">ឆ្នាំសិក្សា ២០២៦-២០២៧</div>
           </div>
 
-          <table class="print-table" data-leadw="7,11,n,8" data-tail="3">
+          <table class="print-table" data-leadw="7,11,n,8" data-tail="4" data-remark="28">
             <thead>
               <tr>
                 <th rowspan="3" style="width:24px;">ល.រ</th>
@@ -4109,6 +4110,7 @@ exports.default = {
                 <th colspan="14">ឆមាសទី១</th>
                 <th colspan="14">ឆមាសទី២</th>
                 <th colspan="3" rowspan="2">ចំនួនអវត្តមានប្រចាំឆ្នាំ</th>
+                <th rowspan="3">សេចក្ដីផ្សេងៗ</th>
               </tr>
               <tr>
                 ${thS1}<th colspan="2">សរុប</th>
@@ -4357,8 +4359,8 @@ exports.default = {
       var leadSpec = (lw === undefined) ? ['7', 'n', '8'] : (lw === '' ? [] : String(lw).split(','));
       var nameIdx = leadSpec.indexOf('n');
       var tail = parseInt(table.dataset.tail === undefined ? '3' : table.dataset.tail, 10) || 0;
-      var remW = table.dataset.remark ? 34 : 0;
-      var tailW = (remW ? 11 : 8) + (window.__xTail || 0);   /* ជួរ «សេចក្ដីផ្សេងៗ» ទទឹងថេរ */
+      var remW = table.dataset.remark ? (parseFloat(table.dataset.remark) > 1 ? parseFloat(table.dataset.remark) : 34) : 0;
+      var tailW = ((remW && table.classList.contains('att-split')) ? 11 : 8) + (window.__xTail || 0);   /* ជួរ «សេចក្ដីផ្សេងៗ» ទទឹងថេរ */
       var lead = leadSpec.length;
       var nData = Math.max(1, total - lead - tail);
 
