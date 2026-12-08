@@ -531,6 +531,8 @@
     .att-sheet { box-sizing: border-box; }
     .att-spacer { display: flex; align-items: flex-end; justify-content: flex-end; box-sizing: border-box; padding-bottom: 3mm; }
     .att-spacer .att-count, .att-spacer .att-count strong { font-size: calc(16px * var(--attfs, 1)) !important; white-space: nowrap; }
+    .print-table.att-split th { white-space: normal; }
+    .print-table.att-split td.att-remark { text-align: left; padding-left: 2px; }
     .att-part2 { break-before: page; page-break-before: always; }
     .att-s2 .print-table { margin-top: 0 !important; }
     .print-table.att-split thead th { padding-top: 0; padding-bottom: 0; line-height: 1.15; }
@@ -3871,31 +3873,33 @@ exports.default = {
         /* 🔧 សង់តារាងពីថ្ងៃ from→to (lead = ល.រ/ឈ្មោះ/ភេទ, tail = ច្ប/អច្ប/សរុប) */
         var mkTable = function(from, to, lead, tail, cls) {
           var h1 = '', h2 = '', foT = '', foF = '', body = '';
+          var rem = !!(tail && cls === 'att-split');   /* ផ្នែកទី២ ពេលបំបែក → មានជួរ សេចក្ដីផ្សេងៗ */
           for (var d = from; d <= to; d++) { h1 += thD[d]; h2 += thW[d]; foT += tdT[d]; foF += tdF[d]; }
           srowData.forEach(function(r) {
             var dc = '';
             for (var d = from; d <= to; d++) dc += r.days[d];
-            body += '<tr class="srow">' + (lead ? r.lead : '') + dc + (tail ? r.tail : '') + '</tr>';
+            body += '<tr class="srow">' + (lead ? r.lead : '') + dc + (tail ? r.tail : '') + (rem ? '<td class="att-remark"></td>' : '') + '</tr>';
           });
           var tTot = `<td>${totalAllPerm}</td><td>${totalAllAbs}</td><td>${totalAllPerm + totalAllAbs}</td>`;
           var tFem = `<td>${totalFemalePerm}</td><td>${totalFemaleAbs}</td><td>${totalFemalePerm + totalFemaleAbs}</td>`;
           return `
-          <table class="print-table${cls ? ' ' + cls : ''}" data-leadw="${lead ? '7,n,8' : ''}" data-tail="${tail ? 3 : 0}">
+          <table class="print-table${cls ? ' ' + cls : ''}" data-leadw="${lead ? '7,n,8' : ''}" data-tail="${tail ? (rem ? 4 : 3) : 0}"${rem ? ' data-remark="1"' : ''}>
             <thead>
               <tr>
                 ${lead ? '<th rowspan="2" style="width:24px;">ល.រ</th><th rowspan="2" style="width:125px;">គោត្តនាម និងនាម</th><th rowspan="2" style="width:28px;">ភេទ</th>' : ''}
                 ${h1}
                 ${tail ? '<th rowspan="2" style="width:22px;">ច្ប</th><th rowspan="2" style="width:22px;">អច្ប</th><th rowspan="2" style="width:24px;">សរុប</th>' : ''}
+                ${rem ? '<th rowspan="2">សេចក្ដីផ្សេងៗ</th>' : ''}
               </tr>
               <tr>${h2}</tr>
             </thead>
             <tbody>
               ${body}
               <tr class="frow" style="font-weight:bold; background:#f8fafc;">
-                ${lead ? '<td colspan="3">សរុបអវត្តមានក្នុងមួយថ្ងៃ</td>' : ''}${foT}${tail ? tTot : ''}
+                ${lead ? '<td colspan="3">សរុបអវត្តមានក្នុងមួយថ្ងៃ</td>' : ''}${foT}${tail ? tTot : ''}${rem ? '<td></td>' : ''}
               </tr>
               <tr class="frow" style="font-weight:bold; background:#f8fafc;">
-                ${lead ? '<td colspan="3">ក្នុងនោះស្រី</td>' : ''}${foF}${tail ? tFem : ''}
+                ${lead ? '<td colspan="3">ក្នុងនោះស្រី</td>' : ''}${foF}${tail ? tFem : ''}${rem ? '<td></td>' : ''}
               </tr>
             </tbody>
           </table>`;
@@ -3950,7 +3954,7 @@ exports.default = {
         var html;
         if (window.RPT_SPLIT && daysCount >= 20) {
           /* ✂️ បំបែក ២ ផ្នែក៖ សន្លឹក១ = ឈ្មោះ + ថ្ងៃដើមខែ + ត្រានាយក ; សន្លឹក២ = ថ្ងៃចុងខែ + សរុប + ហត្ថលេខាគ្រូ */
-          var U = 210 - 2 * PS.margin, leadMm = 15 + ((PS.nameW != null) ? PS.nameW : 48), tailMm = 24;
+          var U = 210 - 2 * PS.margin, leadMm = 15 + ((PS.nameW != null) ? PS.nameW : 48), tailMm = 67;
           var dw0 = (2 * U - leadMm - tailMm) / daysCount;
           var K = Math.round((U - leadMm) / dw0);
           K = Math.max(8, Math.min(daysCount - 8, K));
@@ -4353,7 +4357,8 @@ exports.default = {
       var leadSpec = (lw === undefined) ? ['7', 'n', '8'] : (lw === '' ? [] : String(lw).split(','));
       var nameIdx = leadSpec.indexOf('n');
       var tail = parseInt(table.dataset.tail === undefined ? '3' : table.dataset.tail, 10) || 0;
-      var tailW = 8 + (window.__xTail || 0);
+      var remW = table.dataset.remark ? 34 : 0;
+      var tailW = (remW ? 11 : 8) + (window.__xTail || 0);   /* ជួរ «សេចក្ដីផ្សេងៗ» ទទឹងថេរ */
       var lead = leadSpec.length;
       var nData = Math.max(1, total - lead - tail);
 
@@ -4362,7 +4367,7 @@ exports.default = {
 
       var nameAuto = nameIdx >= 0 ? measureNameMm(table, nameIdx) : 0;
       var nameW = nameIdx < 0 ? 0 : ((PS.nameW != null) ? PS.nameW : nameAuto) + (window.__xName || 0);
-      var dataAuto = (usableMm - fixed - nameW - tail * tailW) / nData;
+      var dataAuto = (usableMm - fixed - nameW - (tail - (remW ? 1 : 0)) * tailW - remW) / nData;
       if (dataAuto < 2) dataAuto = 2;
       var dataW = (PS.colW != null) ? Math.min(PS.colW, dataAuto) : dataAuto;
       if (window.__forceDW) dataW = Math.min(window.__forceDW, dataAuto);
@@ -4374,6 +4379,7 @@ exports.default = {
       for (var i = 0; i < total; i++) {
         var w;
         if (i < lead) w = (leadSpec[i] === 'n') ? nameW : parseFloat(leadSpec[i]);
+        else if (remW && i === total - 1) w = remW;
         else if (i >= total - tail) w = tailW;
         else w = dataW;
         var col = document.createElement('col');
@@ -4382,7 +4388,7 @@ exports.default = {
       }
       table.insertBefore(cg, table.firstChild);
 
-      var sum = fixed + nameW + nData * dataW + tail * tailW;
+      var sum = fixed + nameW + nData * dataW + (tail - (remW ? 1 : 0)) * tailW + remW;
       table.style.width = (Math.round(sum * 100) / 100) + 'mm';
       return dataAuto;
     }
