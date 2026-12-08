@@ -162,6 +162,9 @@ body{background:var(--bg);color:var(--text);padding:14px 14px 70px;min-height:10
 @media print{
   *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
   body{background:#fff!important;color:#000!important;padding:0!important;margin:0!important}
+  html:root:root:root,html:root:root:root body{background:#fff!important;background-image:none!important}
+  html:root:root:root body::before,html:root:root:root body::after{display:none!important;content:none!important;background:none!important}
+  .report-paper-wrap{background:#fff!important}
   .top-toolbar,.cols-bar,.ps-panel,.ps-backdrop,.cal-panel,.cal-backdrop,#authDeniedWrap{display:none!important}
   .report-paper-wrap{padding:0!important;overflow:visible!important}
   #paperScaler{width:auto!important;height:auto!important;transform:none!important}
