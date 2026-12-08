@@ -529,6 +529,8 @@
     .print-table.rh-custom tbody tr.srow td, .print-table.rh-custom tbody tr.frow td { padding-top: 0; padding-bottom: 0; line-height: 1.15; }
     /* ✂️ បំបែក ២ ផ្នែក */
     .att-sheet { box-sizing: border-box; }
+    .att-spacer { display: flex; align-items: flex-end; justify-content: flex-end; box-sizing: border-box; padding-bottom: 3mm; }
+    .att-spacer .att-count, .att-spacer .att-count strong { font-size: calc(16px * var(--attfs, 1)) !important; white-space: nowrap; }
     .att-part2 { break-before: page; page-break-before: always; }
     .att-s2 .print-table { margin-top: 0 !important; }
     .print-table.att-split thead th { padding-top: 0; padding-bottom: 0; line-height: 1.15; }
@@ -3978,7 +3980,7 @@ exports.default = {
             <div class="rpt-sign" style="display:flex; justify-content:flex-start; align-items:flex-start; margin-top:20px; padding:0 20px 0 32mm;">${principalDiv}</div>
           </div>
           <div class="att-sheet att-s2 att-part2">
-            <div class="att-spacer"></div>
+            <div class="att-spacer"><div class="att-count">សិស្សសរុប &nbsp;<strong>${totalStudents} នាក់</strong> / ស្រី &nbsp;<strong>${femaleCount} នាក់</strong> / ប្រុស &nbsp;<strong>${totalStudents - femaleCount} នាក់</strong></div></div>
             ${mkTable(K + 1, daysCount, false, true, 'att-split')}
             ${sumB}
             <div class="rpt-sign" style="display:flex; justify-content:flex-end; align-items:flex-start; margin-top:20px; padding:0 20px;">${teacherDiv}</div>
