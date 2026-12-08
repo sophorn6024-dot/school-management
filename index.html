@@ -72,7 +72,7 @@ function fmtDobKh(v){
   return kh(d)+' ខែ'+M[mo-1]+' ឆ្នាំ'+kh(y);
 }
 </script>
-<script>(function(){try{var m='auto';var M=['angkor','khmer','winter','sakura','forest','sunset','royal'];if(m==='auto')m=M[new Date().getDay()];if(m)document.documentElement.setAttribute('data-skin',m)}catch(e){}})();</script>
+<script>(function(){try{var m='auto';try{var sv=localStorage.getItem('krou_skin');if(sv!==null)m=sv}catch(e){}var M=['angkor','khmer','winter','sakura','forest','sunset','royal'];if(m==='auto')m=M[new Date().getDay()];if(M.indexOf(m)<0)m='';if(m)document.documentElement.setAttribute('data-skin',m)}catch(e){}})();</script>
 <script>(function(){try{var t=localStorage.getItem('krou_theme_manual');if(localStorage.getItem('krou_theme_auto')==='1'){var hh=new Date().getHours();t=(hh>=6&&hh<18)?'light':'dark'}if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);var m=document.getElementById('metaThemeColor');if(m)m.content=t==='dark'?'#090e17':'#f8fafc'}}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1534,7 +1534,7 @@ window.hideSoloSplash=function(){var e=document.getElementById('soloSplash');if(
     <div class="sidebar-footer">
       <button class="sidebar-theme-btn" onclick="toggleTheme()" id="sidebarThemeBtn" title="ប្ដូរ ងងឹត → ភ្លឺ → តាមម៉ោង"><span id="themeIcon">🌙</span><span class="nav-text" id="themeText">ពន្លឺ / ងងឹត</span></button>
       <button class="sidebar-theme-btn" onclick="toggleSnow()" id="sidebarSnowBtn" title="បើក/បិទ ព្រិលធ្លាក់"><span id="snowIcon">❄️</span><span class="nav-text" id="snowText">ព្រិលធ្លាក់</span></button>
-      <button class="sidebar-theme-btn" onclick="openSkinPicker()" id="sidebarSkinBtn" title="ប្ដូររចនាបថ (theme)"><span>🎨</span><span class="nav-text">រចនាបថ</span></button>
+      <button class="sidebar-theme-btn" onclick="openSkinPicker()" id="sidebarSkinBtn" title="ប្ដូររចនាបថ (theme)"><span id="skinIcon">🎨</span><span class="nav-text" id="skinText">រចនាបថ</span></button>
       <button class="sidebar-logout-btn" onclick="doLogout()" title="ចាកចេញពីប្រព័ន្ធ"><span>🚪</span><span class="nav-text">ចាកចេញ</span></button>
     </div>
   </aside>
@@ -3017,7 +3017,8 @@ const SKINS = {
 };
 /* ថ្ងៃ (0=អាទិត្យ … 6=សៅរ៍) → រចនាបថ · អាទិត្យ = រចនាបថដើម (គ្មាន skin) */
 const SKIN_BY_DAY = ['angkor', 'khmer', 'winter', 'sakura', 'forest', 'sunset', 'royal'];
-function skinMode(){ return 'auto'; }  /* ប្តូរតាមថ្ងៃតែម្តង (ច័ន្ទ→សៅរ៍) · អាទិត្យ = ធម្មតា */
+/* រចនាបថ៖ 'auto' = តាមថ្ងៃ (លំនាំដើម) · '' = ធម្មតា · ឬឈ្មោះរចនាបថ — ចាំក្នុង localStorage krou_skin (ពីមុន កូដបង្ខំ 'auto' ដូច្នេះការជ្រើសមិនដើរ) */
+function skinMode(){ var v = null; try { v = localStorage.getItem('krou_skin'); } catch(e) {} if (v === null || v === undefined) return 'auto'; return (v === 'auto' || v === '' || SKINS[v]) ? v : 'auto'; }
 function effSkin(){ var m=skinMode(); if(m==='auto') m=SKIN_BY_DAY[new Date().getDay()]||''; return SKINS[m]?m:''; }
 function curSkin(){ var a=document.documentElement.getAttribute('data-skin')||''; return SKINS[a]?a:''; }
 function dayCfg(){
@@ -7824,7 +7825,7 @@ html[data-skin] .sidebar-theme-btn.skin-on{color:#fde68a}
     var m=skinMode(), k=curSkin(), n=k?SKINS[k]:null;
     var ic=document.getElementById('skinIcon'),tx=document.getElementById('skinText'),a=document.getElementById('sidebarSkinBtn'),b=document.getElementById('msSkin');
     var icon=m==='auto'?'🗓️':(n?n.icon:'🎨'); if(ic) ic.textContent=icon; if(b) b.textContent=icon;
-    if(tx) tx.textContent='រចនាបថ: '+(m==='auto'?'តាមថ្ងៃ'+(n?' · '+n.nameKh:''):(n?n.nameKh:'ធម្មតា'));
+    if(tx) tx.textContent=(m==='auto'?'តាមថ្ងៃ':(n?n.nameKh:'ធម្មតា'));
     if(a) a.classList.toggle('skin-on',!!n); if(b) b.classList.toggle('snow-on',!!n);
   }
   function apply(){
