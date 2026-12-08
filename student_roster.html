@@ -1331,6 +1331,18 @@ function fmtDob(v) {
 const PX = 96 / 25.4;
 const PAPERS = { A4: [210, 297], F4: [216, 330] };
 let PS = { paper: 'A4', orient: 'landscape', margin: 10, font: 100, rowH: 6.2 };
+const PS_KEY = 'krou_roster_page_setup';
+/* ចងចាំការកំណត់ក្រដាស (ទិសក្រដាសតាមប្លង់ មិនចងចាំ) */
+try {
+  const sv = JSON.parse(localStorage.getItem(PS_KEY) || 'null');
+  if (sv) {
+    if (PAPERS[sv.paper]) PS.paper = sv.paper;
+    if (isFinite(sv.margin)) PS.margin = Math.max(2, Math.min(30, +sv.margin));
+    if (isFinite(sv.font)) PS.font = Math.max(70, Math.min(140, +sv.font));
+    if (isFinite(sv.rowH)) PS.rowH = Math.max(3.5, Math.min(25, +sv.rowH));
+  }
+} catch (e) {}
+function savePS() { try { localStorage.setItem(PS_KEY, JSON.stringify({ paper: PS.paper, margin: PS.margin, font: PS.font, rowH: PS.rowH })); } catch (e) {} }
 
 function openPageSetup() {
   document.getElementById('psPanel').classList.add('show');
@@ -1351,13 +1363,15 @@ function psStep(key, dir) {
   updatePsAll();
 }
 function psInput(key, val) {
-  const v = parseFloat(val);
-  if (isNaN(v)) return;
+  let v = parseFloat(val);
+  if (isNaN(v)) { updatePsPanel(); return; }
+  const lim = { margin: [2, 30], font: [70, 140], rowH: [3.5, 25] }[key];
+  if (lim) v = Math.max(lim[0], Math.min(lim[1], v));
   PS[key] = v;
   updatePsAll();
 }
-function psReset() { PS = { paper: 'A4', orient: RV2.layout === 'pick' ? RV2.pickOrient : LAYOUTS[RV2.layout].orient, margin: 10, font: 100, rowH: 6.2 }; updatePsAll(); renderRosterTable(); }
-function updatePsAll() { applyPsStyles(); updatePsPanel(); fitPaper(); }
+function psReset() { PS = { paper: 'A4', orient: RV2.layout === 'pick' ? RV2.pickOrient : LAYOUTS[RV2.layout].orient, margin: 10, font: 100, rowH: 6.2 }; updatePsAll(); renderRosterTable(); savePS(); }
+function updatePsAll() { applyPsStyles(); updatePsPanel(); fitPaper(); savePS(); }
 
 function applyPsStyles() {
   const pDim = PAPERS[PS.paper], isL = PS.orient === 'landscape';
@@ -1374,6 +1388,10 @@ function applyPsStyles() {
   let tot = 0; ths.forEach(th => { tot += parseFloat(th.dataset.wp) || 60; });
   ths.forEach(th => { th.style.width = isL ? `${parseFloat(th.dataset.w) || 60}px` : `${((parseFloat(th.dataset.wp) || 60) / tot * 100).toFixed(2)}%`; });
   document.querySelectorAll('.table-roster tr').forEach(r => { r.style.height = `${PS.rowH}mm`; });
+  /* ✅ ឱ្យការព្រីនប្រើទំហំ/ទិស/រឹមក្រដាសតាមការកំណត់ (មុននេះ browser ប្រើតម្លៃលំនាំដើម) */
+  let pg = document.getElementById('psPageRule');
+  if (!pg) { pg = document.createElement('style'); pg.id = 'psPageRule'; document.head.appendChild(pg); }
+  pg.textContent = `@page{size:${w}mm ${h}mm;margin:${PS.margin}mm}`;
   document.getElementById('psUsable').innerText = `ផ្ទៃប្រើ ${w - PS.margin * 2}×${h - PS.margin * 2}mm`;
 }
 function updatePsPanel() {
@@ -1415,7 +1433,16 @@ function downloadPDF() {
     html2canvas: { scale: 2.5, useCORS: true },
     jsPDF: { unit: 'mm', format: [Math.min(pDim[0], pDim[1]), Math.max(pDim[0], pDim[1])], orientation: PS.orient }
   };
-  html2pdf().from(element).set(opt).save();
+  /* ក្រដាសមានរឹម (padding) ស្រាប់ → ដក padding ពេលថត ដើម្បីកុំឱ្យរឹមជាន់គ្នា ២ដង */
+  const isL = PS.orient === 'landscape';
+  const w = isL ? pDim[1] : pDim[0];
+  const old = { width: element.style.width, padding: element.style.padding, minHeight: element.style.minHeight, transform: element.style.transform };
+  element.style.transform = 'none';
+  element.style.padding = '0';
+  element.style.minHeight = '0';
+  element.style.width = `${w - PS.margin * 2}mm`;
+  const restore = () => { Object.assign(element.style, old); fitPaper(); };
+  html2pdf().from(element).set(opt).save().then(restore).catch(restore);
 }
 function printReport() { closePageSetup(); window.print(); }
 
