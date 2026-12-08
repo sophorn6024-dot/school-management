@@ -1532,7 +1532,7 @@ window.hideSoloSplash=function(){var e=document.getElementById('soloSplash');if(
     </nav>
 
     <div class="sidebar-footer">
-      <button class="sidebar-theme-btn" onclick="openSkinPicker()" id="sidebarSkinBtn" title="ប្ដូររចនាបថ Theme" aria-label="ប្ដូររចនាបថ Theme"><span id="skinIcon">🎨</span><span class="nav-text">ប្ដូររចនាបថ</span></button>
+      <button class="sidebar-theme-btn" onclick="openSkinPicker()" id="sidebarSkinBtn" title="ប្ដូររចនាបថ Theme" aria-label="ប្ដូររចនាបថ Theme"><span id="skinIcon">🎨</span><span class="nav-text" id="skinText">ប្ដូររចនាបថ</span></button>
       <button class="sidebar-theme-btn" onclick="toggleTheme()" id="sidebarThemeBtn" title="ប្ដូរ ងងឹត → ភ្លឺ → តាមម៉ោង"><span id="themeIcon">🌙</span><span class="nav-text" id="themeText">ពន្លឺ / ងងឹត</span></button>
       <button class="sidebar-theme-btn" onclick="toggleSnow()" id="sidebarSnowBtn" title="បើក/បិទ ព្រិលធ្លាក់"><span id="snowIcon">❄️</span><span class="nav-text" id="snowText">ព្រិលធ្លាក់</span></button>
       <button class="sidebar-logout-btn" onclick="doLogout()" title="ចាកចេញពីប្រព័ន្ធ"><span>🚪</span><span class="nav-text">ចាកចេញ</span></button>
@@ -3016,7 +3016,15 @@ const SKINS = {
 };
 /* ថ្ងៃ (0=អាទិត្យ … 6=សៅរ៍) → រចនាបថ · អាទិត្យ = រចនាបថដើម (គ្មាន skin) */
 const SKIN_BY_DAY = ['angkor', 'khmer', 'winter', 'sakura', 'forest', 'sunset', 'royal'];
-function skinMode(){ return 'auto'; }  /* ប្តូរតាមថ្ងៃតែម្តង (ច័ន្ទ→សៅរ៍) · អាទិត្យ = ធម្មតា */
+function skinMode(){
+  /* អានជម្រើសដែលអ្នកប្រើបានរក្សាទុក៖ auto = តាមថ្ងៃ, '' = ធម្មតា, ឬ skin ជាក់លាក់ */
+  try {
+    var saved = localStorage.getItem('krou_skin');
+    if (saved === null) return 'auto';
+    if (saved === '' || saved === 'auto' || SKINS[saved]) return saved;
+  } catch (e) {}
+  return 'auto';
+}
 function effSkin(){ var m=skinMode(); if(m==='auto') m=SKIN_BY_DAY[new Date().getDay()]||''; return SKINS[m]?m:''; }
 function curSkin(){ var a=document.documentElement.getAttribute('data-skin')||''; return SKINS[a]?a:''; }
 function dayCfg(){
@@ -7849,7 +7857,7 @@ html[data-skin] .sidebar-theme-btn.skin-on{color:#fde68a}
     o.addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b){ if(e.target===o) o.remove(); return; } var v=b.dataset.v; o.remove(); if(v!=='__x') setSkin(v); });
     document.body.appendChild(o);
   };
-  window.addEventListener('load',function(){ paint(); if(curSkin()) applyDayTheme(); });
+  window.addEventListener('load',function(){ apply(); });
   document.addEventListener('visibilitychange',function(){ if(!document.hidden) refreshSkinAuto(); });
 })();
 </script>
