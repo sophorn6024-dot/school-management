@@ -4491,7 +4491,7 @@ exports.default = {
           rh = (PS.rowH != null) ? PS.rowH : 6;
           setRH(rh);
           if (PS.rowH == null) {
-            var minRh = Math.max(2.2, 3.2 * fz);
+            var minRh = Math.max(2.8, 3.2 * fz);
             for (var it = 0; it < 10; it++) {
               var over = Math.max(s1.offsetHeight, s2.offsetHeight) / PX - (printableH - 6);
               if (over <= 0.2 || rh <= minRh) break;
@@ -4500,12 +4500,12 @@ exports.default = {
             }
           }
           /* ជួរតូចបំផុតហើយនៅតែលើស → បង្រួមអក្សរក្នុងតារាង */
-          if (fitsOk() || PS.rowH != null || fz <= 0.55) break;
+          if (fitsOk() || PS.rowH != null || fz <= 0.9) break;
           fz -= 0.05; setFz(fz);
         }
         /* នៅតែលើស → បង្រួមតែក្បាល/សង្ខេប (ត្រា និងហត្ថលេខារក្សាទំហំដើម) */
         var zm = 1;
-        while (zm > 0.6 && !fitsOk()) {
+        while (zm > 0.85 && !fitsOk()) {
           zm -= 0.05;
           extras.forEach(function(e) { e.style.zoom = zm; });
           sp.style.height = Math.max(0, splitTabs[0].offsetTop - s1.offsetTop) + 'px';
