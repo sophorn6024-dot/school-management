@@ -403,7 +403,10 @@ async function stRows(grades){
         transform: none !important; margin: 0 !important;
         box-shadow: none !important; border-radius: 0 !important;
         break-inside: avoid; page-break-inside: avoid; page-break-after: avoid;
+        transition: none !important; animation: none !important;
       }
+      .report-paper-wrap { overflow: visible !important; }
+      body { min-width: 0 !important; }
     }
   
     /* 🔣 ត្រូវតែរក្សា font របស់ Font Awesome (បើមិនដូច្នោះ icon នឹងបាត់ ព្រោះ * { font-family !important }) */
@@ -2383,23 +2386,47 @@ exports.default = {
 
     window.addEventListener('resize', fitPaper);
 
-    function downloadPDF() {
+    async function downloadPDF() {
       const element = document.getElementById('printablePaper');
+      const sc = document.getElementById('paperScaler');
       closePageSetup();
+      const pDim = PAPERS[PS.paper];
+      const isL = (PS.orient === 'landscape');
+      const w = isL ? pDim[1] : pDim[0];
+      const h = isL ? pDim[0] : pDim[1];
+      /* 📱 ទូរស័ព្ទ៖ ដក scale ចេញជាបណ្តោះអាសន្ន ដើម្បីថតក្រដាសទំហំពិតទាំងមូល */
+      const old = { t: element.style.transform, mh: element.style.minHeight, tr: element.style.transition, sw: sc.style.width, sh: sc.style.height };
+      element.style.transition = 'none';
+      element.style.transform = 'none';
+      element.style.minHeight = (h - 1) + 'mm';
+      sc.style.width = 'auto'; sc.style.height = 'auto';
+      window.scrollTo(0, 0);
+      const small = window.innerWidth < 720;
       const opt = {
-        margin: [5, 5, 5, 5],
+        margin: 0,
         filename: `បទបញ្ជាផ្ទៃក្នុង_ថ្នាក់ទី_${currentSelectedClass}.pdf`,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2.5, useCORS: true },
-        jsPDF: { unit: 'mm', format: PS.paper.toLowerCase(), orientation: PS.orient }
+        image: { type: 'jpeg', quality: 0.95 },
+        html2canvas: { scale: small ? 2 : 2.5, useCORS: true, scrollX: 0, scrollY: 0, backgroundColor: '#ffffff', windowWidth: Math.ceil(w * PX) + 40 },
+        jsPDF: { unit: 'mm', format: [w, h], orientation: isL ? 'landscape' : 'portrait' }
       };
-      html2pdf().from(element).set(opt).save();
+      try {
+        await new Promise(r => setTimeout(r, 80));
+        await html2pdf().from(element).set(opt).save();
+      } catch (e) {
+        console.warn('pdf', e);
+        alert('បង្កើត PDF មិនបានសម្រេច សូមព្យាយាមម្តងទៀត');
+      } finally {
+        element.style.transform = old.t; element.style.minHeight = old.mh; element.style.transition = old.tr;
+        sc.style.width = old.sw; sc.style.height = old.sh;
+        try { applyPsStyles(); fitPaper(); } catch (e) {}
+      }
     }
 
     function printReport() {
       closePageSetup();
-      window.print();
+      setTimeout(() => window.print(), 120);
     }
+    window.addEventListener('afterprint', () => { try { fitPaper(); } catch (e) {} });
 
 /* ===== ព័ត៌មានសាលា/ហត្ថលេខា/ត្រា ពីគណនី (ប្រវត្តិរូបរបស់ខ្ញុំ) ===== */
 let PROF=null,PROFILE_SIG='',STAMP_META=null;
@@ -2482,7 +2509,7 @@ function kitStamp(){
   const K=34/m.d,mb=Math.max(0,(m.h-(m.y+m.d))*K);
   return '<div class="kit-stamp" style="margin-bottom:'+mb+'mm"><div class="kit-circle"><img alt="" src="'+m.url+'" style="width:'+(m.w*K)+'mm;left:'+(-m.x*K)+'mm;top:'+(-m.y*K)+'mm"></div></div>';
 }
-function kitSig(){return PROFILE_SIG?'<img class="kit-sig" alt="" src="'+PROFILE_SIG+'" style="height:16mm!important;width:auto!important;max-width:55mm!important;max-height:none!important;object-fit:contain;display:block;margin:0 auto">':''}
+function kitSig(){return PROFILE_SIG?'<img class="kit-sig" alt="" src="'+PROFILE_SIG+'" style="height:12mm!important;width:auto!important;max-width:40mm!important;max-height:none!important;object-fit:contain;display:block;margin:2mm auto 0">':''}
 function kitDirName(){return STAMP_META?'':(((PROF&&PROF.director_name)||'').trim())}
 async function loadKit(done){
   /* ទាញព័ត៌មានសាលា ត្រា និងហត្ថលេខា ដូចទំព័រ "ប្រវត្តិរូបរបស់ខ្ញុំ" (my_profile) */
