@@ -1617,6 +1617,13 @@ document.addEventListener('DOMContentLoaded',function(){ var f=document.getEleme
               </div>
               <div style="display:flex; align-items:center; gap:8px;"><div class="score-percent-badge" id="taskScorePercent">0%</div><div class="task-chevron-arrow">›</div></div>
             </div>
+            <div class="task-action-card" style="grid-column:1/-1" onclick="navigate('reportsHub', null)">
+              <div class="task-left-box">
+                <div class="task-icon-purple">🏅</div>
+                <div class="task-text-box"><div class="task-title-text">លទ្ធផលខែនេះ:</div><div class="task-desc-green" id="taskPassDesc">ជាប់ 0 នាក់</div><div class="task-desc-amber" id="taskFailDesc">ធ្លាក់ 0 នាក់</div></div>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px;"><div class="score-percent-badge" id="taskPassPct">0%</div><div class="task-chevron-arrow">›</div></div>
+            </div>
           </div>
 
           <div class="section-headline-group" style="margin-top:6px;"><div class="section-cyan-title">ផ្លូវកាត់</div></div>
@@ -1750,6 +1757,7 @@ document.addEventListener('DOMContentLoaded',function(){ var f=document.getEleme
         <div class="m-nav-item m-nav-extra" id="mNavProf" data-pg="my_profile" onclick="navigate('my_profile', null)"><span class="mnav-ico"><span class="mx-av" id="mNavAv">ស</span></span><span class="mnav-lbl">ប្រវត្តិរូប</span></div>
  <div class="m-nav-item m-nav-extra" id="mNavSkin" onclick="openSkinPicker()"><span class="mnav-ico"><span class="mx-e">🎨</span></span><span class="mnav-lbl">រចនាបថ</span></div>
         <div class="m-nav-item m-nav-extra" id="mNavTheme" onclick="toggleTheme();syncTabletNav()"><span class="mnav-ico"><span class="mx-e" id="mNavThIco">🌙</span></span><span class="mnav-lbl" id="mNavThLbl">ងងឹត</span></div>
+        <div class="m-nav-item m-nav-extra" id="mNavLogout" onclick="doLogout()"><span class="mnav-ico"><span class="mx-e">🚪</span></span><span class="mnav-lbl">ចាកចេញ</span></div>
         <div class="m-nav-item" id="mNavMenu" onclick="openSidebarMobile()">
           <span class="mnav-ico"><svg viewBox="0 0 24 24"><path d="M5.5 12h.01M12 12h.01M18.5 12h.01" stroke-width="3.2"/></svg><span class="nav-badge" data-chat-badge></span></span>
           <span class="mnav-lbl">ម៉ឺនុយ</span>
@@ -4464,6 +4472,7 @@ async function refreshStats() {
       students = mine ? students.filter(s => cleanGrade(s.grade) === mine) : [];
     }
     window.__myStudentIds = new Set((students || []).map(s => String(s.student_id || s.id)));
+    window.__stuGender = {}; (students || []).forEach(s => { const g = String(s.gender || '').trim().toLowerCase(); window.__stuGender[String(s.student_id || s.id)] = (g === 'f' || g === 'female' || g.includes('ស្រី')) ? 'F' : 'M'; });
     const totalStudents = students ? students.length : 0;
     const classMap = {};
     (students || []).forEach(s => {
@@ -4553,7 +4562,7 @@ async function checkDashboardTasks(targetCls, currentMonth, todayDay, totalClass
       if (todayStatusEl) { todayStatusEl.style.color = ""; todayStatusEl.innerText = "រង់ចាំ"; }
       if (todaySubEl) { todaySubEl.style.color = ""; todaySubEl.innerText = "ត្រូវកត់វត្តមាន"; }
     }
-    let scoreQuery = tbq('scores').select('student_id, scores, assigned_class').eq('score_type', 'monthly').eq('period', currentMonth);
+    let scoreQuery = tbq('scores').select('student_id, scores, assigned_class, average').eq('score_type', 'monthly').eq('period', currentMonth);
     if (curPure && !IS_ADMIN) scoreQuery = scoreQuery.in('assigned_class', [curPure, 'ថ្នាក់ទី' + curPure, 'ថ្នាក់ទី ' + curPure, 'ថ្នាក់' + curPure, 'ថ្នាក់ ' + curPure]);
     const { data: scoreData } = await scoreQuery;
     const _ids = window.__myStudentIds;
@@ -4596,6 +4605,19 @@ async function checkDashboardTasks(targetCls, currentMonth, todayDay, totalClass
     if (!totalStudentsCount) { scoredCount = 0; filled = 0; }
     const pct = expected ? Math.min(100, Math.floor((filled / expected) * 100)) : 0;
     window.__scoreFill = { filled, expected, scoredCount };
+    /* 🏅 ជាប់/ធ្លាក់ ខែនេះ (មធ្យមភាគ ≥ ៥ = ជាប់) តាមភេទ */
+    try {
+      const _avgBy = {};
+      (scoreData || []).forEach(r => { const k = String(r.student_id); if (_ids && !_ids.has(k)) return; const av = Number(r.average); if (av > 0) _avgBy[k] = av; });
+      const gm = window.__stuGender || {};
+      const c = { pf: 0, pm: 0, ff: 0, fm: 0 };
+      Object.keys(_avgBy).forEach(k => { const f = gm[k] === 'F'; if (_avgBy[k] >= 5) { if (f) c.pf++; else c.pm++; } else { if (f) c.ff++; else c.fm++; } });
+      const pass = c.pf + c.pm, fail = c.ff + c.fm, tot = pass + fail;
+      const pd = document.getElementById('taskPassDesc'), fd = document.getElementById('taskFailDesc'), pp = document.getElementById('taskPassPct');
+      if (pd) pd.innerText = tot ? `✅ ជាប់ ${pass} នាក់ (ស្រី ${c.pf} · ប្រុស ${c.pm})` : 'មិនទាន់មានមធ្យមភាគ';
+      if (fd) { fd.style.display = tot ? '' : 'none'; fd.innerText = `❌ ធ្លាក់ ${fail} នាក់ (ស្រី ${c.ff} · ប្រុស ${c.fm})`; }
+      if (pp) pp.innerText = tot ? Math.round(pass / tot * 100) + '%' : '—';
+    } catch (e) { console.warn('pass/fail', e); }
     let _subTotal = 0;
     clsList.forEach(cl => { if (IS_ADMIN || cl === curPure) _subTotal += keysByCls[cl].length; });
     const _subDone = _keyHit.size;
@@ -6438,6 +6460,7 @@ async function refreshStats() {
       students = mine ? students.filter(s => cleanGrade(s.grade) === mine) : [];
     }
     window.__myStudentIds = new Set((students || []).map(s => String(s.student_id || s.id)));
+    window.__stuGender = {}; (students || []).forEach(s => { const g = String(s.gender || '').trim().toLowerCase(); window.__stuGender[String(s.student_id || s.id)] = (g === 'f' || g === 'female' || g.includes('ស្រី')) ? 'F' : 'M'; });
     const totalStudents = students ? students.length : 0;
     const classMap = {};
     (students || []).forEach(s => {
@@ -6527,7 +6550,7 @@ async function checkDashboardTasks(targetCls, currentMonth, todayDay, totalClass
       if (todayStatusEl) { todayStatusEl.style.color = ""; todayStatusEl.innerText = "រង់ចាំ"; }
       if (todaySubEl) { todaySubEl.style.color = ""; todaySubEl.innerText = "ត្រូវកត់វត្តមាន"; }
     }
-    let scoreQuery = tbq('scores').select('student_id, scores, assigned_class').eq('score_type', 'monthly').eq('period', currentMonth);
+    let scoreQuery = tbq('scores').select('student_id, scores, assigned_class, average').eq('score_type', 'monthly').eq('period', currentMonth);
     if (curPure && !IS_ADMIN) scoreQuery = scoreQuery.in('assigned_class', [curPure, 'ថ្នាក់ទី' + curPure, 'ថ្នាក់ទី ' + curPure, 'ថ្នាក់' + curPure, 'ថ្នាក់ ' + curPure]);
     const { data: scoreData } = await scoreQuery;
     const _ids = window.__myStudentIds;
@@ -6570,6 +6593,19 @@ async function checkDashboardTasks(targetCls, currentMonth, todayDay, totalClass
     if (!totalStudentsCount) { scoredCount = 0; filled = 0; }
     const pct = expected ? Math.min(100, Math.floor((filled / expected) * 100)) : 0;
     window.__scoreFill = { filled, expected, scoredCount };
+    /* 🏅 ជាប់/ធ្លាក់ ខែនេះ (មធ្យមភាគ ≥ ៥ = ជាប់) តាមភេទ */
+    try {
+      const _avgBy = {};
+      (scoreData || []).forEach(r => { const k = String(r.student_id); if (_ids && !_ids.has(k)) return; const av = Number(r.average); if (av > 0) _avgBy[k] = av; });
+      const gm = window.__stuGender || {};
+      const c = { pf: 0, pm: 0, ff: 0, fm: 0 };
+      Object.keys(_avgBy).forEach(k => { const f = gm[k] === 'F'; if (_avgBy[k] >= 5) { if (f) c.pf++; else c.pm++; } else { if (f) c.ff++; else c.fm++; } });
+      const pass = c.pf + c.pm, fail = c.ff + c.fm, tot = pass + fail;
+      const pd = document.getElementById('taskPassDesc'), fd = document.getElementById('taskFailDesc'), pp = document.getElementById('taskPassPct');
+      if (pd) pd.innerText = tot ? `✅ ជាប់ ${pass} នាក់ (ស្រី ${c.pf} · ប្រុស ${c.pm})` : 'មិនទាន់មានមធ្យមភាគ';
+      if (fd) { fd.style.display = tot ? '' : 'none'; fd.innerText = `❌ ធ្លាក់ ${fail} នាក់ (ស្រី ${c.ff} · ប្រុស ${c.fm})`; }
+      if (pp) pp.innerText = tot ? Math.round(pass / tot * 100) + '%' : '—';
+    } catch (e) { console.warn('pass/fail', e); }
     let _subTotal = 0;
     clsList.forEach(cl => { if (IS_ADMIN || cl === curPure) _subTotal += keysByCls[cl].length; });
     const _subDone = _keyHit.size;
