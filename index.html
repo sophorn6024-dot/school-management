@@ -1436,6 +1436,7 @@ function qrStampLogo(box){
 #authView .login-card{background:rgba(12,20,42,.52)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.18)}
 }
 </style>
+<style id="taskStaticCss">.task-action-card.task-static:hover,.task-action-card.task-static:active{transform:none!important;box-shadow:inherit!important;border-color:var(--border)!important}</style>
 </head>
 <body>
 <script>
@@ -1617,12 +1618,12 @@ document.addEventListener('DOMContentLoaded',function(){ var f=document.getEleme
               </div>
               <div style="display:flex; align-items:center; gap:8px;"><div class="score-percent-badge" id="taskScorePercent">0%</div><div class="task-chevron-arrow">›</div></div>
             </div>
-            <div class="task-action-card" style="grid-column:1/-1" onclick="navigate('reportsHub', null)">
+            <div class="task-action-card task-static" style="grid-column:1/-1;cursor:default">
               <div class="task-left-box">
                 <div class="task-icon-purple">🏅</div>
                 <div class="task-text-box"><div class="task-title-text">លទ្ធផលខែនេះ:</div><div class="task-desc-green" id="taskPassDesc">ជាប់ 0 នាក់</div><div class="task-desc-amber" id="taskFailDesc">ធ្លាក់ 0 នាក់</div></div>
               </div>
-              <div style="display:flex; align-items:center; gap:8px;"><div class="score-percent-badge" id="taskPassPct">0%</div><div class="task-chevron-arrow">›</div></div>
+              <div style="display:flex; align-items:center; gap:8px;"><div class="score-percent-badge" id="taskPassPct">0%</div></div>
             </div>
           </div>
 
