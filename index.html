@@ -1416,6 +1416,12 @@ function qrStampLogo(box){
 @keyframes dcPop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
 </style>
 <style id="heroEqualCss">.hero-banner-right{align-items:stretch!important}.hero-stat-card,.hero-today-card{justify-content:space-between;box-sizing:border-box}.hero-today-card{cursor:pointer}</style>
+<style id="clockGradCss">
+.dash-clock .ck-hm{background:linear-gradient(120deg,var(--primary,#0284c7) 0%,#8b5cf6 55%,#ec4899 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;filter:drop-shadow(0 2px 6px rgba(139,92,246,.25))}
+.dash-clock .ck-s{background:linear-gradient(120deg,#ec4899,#f59e0b);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;opacity:1!important;font-weight:800}
+.dash-clock .ck-p{background:linear-gradient(120deg,#f59e0b,#ef4444);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;opacity:1!important}
+[data-theme="dark"] .dash-clock .ck-hm{background-image:linear-gradient(120deg,#38bdf8 0%,#a78bfa 55%,#f472b6 100%)}
+</style>
 </head>
 <body>
 <script>
@@ -4556,6 +4562,7 @@ async function checkDashboardTasks(targetCls, currentMonth, todayDay, totalClass
     let expected = 0;
     clsList.forEach(cl => { if (IS_ADMIN || cl === curPure) expected += (window.__classCount[cl] || 0) * keysByCls[cl].length; });
     const _seenStu = new Set();
+    const _keyHit = new Set();
     let filled = 0;
     (scoreData || []).forEach(r => {
       const k = String(r.student_id);
@@ -4565,7 +4572,7 @@ async function checkDashboardTasks(targetCls, currentMonth, todayDay, totalClass
       let o = r.scores || {};
       if (typeof o === 'string') { try { o = JSON.parse(o); } catch (e) { o = {}; } }
       let n = 0;
-      keys.forEach(key => { const v = parseFloat(o[key]); if (!isNaN(v)) n++; });
+      keys.forEach(key => { const v = parseFloat(o[key]); if (!isNaN(v)) { n++; _keyHit.add((keysByCls[cl] ? cl : curPure) + '|' + key); } });
       if (n > 0) { filled += n; _seenStu.add(k); }
     });
     let scoredCount = _seenStu.size;
@@ -4573,12 +4580,17 @@ async function checkDashboardTasks(targetCls, currentMonth, todayDay, totalClass
     if (!totalStudentsCount) { scoredCount = 0; filled = 0; }
     const pct = expected ? Math.min(100, Math.floor((filled / expected) * 100)) : 0;
     window.__scoreFill = { filled, expected, scoredCount };
+    let _subTotal = 0;
+    clsList.forEach(cl => { if (IS_ADMIN || cl === curPure) _subTotal += keysByCls[cl].length; });
+    const _subDone = _keyHit.size;
+    const _subN = (!IS_ADMIN && keysByCls[curPure]) ? keysByCls[curPure].length : 0;
+    const _basis = _subN ? `(${totalStudentsCount} នាក់ × ${_subN} មុខវិជ្ជា)` : `(សិស្ស × មុខវិជ្ជា គ្រប់ថ្នាក់)`;
     const scoreDescEl = document.getElementById('taskScoreDesc');
     const scorePctEl = document.getElementById('taskScorePercent');
     if (scoreDescEl) {
       if (!totalStudentsCount) { scoreDescEl.className = "task-desc-slate"; scoreDescEl.innerText = 'មិនទាន់មានសិស្សក្នុងថ្នាក់'; }
-      else if (pct >= 100) { scoreDescEl.className = "task-desc-green"; scoreDescEl.innerText = `✅ ${filled}/${expected} ក្រឡា (បញ្ចូលរួចរាល់)`; }
-      else { scoreDescEl.className = "task-desc-slate"; scoreDescEl.innerText = `${scoredCount}/${totalStudentsCount} នាក់ · ${filled}/${expected} ក្រឡា`; }
+      else if (pct >= 100) { scoreDescEl.className = "task-desc-green"; scoreDescEl.innerHTML = `✅ ស្រង់គ្រប់ ${_subDone}/${_subTotal} មុខវិជ្ជា<br><span style="font-weight:500;opacity:.85">${filled}/${expected} ក្រឡា ${_basis}</span>`; }
+      else { scoreDescEl.className = "task-desc-slate"; scoreDescEl.innerHTML = `បានស្រង់ ${_subDone}/${_subTotal} មុខវិជ្ជា<br><span style="font-weight:500;opacity:.85">${filled}/${expected} ក្រឡា ${_basis}</span>`; }
     }
     if (scorePctEl) {
       scorePctEl.innerText = `${pct}%`;
@@ -6511,6 +6523,7 @@ async function checkDashboardTasks(targetCls, currentMonth, todayDay, totalClass
     let expected = 0;
     clsList.forEach(cl => { if (IS_ADMIN || cl === curPure) expected += (window.__classCount[cl] || 0) * keysByCls[cl].length; });
     const _seenStu = new Set();
+    const _keyHit = new Set();
     let filled = 0;
     (scoreData || []).forEach(r => {
       const k = String(r.student_id);
@@ -6520,7 +6533,7 @@ async function checkDashboardTasks(targetCls, currentMonth, todayDay, totalClass
       let o = r.scores || {};
       if (typeof o === 'string') { try { o = JSON.parse(o); } catch (e) { o = {}; } }
       let n = 0;
-      keys.forEach(key => { const v = parseFloat(o[key]); if (!isNaN(v)) n++; });
+      keys.forEach(key => { const v = parseFloat(o[key]); if (!isNaN(v)) { n++; _keyHit.add((keysByCls[cl] ? cl : curPure) + '|' + key); } });
       if (n > 0) { filled += n; _seenStu.add(k); }
     });
     let scoredCount = _seenStu.size;
@@ -6528,12 +6541,17 @@ async function checkDashboardTasks(targetCls, currentMonth, todayDay, totalClass
     if (!totalStudentsCount) { scoredCount = 0; filled = 0; }
     const pct = expected ? Math.min(100, Math.floor((filled / expected) * 100)) : 0;
     window.__scoreFill = { filled, expected, scoredCount };
+    let _subTotal = 0;
+    clsList.forEach(cl => { if (IS_ADMIN || cl === curPure) _subTotal += keysByCls[cl].length; });
+    const _subDone = _keyHit.size;
+    const _subN = (!IS_ADMIN && keysByCls[curPure]) ? keysByCls[curPure].length : 0;
+    const _basis = _subN ? `(${totalStudentsCount} នាក់ × ${_subN} មុខវិជ្ជា)` : `(សិស្ស × មុខវិជ្ជា គ្រប់ថ្នាក់)`;
     const scoreDescEl = document.getElementById('taskScoreDesc');
     const scorePctEl = document.getElementById('taskScorePercent');
     if (scoreDescEl) {
       if (!totalStudentsCount) { scoreDescEl.className = "task-desc-slate"; scoreDescEl.innerText = 'មិនទាន់មានសិស្សក្នុងថ្នាក់'; }
-      else if (pct >= 100) { scoreDescEl.className = "task-desc-green"; scoreDescEl.innerText = `✅ ${filled}/${expected} ក្រឡា (បញ្ចូលរួចរាល់)`; }
-      else { scoreDescEl.className = "task-desc-slate"; scoreDescEl.innerText = `${scoredCount}/${totalStudentsCount} នាក់ · ${filled}/${expected} ក្រឡា`; }
+      else if (pct >= 100) { scoreDescEl.className = "task-desc-green"; scoreDescEl.innerHTML = `✅ ស្រង់គ្រប់ ${_subDone}/${_subTotal} មុខវិជ្ជា<br><span style="font-weight:500;opacity:.85">${filled}/${expected} ក្រឡា ${_basis}</span>`; }
+      else { scoreDescEl.className = "task-desc-slate"; scoreDescEl.innerHTML = `បានស្រង់ ${_subDone}/${_subTotal} មុខវិជ្ជា<br><span style="font-weight:500;opacity:.85">${filled}/${expected} ក្រឡា ${_basis}</span>`; }
     }
     if (scorePctEl) {
       scorePctEl.innerText = `${pct}%`;
