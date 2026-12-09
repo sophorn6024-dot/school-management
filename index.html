@@ -998,7 +998,7 @@ body:not(.is-admin) [data-admin-only]{display:none!important}
   .dash-cal-card .dc-banner{padding-top:3px!important;padding-bottom:3px!important;margin-bottom:4px!important}
   .hero-banner-card.has-cal{padding:10px 14px!important}
   .hero-stat-card,.hero-today-card{padding:6px 12px 7px!important}
-  .h-stat-sub,.h-today-sub{display:none!important}
+  .h-today-sub{display:none!important}
   .section-headline-group{margin-top:8px!important;margin-bottom:6px!important}
   .section-slate-sub{display:none!important}
   .task-action-card{padding:9px 16px!important}
@@ -4494,6 +4494,9 @@ async function refreshStats() {
       const _mal = Math.max(0, (students || []).length - _fem);
       const _sl = document.getElementById('dashStudentSubLabel');
       if (_sl) _sl.innerText = (IS_ADMIN ? 'សរុប · ' : '') + 'ស្រី ' + _fem + ' · ប្រុស ' + _mal;
+      const _sm = document.getElementById('dashHeroSubMeta');
+      if (_sm && !/ស្រី/.test(_sm.innerText)) _sm.innerText = _sm.innerText + ' (ស្រី ' + _fem + ' · ប្រុស ' + _mal + ')';
+      window.__dashGender = { f: _fem, m: _mal };
     } catch (e) {}
     const now = new Date();
     checkDashboardTasks(targetClassName, KHMER_MONTHS[now.getMonth()], now.getDate(), studentCountForView);
@@ -4508,9 +4511,11 @@ async function checkDashboardTasks(targetCls, currentMonth, todayDay, totalClass
     document.getElementById('taskCalDay').innerText = todayDay;
     const curPure = cleanGrade(targetCls);
     const todayIso = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
-    let attQuery = tbq('attendance').select('id, status').eq('attendance_date', todayIso);
-    if (curPure && !IS_ADMIN) attQuery = attQuery.in('assigned_class', [curPure, 'ថ្នាក់ទី' + curPure, 'ថ្នាក់ទី ' + curPure, 'ថ្នាក់' + curPure, 'ថ្នាក់ ' + curPure]);   /* វត្តមានអាចរក្សាទុកជា «៥ក» ឬ «ថ្នាក់ទី៥ក» */
-    const { data: todayAtt } = await attQuery;
+    let attQuery = tbq('attendance').select('student_id, status, assigned_class').eq('attendance_date', todayIso);
+    const { data: _attRaw, error: _attErr } = await attQuery;
+    if (_attErr) console.warn('Dashboard attendance query error:', _attErr);
+    /* ត្រងថ្នាក់នៅខាងកូដ (ទម្រង់ឈ្មោះថ្នាក់ប្លែកៗ៖ ៥ក / ថ្នាក់ទី៥ក) */
+    const todayAtt = (_attRaw || []).filter(r => IS_ADMIN || !curPure || cleanGrade(r.assigned_class) === curPure);
     const isAttRecordedToday = Boolean(todayAtt && todayAtt.length > 0);
     const attDescEl = document.getElementById('taskAttendanceDesc');
     const todayStatusEl = document.getElementById('dashTodayStatus');
@@ -6411,6 +6416,9 @@ async function refreshStats() {
       const _mal = Math.max(0, (students || []).length - _fem);
       const _sl = document.getElementById('dashStudentSubLabel');
       if (_sl) _sl.innerText = (IS_ADMIN ? 'សរុប · ' : '') + 'ស្រី ' + _fem + ' · ប្រុស ' + _mal;
+      const _sm = document.getElementById('dashHeroSubMeta');
+      if (_sm && !/ស្រី/.test(_sm.innerText)) _sm.innerText = _sm.innerText + ' (ស្រី ' + _fem + ' · ប្រុស ' + _mal + ')';
+      window.__dashGender = { f: _fem, m: _mal };
     } catch (e) {}
     const now = new Date();
     checkDashboardTasks(targetClassName, KHMER_MONTHS[now.getMonth()], now.getDate(), studentCountForView);
@@ -6425,9 +6433,11 @@ async function checkDashboardTasks(targetCls, currentMonth, todayDay, totalClass
     document.getElementById('taskCalDay').innerText = todayDay;
     const curPure = cleanGrade(targetCls);
     const todayIso = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
-    let attQuery = tbq('attendance').select('id, status').eq('attendance_date', todayIso);
-    if (curPure && !IS_ADMIN) attQuery = attQuery.in('assigned_class', [curPure, 'ថ្នាក់ទី' + curPure, 'ថ្នាក់ទី ' + curPure, 'ថ្នាក់' + curPure, 'ថ្នាក់ ' + curPure]);   /* វត្តមានអាចរក្សាទុកជា «៥ក» ឬ «ថ្នាក់ទី៥ក» */
-    const { data: todayAtt } = await attQuery;
+    let attQuery = tbq('attendance').select('student_id, status, assigned_class').eq('attendance_date', todayIso);
+    const { data: _attRaw, error: _attErr } = await attQuery;
+    if (_attErr) console.warn('Dashboard attendance query error:', _attErr);
+    /* ត្រងថ្នាក់នៅខាងកូដ (ទម្រង់ឈ្មោះថ្នាក់ប្លែកៗ៖ ៥ក / ថ្នាក់ទី៥ក) */
+    const todayAtt = (_attRaw || []).filter(r => IS_ADMIN || !curPure || cleanGrade(r.assigned_class) === curPure);
     const isAttRecordedToday = Boolean(todayAtt && todayAtt.length > 0);
     const attDescEl = document.getElementById('taskAttendanceDesc');
     const todayStatusEl = document.getElementById('dashTodayStatus');
