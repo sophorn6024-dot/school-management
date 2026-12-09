@@ -1415,6 +1415,7 @@ function qrStampLogo(box){
 .dc-sheet{border-radius:26px!important;max-height:calc(100dvh - 32px)!important;padding:16px 14px 18px!important;animation:dcPop .3s cubic-bezier(.2,.9,.3,1.15) both!important}
 @keyframes dcPop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
 </style>
+<style id="heroEqualCss">.hero-banner-right{align-items:stretch!important}.hero-stat-card,.hero-today-card{justify-content:space-between;box-sizing:border-box}.hero-today-card{cursor:pointer}</style>
 </head>
 <body>
 <script>
@@ -4451,6 +4452,7 @@ async function refreshStats() {
       if (g === 'ស្រី' || g === 'f' || g === 'female' || g.includes('ស្រី')) classMap[cls].female++;
     });
     const classBreakdown = Object.values(classMap);
+    window.__classCount = {}; classBreakdown.forEach(c => { window.__classCount[c.className] = c.count; });
     const totalClasses = classBreakdown.length;
     let studentCountForView = totalStudents;
     let targetClassName = cleanGrade(ASSIGNED_CLASS) || (classBreakdown[0] ? classBreakdown[0].className : "១");
@@ -4529,22 +4531,54 @@ async function checkDashboardTasks(targetCls, currentMonth, todayDay, totalClass
       if (todayStatusEl) { todayStatusEl.style.color = ""; todayStatusEl.innerText = "រង់ចាំ"; }
       if (todaySubEl) { todaySubEl.style.color = ""; todaySubEl.innerText = "ត្រូវកត់វត្តមាន"; }
     }
-    let scoreQuery = tbq('scores').select('student_id, total, average').eq('score_type', 'monthly').eq('period', currentMonth);
-    if (curPure && !IS_ADMIN) scoreQuery = scoreQuery.eq('assigned_class', curPure);
+    let scoreQuery = tbq('scores').select('student_id, scores, assigned_class').eq('score_type', 'monthly').eq('period', currentMonth);
+    if (curPure && !IS_ADMIN) scoreQuery = scoreQuery.in('assigned_class', [curPure, 'ថ្នាក់ទី' + curPure, 'ថ្នាក់ទី ' + curPure, 'ថ្នាក់' + curPure, 'ថ្នាក់ ' + curPure]);
     const { data: scoreData } = await scoreQuery;
     const _ids = window.__myStudentIds;
-    const _seen = new Set();
-    (scoreData || []).forEach(r => { if (!(Number(r.total) > 0 || Number(r.average) > 0)) return; /* រាប់តែសិស្សដែលមានពិន្ទុពិត (ជួរទទេ total=0 មិនរាប់) */ const k = String(r.student_id); if (!_ids || _ids.has(k)) _seen.add(k); });
-    let scoredCount = _seen.size;
+    /* 📊 ភាគរយ = ក្រឡាពិន្ទុដែលបានបញ្ចូល ÷ (សិស្ស × មុខវិជ្ជាប្រចាំខែ) ក្នុងថ្នាក់នីមួយៗ */
+    const DEF_KEYS = ['kh_listen','kh_write','kh_read','kh_speak','m_num','m_measure','m_geo','m_algebra','m_stat','science','social','a_craft','a_pe','a_health','a_env','foreign'];
+    let subjRows = [];
+    try { let q = sb.from('subjects').select('*').eq('subject_type', 'monthly'); const r = await q; subjRows = (r && r.data) || []; } catch (e) { subjRows = []; }
+    const keysByCls = {};
+    const clsList = Object.keys(window.__classCount || {});
+    clsList.forEach(cl => {
+      const rows = subjRows.filter(r => cleanGrade(r.assigned_class) === cl);
+      let keys = [];
+      if (rows.length) {
+        rows.filter(r => !r.parent_id).forEach(pr => {
+          const ch = rows.filter(c => String(c.parent_id) === String(pr.id));
+          if (ch.length) ch.forEach(c => keys.push(c.code || ('sub_' + c.id)));
+          else keys.push(pr.code || ('sub_' + pr.id));
+        });
+      }
+      keysByCls[cl] = keys.length ? keys : DEF_KEYS;
+    });
+    let expected = 0;
+    clsList.forEach(cl => { if (IS_ADMIN || cl === curPure) expected += (window.__classCount[cl] || 0) * keysByCls[cl].length; });
+    const _seenStu = new Set();
+    let filled = 0;
+    (scoreData || []).forEach(r => {
+      const k = String(r.student_id);
+      if (_ids && !_ids.has(k)) return;
+      const cl = cleanGrade(r.assigned_class);
+      const keys = keysByCls[cl] || (IS_ADMIN ? null : keysByCls[curPure]) || DEF_KEYS;
+      let o = r.scores || {};
+      if (typeof o === 'string') { try { o = JSON.parse(o); } catch (e) { o = {}; } }
+      let n = 0;
+      keys.forEach(key => { const v = parseFloat(o[key]); if (!isNaN(v)) n++; });
+      if (n > 0) { filled += n; _seenStu.add(k); }
+    });
+    let scoredCount = _seenStu.size;
     const totalStudentsCount = totalClassStudents || 0;
-    if (!totalStudentsCount) scoredCount = 0;
-    const pct = totalStudentsCount ? Math.min(100, Math.round((scoredCount / totalStudentsCount) * 100)) : 0;
+    if (!totalStudentsCount) { scoredCount = 0; filled = 0; }
+    const pct = expected ? Math.min(100, Math.floor((filled / expected) * 100)) : 0;
+    window.__scoreFill = { filled, expected, scoredCount };
     const scoreDescEl = document.getElementById('taskScoreDesc');
     const scorePctEl = document.getElementById('taskScorePercent');
     if (scoreDescEl) {
       if (!totalStudentsCount) { scoreDescEl.className = "task-desc-slate"; scoreDescEl.innerText = 'មិនទាន់មានសិស្សក្នុងថ្នាក់'; }
-      else if (pct >= 100) { scoreDescEl.className = "task-desc-green"; scoreDescEl.innerText = `✅ ${scoredCount}/${totalStudentsCount} នាក់ (បញ្ចូលរួចរាល់)`; }
-      else { scoreDescEl.className = "task-desc-slate"; scoreDescEl.innerText = `${scoredCount}/${totalStudentsCount} នាក់បានបញ្ចូល`; }
+      else if (pct >= 100) { scoreDescEl.className = "task-desc-green"; scoreDescEl.innerText = `✅ ${filled}/${expected} ក្រឡា (បញ្ចូលរួចរាល់)`; }
+      else { scoreDescEl.className = "task-desc-slate"; scoreDescEl.innerText = `${scoredCount}/${totalStudentsCount} នាក់ · ${filled}/${expected} ក្រឡា`; }
     }
     if (scorePctEl) {
       scorePctEl.innerText = `${pct}%`;
@@ -6373,6 +6407,7 @@ async function refreshStats() {
       if (g === 'ស្រី' || g === 'f' || g === 'female' || g.includes('ស្រី')) classMap[cls].female++;
     });
     const classBreakdown = Object.values(classMap);
+    window.__classCount = {}; classBreakdown.forEach(c => { window.__classCount[c.className] = c.count; });
     const totalClasses = classBreakdown.length;
     let studentCountForView = totalStudents;
     let targetClassName = cleanGrade(ASSIGNED_CLASS) || (classBreakdown[0] ? classBreakdown[0].className : "១");
@@ -6451,22 +6486,54 @@ async function checkDashboardTasks(targetCls, currentMonth, todayDay, totalClass
       if (todayStatusEl) { todayStatusEl.style.color = ""; todayStatusEl.innerText = "រង់ចាំ"; }
       if (todaySubEl) { todaySubEl.style.color = ""; todaySubEl.innerText = "ត្រូវកត់វត្តមាន"; }
     }
-    let scoreQuery = tbq('scores').select('student_id, total, average').eq('score_type', 'monthly').eq('period', currentMonth);
-    if (curPure && !IS_ADMIN) scoreQuery = scoreQuery.eq('assigned_class', curPure);
+    let scoreQuery = tbq('scores').select('student_id, scores, assigned_class').eq('score_type', 'monthly').eq('period', currentMonth);
+    if (curPure && !IS_ADMIN) scoreQuery = scoreQuery.in('assigned_class', [curPure, 'ថ្នាក់ទី' + curPure, 'ថ្នាក់ទី ' + curPure, 'ថ្នាក់' + curPure, 'ថ្នាក់ ' + curPure]);
     const { data: scoreData } = await scoreQuery;
     const _ids = window.__myStudentIds;
-    const _seen = new Set();
-    (scoreData || []).forEach(r => { if (!(Number(r.total) > 0 || Number(r.average) > 0)) return; /* រាប់តែសិស្សដែលមានពិន្ទុពិត (ជួរទទេ total=0 មិនរាប់) */ const k = String(r.student_id); if (!_ids || _ids.has(k)) _seen.add(k); });
-    let scoredCount = _seen.size;
+    /* 📊 ភាគរយ = ក្រឡាពិន្ទុដែលបានបញ្ចូល ÷ (សិស្ស × មុខវិជ្ជាប្រចាំខែ) ក្នុងថ្នាក់នីមួយៗ */
+    const DEF_KEYS = ['kh_listen','kh_write','kh_read','kh_speak','m_num','m_measure','m_geo','m_algebra','m_stat','science','social','a_craft','a_pe','a_health','a_env','foreign'];
+    let subjRows = [];
+    try { let q = sb.from('subjects').select('*').eq('subject_type', 'monthly'); const r = await q; subjRows = (r && r.data) || []; } catch (e) { subjRows = []; }
+    const keysByCls = {};
+    const clsList = Object.keys(window.__classCount || {});
+    clsList.forEach(cl => {
+      const rows = subjRows.filter(r => cleanGrade(r.assigned_class) === cl);
+      let keys = [];
+      if (rows.length) {
+        rows.filter(r => !r.parent_id).forEach(pr => {
+          const ch = rows.filter(c => String(c.parent_id) === String(pr.id));
+          if (ch.length) ch.forEach(c => keys.push(c.code || ('sub_' + c.id)));
+          else keys.push(pr.code || ('sub_' + pr.id));
+        });
+      }
+      keysByCls[cl] = keys.length ? keys : DEF_KEYS;
+    });
+    let expected = 0;
+    clsList.forEach(cl => { if (IS_ADMIN || cl === curPure) expected += (window.__classCount[cl] || 0) * keysByCls[cl].length; });
+    const _seenStu = new Set();
+    let filled = 0;
+    (scoreData || []).forEach(r => {
+      const k = String(r.student_id);
+      if (_ids && !_ids.has(k)) return;
+      const cl = cleanGrade(r.assigned_class);
+      const keys = keysByCls[cl] || (IS_ADMIN ? null : keysByCls[curPure]) || DEF_KEYS;
+      let o = r.scores || {};
+      if (typeof o === 'string') { try { o = JSON.parse(o); } catch (e) { o = {}; } }
+      let n = 0;
+      keys.forEach(key => { const v = parseFloat(o[key]); if (!isNaN(v)) n++; });
+      if (n > 0) { filled += n; _seenStu.add(k); }
+    });
+    let scoredCount = _seenStu.size;
     const totalStudentsCount = totalClassStudents || 0;
-    if (!totalStudentsCount) scoredCount = 0;
-    const pct = totalStudentsCount ? Math.min(100, Math.round((scoredCount / totalStudentsCount) * 100)) : 0;
+    if (!totalStudentsCount) { scoredCount = 0; filled = 0; }
+    const pct = expected ? Math.min(100, Math.floor((filled / expected) * 100)) : 0;
+    window.__scoreFill = { filled, expected, scoredCount };
     const scoreDescEl = document.getElementById('taskScoreDesc');
     const scorePctEl = document.getElementById('taskScorePercent');
     if (scoreDescEl) {
       if (!totalStudentsCount) { scoreDescEl.className = "task-desc-slate"; scoreDescEl.innerText = 'មិនទាន់មានសិស្សក្នុងថ្នាក់'; }
-      else if (pct >= 100) { scoreDescEl.className = "task-desc-green"; scoreDescEl.innerText = `✅ ${scoredCount}/${totalStudentsCount} នាក់ (បញ្ចូលរួចរាល់)`; }
-      else { scoreDescEl.className = "task-desc-slate"; scoreDescEl.innerText = `${scoredCount}/${totalStudentsCount} នាក់បានបញ្ចូល`; }
+      else if (pct >= 100) { scoreDescEl.className = "task-desc-green"; scoreDescEl.innerText = `✅ ${filled}/${expected} ក្រឡា (បញ្ចូលរួចរាល់)`; }
+      else { scoreDescEl.className = "task-desc-slate"; scoreDescEl.innerText = `${scoredCount}/${totalStudentsCount} នាក់ · ${filled}/${expected} ក្រឡា`; }
     }
     if (scorePctEl) {
       scorePctEl.innerText = `${pct}%`;
