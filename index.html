@@ -861,7 +861,9 @@ body:not(.is-admin) [data-admin-only]{display:none!important}
 }
 
 /* ===== 🎨 LOGIN (ស្អាត + មិន scroll) ===== */
-#authView{overflow:hidden;padding:clamp(8px,2.2vh,22px)}
+#authView{overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:clamp(8px,2.2vh,22px)}
+#authView .login-wrap{margin:auto}
+#authView:before,#authView:after{position:fixed!important}
 .login-card{border-radius:28px;padding:28px 28px 20px;background:rgba(255,255,255,.97);box-shadow:0 30px 80px rgba(2,6,23,.5),inset 0 0 0 1px rgba(255,255,255,.6)}
 .login-brand h1{font-size:18px}
 .login-line{margin:16px 0}
