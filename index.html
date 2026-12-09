@@ -4488,6 +4488,13 @@ async function refreshStats() {
       if (adminPanel) adminPanel.style.display = 'none';
     }
     document.getElementById('dashStudentCountDigit').innerText = studentCountForView;
+    try {
+      const _isF = x => { const g = String(x.gender || '').trim().toLowerCase(); return g === 'f' || g === 'female' || g.includes('ស្រី'); };
+      const _fem = (students || []).filter(_isF).length;
+      const _mal = Math.max(0, (students || []).length - _fem);
+      const _sl = document.getElementById('dashStudentSubLabel');
+      if (_sl) _sl.innerText = (IS_ADMIN ? 'សរុប · ' : '') + 'ស្រី ' + _fem + ' · ប្រុស ' + _mal;
+    } catch (e) {}
     const now = new Date();
     checkDashboardTasks(targetClassName, KHMER_MONTHS[now.getMonth()], now.getDate(), studentCountForView);
   } catch (e) { console.warn("Refresh stats error:", e); }
@@ -4502,7 +4509,7 @@ async function checkDashboardTasks(targetCls, currentMonth, todayDay, totalClass
     const curPure = cleanGrade(targetCls);
     const todayIso = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
     let attQuery = tbq('attendance').select('id, status').eq('attendance_date', todayIso);
-    if (curPure && !IS_ADMIN) attQuery = attQuery.eq('assigned_class', curPure);
+    if (curPure && !IS_ADMIN) attQuery = attQuery.in('assigned_class', [curPure, 'ថ្នាក់ទី' + curPure, 'ថ្នាក់ទី ' + curPure, 'ថ្នាក់' + curPure, 'ថ្នាក់ ' + curPure]);   /* វត្តមានអាចរក្សាទុកជា «៥ក» ឬ «ថ្នាក់ទី៥ក» */
     const { data: todayAtt } = await attQuery;
     const isAttRecordedToday = Boolean(todayAtt && todayAtt.length > 0);
     const attDescEl = document.getElementById('taskAttendanceDesc');
@@ -6398,6 +6405,13 @@ async function refreshStats() {
       if (adminPanel) adminPanel.style.display = 'none';
     }
     document.getElementById('dashStudentCountDigit').innerText = studentCountForView;
+    try {
+      const _isF = x => { const g = String(x.gender || '').trim().toLowerCase(); return g === 'f' || g === 'female' || g.includes('ស្រី'); };
+      const _fem = (students || []).filter(_isF).length;
+      const _mal = Math.max(0, (students || []).length - _fem);
+      const _sl = document.getElementById('dashStudentSubLabel');
+      if (_sl) _sl.innerText = (IS_ADMIN ? 'សរុប · ' : '') + 'ស្រី ' + _fem + ' · ប្រុស ' + _mal;
+    } catch (e) {}
     const now = new Date();
     checkDashboardTasks(targetClassName, KHMER_MONTHS[now.getMonth()], now.getDate(), studentCountForView);
   } catch (e) { console.warn("Refresh stats error:", e); }
@@ -6412,7 +6426,7 @@ async function checkDashboardTasks(targetCls, currentMonth, todayDay, totalClass
     const curPure = cleanGrade(targetCls);
     const todayIso = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
     let attQuery = tbq('attendance').select('id, status').eq('attendance_date', todayIso);
-    if (curPure && !IS_ADMIN) attQuery = attQuery.eq('assigned_class', curPure);
+    if (curPure && !IS_ADMIN) attQuery = attQuery.in('assigned_class', [curPure, 'ថ្នាក់ទី' + curPure, 'ថ្នាក់ទី ' + curPure, 'ថ្នាក់' + curPure, 'ថ្នាក់ ' + curPure]);   /* វត្តមានអាចរក្សាទុកជា «៥ក» ឬ «ថ្នាក់ទី៥ក» */
     const { data: todayAtt } = await attQuery;
     const isAttRecordedToday = Boolean(todayAtt && todayAtt.length > 0);
     const attDescEl = document.getElementById('taskAttendanceDesc');
