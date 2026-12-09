@@ -4589,8 +4589,8 @@ async function checkDashboardTasks(targetCls, currentMonth, todayDay, totalClass
     const scorePctEl = document.getElementById('taskScorePercent');
     if (scoreDescEl) {
       if (!totalStudentsCount) { scoreDescEl.className = "task-desc-slate"; scoreDescEl.innerText = 'មិនទាន់មានសិស្សក្នុងថ្នាក់'; }
-      else if (pct >= 100) { scoreDescEl.className = "task-desc-green"; scoreDescEl.innerHTML = `✅ ស្រង់គ្រប់ ${_subDone}/${_subTotal} មុខវិជ្ជា<br><span style="font-weight:500;opacity:.85">${filled}/${expected} ក្រឡា ${_basis}</span>`; }
-      else { scoreDescEl.className = "task-desc-slate"; scoreDescEl.innerHTML = `បានស្រង់ ${_subDone}/${_subTotal} មុខវិជ្ជា<br><span style="font-weight:500;opacity:.85">${filled}/${expected} ក្រឡា ${_basis}</span>`; }
+      else if (pct >= 100) { scoreDescEl.className = "task-desc-green"; scoreDescEl.innerHTML = `✅ ស្រង់គ្រប់ ${_subDone}/${_subTotal} មុខវិជ្ជា<br><span style="font-weight:500;opacity:.85">សិស្សបានស្រង់ ${scoredCount}/${totalStudentsCount} នាក់</span>`; }
+      else { scoreDescEl.className = "task-desc-slate"; scoreDescEl.innerHTML = `បានស្រង់ ${_subDone}/${_subTotal} មុខវិជ្ជា<br><span style="font-weight:500;opacity:.85">សិស្សបានស្រង់ ${scoredCount}/${totalStudentsCount} នាក់</span>`; }
     }
     if (scorePctEl) {
       scorePctEl.innerText = `${pct}%`;
@@ -6550,8 +6550,8 @@ async function checkDashboardTasks(targetCls, currentMonth, todayDay, totalClass
     const scorePctEl = document.getElementById('taskScorePercent');
     if (scoreDescEl) {
       if (!totalStudentsCount) { scoreDescEl.className = "task-desc-slate"; scoreDescEl.innerText = 'មិនទាន់មានសិស្សក្នុងថ្នាក់'; }
-      else if (pct >= 100) { scoreDescEl.className = "task-desc-green"; scoreDescEl.innerHTML = `✅ ស្រង់គ្រប់ ${_subDone}/${_subTotal} មុខវិជ្ជា<br><span style="font-weight:500;opacity:.85">${filled}/${expected} ក្រឡា ${_basis}</span>`; }
-      else { scoreDescEl.className = "task-desc-slate"; scoreDescEl.innerHTML = `បានស្រង់ ${_subDone}/${_subTotal} មុខវិជ្ជា<br><span style="font-weight:500;opacity:.85">${filled}/${expected} ក្រឡា ${_basis}</span>`; }
+      else if (pct >= 100) { scoreDescEl.className = "task-desc-green"; scoreDescEl.innerHTML = `✅ ស្រង់គ្រប់ ${_subDone}/${_subTotal} មុខវិជ្ជា<br><span style="font-weight:500;opacity:.85">សិស្សបានស្រង់ ${scoredCount}/${totalStudentsCount} នាក់</span>`; }
+      else { scoreDescEl.className = "task-desc-slate"; scoreDescEl.innerHTML = `បានស្រង់ ${_subDone}/${_subTotal} មុខវិជ្ជា<br><span style="font-weight:500;opacity:.85">សិស្សបានស្រង់ ${scoredCount}/${totalStudentsCount} នាក់</span>`; }
     }
     if (scorePctEl) {
       scorePctEl.innerText = `${pct}%`;
