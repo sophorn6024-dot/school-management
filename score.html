@@ -232,6 +232,18 @@ body.is-locked .score-box{opacity:.85;cursor:not-allowed}
 .sx-pass{background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8}
 .sx-fail{background:#fef2f2;border:1px solid #fecaca;color:#dc2626}
 .sx-empty{padding:7px 10px;border:1px dashed #94a3b8;border-radius:7px;background:#f8fafc;color:#475569;font-weight:700}
+/* ក្បាលរបាយការណ៍ប្រចាំខែ (ដូច PDF៖ ហោរាកណ្ដាល + ឈ្មោះសាលាខាងឆ្វេង + ចំណងជើងកណ្ដាល) */
+.mth-top{text-align:center}
+.mth-top .mth-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-top:4px}
+.mth-top .mth-left{text-align:left;font-size:12px;line-height:1.75;color:#000}
+.mth-top .mth-center{text-align:center;padding:0 12px}
+.mth-top .mth-title{font-size:19px;line-height:1.6;color:#000}
+.mth-top .mth-yr{font-size:13px;line-height:1.6;color:#1e3a8a}
+/* ទំហំក្រឡាដូចគ្នាក្នុង preview និង PDF (ដើម្បីបំបែកសន្លឹកដូចគ្នា) */
+#printableScorePaper .print-report-table td,#printableScorePaper .print-report-table th{line-height:1.7!important;padding-top:2.5px!important;padding-bottom:3.5px!important;overflow:visible!important}
+#printableScorePaper .print-report-table td:nth-child(2){padding-left:7px!important;padding-right:3px!important}
+#printableScorePaper .th-rpt-vert{line-height:1.6!important}
+#printableScorePaper{letter-spacing:0!important}
 /* 🎨 រចនាបថតារាងស្រង់ពិន្ទុ (ដូច PDF៖ ស៊ុមខៀវ ក្បាលខៀវស្រាល ជួរធ្លាក់ពណ៌ផ្កាឈូក) */
 .print-report-table:not(.ann-rpt){border:2px solid #3b68c9;font-size:10px}
 .print-report-table:not(.ann-rpt) th,.print-report-table:not(.ann-rpt) td{border:1px solid #3b68c9}
@@ -3001,6 +3013,28 @@ function pdfRepeatHeaders(element,d,m){
   });
 }
 
+/* 📄 PDF៖ បំបែកសន្លឹកដូចក្នុង preview ទាំងស្រុង (ចំណុចបំបែកដូចគ្នា គ្មានក្បាលតារាងបន្ថែម) */
+function pdfApplyPreviewBreaks(element){
+  var starts=window.__pgStarts||[],after=!!window.__pgAfter;
+  if(!element||window.RPT_ANNUAL||(!starts.length&&!after))return;
+  var table=element.querySelector('.print-report-table:not([data-pg])');
+  if(!table||!table.tBodies[0])return;
+  var rows=Array.prototype.slice.call(table.tBodies[0].rows);
+  var parent=table.parentNode;
+  var mkBreak=function(){var b=document.createElement('div');b.className='pg-spacer';b.style.cssText='height:0;margin:0;padding:0;page-break-after:always;break-after:page';return b};
+  var anchor=table;
+  starts.forEach(function(idx,i){
+    var end=(i+1<starts.length)?starts[i+1]:rows.length;
+    var br=mkBreak();parent.insertBefore(br,anchor.nextSibling);
+    var t=table.cloneNode(false);t.setAttribute('data-pg','1');t.style.marginTop='0';
+    var cg=table.querySelector('colgroup');if(cg)t.appendChild(cg.cloneNode(true));
+    var tb=document.createElement('tbody');t.appendChild(tb);
+    rows.slice(idx,end).forEach(function(r){tb.appendChild(r)});
+    parent.insertBefore(t,br.nextSibling);anchor=t;
+  });
+  if(after)parent.insertBefore(mkBreak(),anchor.nextSibling);
+}
+
 function downloadScorePDFRaster(){
   const element=document.getElementById('printableScorePaper');
   const scaler=document.getElementById('scorePaperScaler');
@@ -3030,7 +3064,7 @@ function downloadScorePDFRaster(){
   const fx=document.createElement('style');fx.id='pdfKhmerFix';
   fx.textContent='#printableScorePaper .print-report-table td,#printableScorePaper .print-report-table th{line-height:1.7!important;padding-top:2.5px!important;padding-bottom:3.5px!important;overflow:visible!important}#printableScorePaper .print-report-table td:nth-child(2){padding-left:7px!important;padding-right:3px!important}#printableScorePaper .th-rpt-vert{line-height:1.6!important}#printableScorePaper{letter-spacing:0!important}';
   document.head.appendChild(fx);
-  try{pgUnpaginate(element);pdfRepeatHeaders(element,d,m)}catch(e){console.warn(e)}
+  try{pgUnpaginate(element);pdfApplyPreviewBreaks(element)}catch(e){console.warn(e)}
   html2pdf().set({
     margin:[m,m,m,m],
     filename:`Score_Report_${cls}_${period}.pdf`,
@@ -3080,6 +3114,8 @@ function renderScorePrintReport(){
   const ranks=computeRanks();
   const solarDateText=getSolarDateForPeriod(period);
   const defaultLunar="ថ្ងៃពុធ ៣កើត ខែអស្សុជ ឆ្នាំមមែ អដ្ឋស័ក ពុទ្ធសករាជ ២៥៧០";
+  let mthHeads=[];try{mthHeads=schoolHeadLines(PROF)||[]}catch(e){}
+  const _now=new Date(),mthY0=_now.getMonth()>=10?_now.getFullYear():_now.getFullYear()-1;
 
   let theadHtml='<tr><th rowspan="2" style="width:28px;">ល.រ</th><th rowspan="2" style="width:130px;">គោត្តនាម នាម</th><th rowspan="2" style="width:34px;">ភេទ</th>';
   grps.forEach(g=>{
@@ -3119,12 +3155,18 @@ function renderScorePrintReport(){
   });
 
   document.getElementById('printableScorePaper').innerHTML=`
-    <div class="rpt-header-banner">
+    <div class="rpt-header-banner mth-top">
       <div class="f-moul" style="font-size:15px;">ព្រះរាជាណាចក្រកម្ពុជា</div>
       <div class="f-moul" style="font-size:13.5px;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
       <div style="font-size:11px;letter-spacing:3px;">─────── ❖ ───────</div>
-      <div class="f-moul" style="font-size:16px;margin-top:8px;">តារាងស្រង់ពិន្ទុ ${period}</div>
-      <div style="font-weight:bold;font-size:12px;">ថ្នាក់ទី ${__kc(cls)}</div>
+      <div class="mth-row">
+        <div class="mth-left">${mthHeads.map(t=>'<div class="f-moul">'+esc2(t)+'</div>').join('')}<div class="f-moul">ថ្នាក់ទី${__kc(cls)}</div></div>
+        <div class="mth-center">
+          <div class="f-moul mth-title">តារាងស្រង់ពិន្ទុ ${/^(ខែ|ឆមាស)/.test(String(period))?'':'ខែ '}${period}</div>
+          <div class="mth-yr">ឆ្នាំសិក្សា ${mthY0}-${mthY0+1}</div>
+        </div>
+        <div class="mth-right"></div>
+      </div>
     </div>
     <table class="print-report-table" data-leadw="7,n,9" data-tailw="10,10,10,11,10.5,7,7.5,7">
       <thead>${theadHtml}</thead>
@@ -3402,6 +3444,7 @@ function pgUnpaginate(paper){
 }
 function pgPaginate(paper,marginPx,printablePx,scale){
   /* មើលជាមុនជាសន្លឹកៗ៖ ជួរមិនត្រូវកាត់ ហើយមានចន្លោះប្រផេះបង្ហាញថាឆ្លងសន្លឹក (មិនដាក់ក្បាលតារាងម្ដងទៀត) */
+  window.__pgStarts=[];window.__pgAfter=false;
   if(!paper||window.RPT_ANNUAL)return false;
   var table=paper.querySelector('.print-report-table:not([data-pg])');
   if(!table||!table.tHead||!table.tBodies[0]||!(scale>0))return false;
@@ -3436,6 +3479,8 @@ function pgPaginate(paper,marginPx,printablePx,scale){
   var last=chunks[chunks.length-1];last.bottom=y;
   var needAfterPage=(after.length&&y+afterH>regionBot(page));
   if(chunks.length<2&&!needAfterPage)return false;
+  window.__pgStarts=chunks.slice(1).map(function(c){return rows.indexOf(c.rows[0])});
+  window.__pgAfter=!!needAfterPage;
   var mkBand=function(fromY,toPage){
     /* ចុងសន្លឹកមុន (ពណ៌ស រហូតដល់គែមក្រដាស) → ចន្លោះប្រផេះ → ដើមសន្លឹកថ្មី (ពណ៌ស) */
     var prevPage=toPage-1;
