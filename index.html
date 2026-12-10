@@ -4596,7 +4596,7 @@ async function checkDashboardTasks(targetCls, currentMonth, todayDay, totalClass
       if (todayStatusEl) { todayStatusEl.style.color = ""; todayStatusEl.innerText = "រង់ចាំ"; }
       if (todaySubEl) { todaySubEl.style.color = ""; todaySubEl.innerText = "ត្រូវកត់វត្តមាន"; }
     }
-    let scoreQuery = tbq('scores').select('student_id, scores, assigned_class, average').eq('score_type', 'monthly').eq('period', currentMonth);
+    let scoreQuery = tbq('scores').select('student_id, scores, assigned_class, average, result').eq('score_type', 'monthly').eq('period', currentMonth);
     if (curPure && !IS_ADMIN) scoreQuery = scoreQuery.in('assigned_class', [curPure, 'ថ្នាក់ទី' + curPure, 'ថ្នាក់ទី ' + curPure, 'ថ្នាក់' + curPure, 'ថ្នាក់ ' + curPure]);
     const { data: scoreData } = await scoreQuery;
     const _ids = window.__myStudentIds;
@@ -6588,7 +6588,7 @@ async function checkDashboardTasks(targetCls, currentMonth, todayDay, totalClass
       if (todayStatusEl) { todayStatusEl.style.color = ""; todayStatusEl.innerText = "រង់ចាំ"; }
       if (todaySubEl) { todaySubEl.style.color = ""; todaySubEl.innerText = "ត្រូវកត់វត្តមាន"; }
     }
-    let scoreQuery = tbq('scores').select('student_id, scores, assigned_class, average').eq('score_type', 'monthly').eq('period', currentMonth);
+    let scoreQuery = tbq('scores').select('student_id, scores, assigned_class, average, result').eq('score_type', 'monthly').eq('period', currentMonth);
     if (curPure && !IS_ADMIN) scoreQuery = scoreQuery.in('assigned_class', [curPure, 'ថ្នាក់ទី' + curPure, 'ថ្នាក់ទី ' + curPure, 'ថ្នាក់' + curPure, 'ថ្នាក់ ' + curPure]);
     const { data: scoreData } = await scoreQuery;
     const _ids = window.__myStudentIds;

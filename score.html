@@ -2442,18 +2442,8 @@ function activeCoefTotal(){
   return t;
 }
 /* មធ្យមភាគ = ពិន្ទុសរុប(×មេគុណ) ÷ មេគុណសរុបនៃមុខវិជ្ជាដែលមានពិន្ទុ (សិស្សដែលខ្វះពិន្ទុមុខវិជ្ជាណាមួយ គិតជា 0) */
-/* សិស្សគ្រប់មុខវិជ្ជា = មានពិន្ទុគ្រប់មុខវិជ្ជាដែលបានស្រង់ក្នុងថ្នាក់ (មុខដែលយ៉ាងតិចសិស្ស ១ នាក់មានពិន្ទុ) */
-function isComplete(sid){
-  const sc=savedScoresData[sid]||{};
-  let active=0;
-  const ok=allCols().every(c=>{
-    const has=displayedStudents.some(s=>!isNaN(parseFloat((savedScoresData[s.id]||{})[c.key])));
-    if(!has)return true;
-    active++;
-    return !isNaN(parseFloat(sc[c.key]));
-  });
-  return active>0&&ok;
-}
+/* ឱ្យតែសិស្សមានពិន្ទុ (យ៉ាងតិច ១ មុខ) → រាប់ក្នុងនិទ្ទេស ជាប់/ធ្លាក់ និងស្ថិតិ */
+function isComplete(sid){return calcTotal(sid)>0}
 function calcAvg(sid,den){
   let ws=0,own=0;
   allCols().forEach(c=>{
@@ -2461,7 +2451,6 @@ function calcAvg(sid,den){
     if(!isNaN(v)){const coef=Number(c.coef)>0?Number(c.coef):1;ws+=v*coef;own++}
   });
   if(own>0){
-    if(!isComplete(sid))return 0; /* មិនទាន់គ្រប់មុខវិជ្ជា → មិនទាន់គណនាមធ្យមភាគ/ជាប់-ធ្លាក់ */
     const d=(den!==undefined)?den:activeCoefTotal();
     return d>0?Math.floor(ws/d*100+1e-7)/100:0; /* កាត់ត្រឹម ២ ខ្ទង់ (មិនជុំឡើង): ៤.៩៩៦ → ៤.៩៩ → ចំណាត់ថ្នាក់ ស្មើ និងជាប់/ធ្លាក់ ស្របគ្នា */
   }
@@ -2576,8 +2565,9 @@ function renderTable(){
       h+=`<td class="col-res-tot" id="rt-${s.id}">${tot>0?tot.toFixed(2):'—'}</td>`;
       h+=`<td class="col-res-avg" id="ra-${s.id}">${avg>0?avg.toFixed(2):'—'}</td>`;
       h+=`<td class="col-res-rank" id="rr-${s.id}">${avg>0?(ranks[s.id]||''):'—'}</td>`;
-      h+=`<td class="col-res-grade" id="rg-${s.id}">${avg>0?`<span class="badge-grade ${gr.c}">${gr.label}</span>`:'—'}</td>`;
-      h+=`<td class="col-res-note" id="rn-${s.id}">${avg>0?(avg>=5?'<span class="status-pass">ជាប់</span>':'<span class="status-fail">ធ្លាក់</span>'):'—'}</td>`;
+      const okR=avg>0&&isComplete(s.id);
+      h+=`<td class="col-res-grade" id="rg-${s.id}">${okR?`<span class="badge-grade ${gr.c}">${gr.label}</span>`:'—'}</td>`;
+      h+=`<td class="col-res-note" id="rn-${s.id}">${okR?(avg>=5?'<span class="status-pass">ជាប់</span>':'<span class="status-fail">ធ្លាក់</span>'):'—'}</td>`;
       h+=`<td class="col-res-abs">${studentAbsenceData[s.id]||'—'}</td></tr>`;
     });
   }
@@ -2654,12 +2644,12 @@ function updateRowTotals(sid){
     if(aEl)aEl.textContent=avg>0?avg.toFixed(2):'—';
     const gEl=document.getElementById('rg-'+id);
     if(gEl){
-      if(avg>0){const gr=getGradeBadge(avg);gEl.innerHTML=`<span class="badge-grade ${gr.c}">${gr.label}</span>`}
+      if(avg>0&&isComplete(id)){const gr=getGradeBadge(avg);gEl.innerHTML=`<span class="badge-grade ${gr.c}">${gr.label}</span>`}
       else gEl.textContent='—';
     }
     const nEl=document.getElementById('rn-'+id);
     if(nEl){
-      if(avg>0)nEl.innerHTML=avg>=5?'<span class="status-pass">ជាប់</span>':'<span class="status-fail">ធ្លាក់</span>';
+      if(avg>0&&isComplete(id))nEl.innerHTML=avg>=5?'<span class="status-pass">ជាប់</span>':'<span class="status-fail">ធ្លាក់</span>';
       else nEl.textContent='—';
     }
     const rEl=document.getElementById('rr-'+id);
@@ -2692,8 +2682,8 @@ async function autoSaveNow(){
         total:tot>0?parseFloat(tot.toFixed(2)):0,
         average:avg>0?parseFloat(avg.toFixed(2)):0,
         rank:ranks[sid]||null,
-        grade_label:avg>0?gr.code:null,
-        result:avg>=5?'ជាប់':(avg>0?'ធ្លាក់':null),
+        grade_label:(avg>0&&isComplete(sid))?gr.code:null,
+        result:(avg>0&&isComplete(sid))?(avg>=5?'ជាប់':'ធ្លាក់'):null,
         updated_at:new Date().toISOString()
       };
     });
@@ -2956,6 +2946,47 @@ function downloadScorePDF(){
   setTimeout(printScoreReport,250);
 }
 
+
+/* 📄 PDF (raster)៖ បំបែកតារាងតាមទំព័រ ហើយដាក់ក្បាលតារាងឡើងវិញគ្រប់ទំព័រ (html2pdf មិនបន្តក្បាលតារាងដោយស្វ័យប្រវត្តិ) */
+function pdfRepeatHeaders(element,d,m){
+  const table=element.querySelector('.print-report-table');
+  if(!table||!table.tHead||!table.tBodies[0])return;
+  const rows=Array.prototype.slice.call(table.tBodies[0].rows);
+  if(rows.length<2)return;
+  const pageH=(d[1]-2*m)*96/25.4*0.975;               /* កម្ពស់ទំព័រ (px) ដកគម្លាតសុវត្ថិភាព */
+  const er=element.getBoundingClientRect(),tr=table.getBoundingClientRect();
+  const topH=tr.top-er.top;                            /* ក្បាលក្រដាស (ហោរា/ចំណងជើង) នៅទំព័រ ១ */
+  const hh=table.tHead.getBoundingClientRect().height;
+  const heights=rows.map(r=>r.getBoundingClientRect().height);
+  const chunks=[];let cur=[],used=topH+hh;
+  rows.forEach((r,i)=>{
+    if(cur.length&&used+heights[i]>pageH){chunks.push(cur);cur=[];used=hh}
+    cur.push(r);used+=heights[i];
+  });
+  if(cur.length)chunks.push(cur);
+  if(chunks.length<2)return;
+  const parent=table.parentNode,colg=table.querySelector('colgroup');
+  let anchor=table;
+  chunks.forEach((rs,i)=>{
+    let t=table;
+    if(i>0){
+      t=table.cloneNode(false);
+      if(colg)t.appendChild(colg.cloneNode(true));
+      t.appendChild(table.tHead.cloneNode(true));
+      t.appendChild(document.createElement('tbody'));
+      parent.insertBefore(t,anchor.nextSibling);
+    }
+    const tb=t.tBodies[0];
+    rs.forEach(r=>tb.appendChild(r));
+    if(i<chunks.length-1){
+      const br=document.createElement('div');
+      br.style.cssText='height:0;page-break-after:always;break-after:page';
+      parent.insertBefore(br,t.nextSibling);anchor=br;
+    }else anchor=t;
+    t.style.marginTop=(i>0?'0':'');
+  });
+}
+
 function downloadScorePDFRaster(){
   const element=document.getElementById('printableScorePaper');
   const scaler=document.getElementById('scorePaperScaler');
@@ -2976,7 +3007,7 @@ function downloadScorePDFRaster(){
   document.querySelectorAll('.page-guide').forEach(g=>{g.style.display='none'});
   document.querySelectorAll('.clean-lunar-input').forEach(i=>{i.style.border='none';i.style.background='transparent'});
 
-  const restore=()=>{const f=document.getElementById('pdfKhmerFix');if(f)f.remove();applyPageSetup()};
+  const restore=()=>{const f=document.getElementById('pdfKhmerFix');if(f)f.remove();try{renderScorePrintReport()}catch(e){}applyPageSetup()};
   const pxW=(d[0]-2*m)*96/25.4;
   const pxH=Math.max(element.scrollHeight,10);
   const maxPx=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)?14e6:30e6;
@@ -2985,6 +3016,7 @@ function downloadScorePDFRaster(){
   const fx=document.createElement('style');fx.id='pdfKhmerFix';
   fx.textContent='#printableScorePaper .print-report-table td,#printableScorePaper .print-report-table th{line-height:1.7!important;padding-top:2.5px!important;padding-bottom:3.5px!important;overflow:visible!important}#printableScorePaper .print-report-table td:nth-child(2){padding-left:7px!important;padding-right:3px!important}#printableScorePaper .th-rpt-vert{line-height:1.6!important}#printableScorePaper{letter-spacing:0!important}';
   document.head.appendChild(fx);
+  try{pdfRepeatHeaders(element,d,m)}catch(e){console.warn(e)}
   html2pdf().set({
     margin:[m,m,m,m],
     filename:`Score_Report_${cls}_${period}.pdf`,
@@ -3006,7 +3038,7 @@ function scoreStatsHtml(period){
   const per=(scoreType==='semester')?'ឆមាសនេះ':(window.RPT_ANNUAL?'ឆ្នាំនេះ':'ខែនេះ');
   const top='<div class="sx-top">បញ្ជីបញ្ចូលក្នុង'+per+'ចំនួន <b>'+kh(total)+'</b> នាក់ ក្នុងនោះសិស្សស្រី <b>'+kh(female)+'</b> នាក់ ប្រុស <b>'+kh(male)+'</b> នាក់</div>';
   const den=activeCoefTotal();
-  const scored=displayedStudents.map(s=>({s:s,avg:calcAvg(s.id,den)})).filter(x=>x.avg>0);
+  const scored=displayedStudents.map(s=>({s:s,avg:calcAvg(s.id,den)})).filter(x=>x.avg>0&&isComplete(x.s.id));
   if(!scored.length)return '<div class="sx-wrap">'+top+'<div class="sx-empty">'+per+'មិនទាន់មានពិន្ទុ។ ស្ថិតិនិទ្ទេស និងលទ្ធផលជាប់/ធ្លាក់ នឹងបង្ហាញឡើងវិញពេលបញ្ចូលពិន្ទុរួច</div></div>';
   const n=scored.length;
   const defs=gradeLangMode==='EN'
@@ -3019,7 +3051,7 @@ function scoreStatsHtml(period){
   };
   const pass=scored.filter(x=>x.avg>=5),fail=scored.filter(x=>x.avg<5);
   const pf=pass.filter(x=>isF(x.s)).length,ff=fail.filter(x=>isF(x.s)).length;
-  const note=n<total?'<span class="sx-note">មានពិន្ទុគ្រប់មុខវិជ្ជា <b>'+kh(n)+'</b> នាក់</span>':'';
+  const note=n<total?'<span class="sx-note">មានពិន្ទុ <b>'+kh(n)+'</b> នាក់</span>':'';
   return '<div class="sx-wrap"><div class="sx-top">បញ្ជីបញ្ចូលក្នុង'+per+'ចំនួន <b>'+kh(total)+'</b> នាក់ ក្នុងនោះសិស្សស្រី <b>'+kh(female)+'</b> នាក់ ប្រុស <b>'+kh(male)+'</b> នាក់'+note+'</div>'
    +'<div class="sx-grid" style="grid-template-columns:repeat('+(defs.length>4?3:4)+',1fr)">'+defs.map(cell).join('')+'</div>'
    +'<div class="sx-res"><div class="sx-pass">✅ សិស្សជាប់មធ្យមភាគចំនួន <b>'+kh(pass.length)+'</b> នាក់ ក្នុងនោះសិស្សស្រី <b>'+kh(pf)+'</b> នាក់ ត្រូវនឹង <b>'+pct(pass.length)+'</b></div>'
@@ -3054,8 +3086,9 @@ function renderScorePrintReport(){
     const avg=calcAvg(s.id),tot=calcTotal(s.id);
     const gr=getGradeBadge(avg);
     const isF=s.sex==='ស្រី'||s.sex==='F';
+    const okR=avg>0&&isComplete(s.id);
     const gcol={A:'#15803d',B:'#15803d',C:'#15803d',D:'#1d4ed8',E:'#b45309',F:'#dc2626'}[gr.code]||'#0f172a';
-    rowsHtml+=`<tr class="srow${avg>0&&avg<5?' rf':''}">
+    rowsHtml+=`<tr class="srow${okR&&avg<5?' rf':''}">
       <td>${idx+1}</td>
       <td style="text-align:left;padding-left:6px;font-weight:bold;">${s.name}</td>
       <td>${isF?'ស្រី':'ប្រុស'}</td>
@@ -3063,8 +3096,8 @@ function renderScorePrintReport(){
       <td style="font-weight:bold;">${tot>0?tot.toFixed(2):''}</td>
       <td style="font-weight:bold;">${avg>0?avg.toFixed(2):''}</td>
       <td style="font-weight:bold;color:#dc2626;">${avg>0?(ranks[s.id]||''):''}</td>
-      <td style="font-weight:700;color:${gcol};">${avg>0?gr.label:''}</td>
-      <td style="font-weight:bold;color:${avg>=5?'#16a34a':'#dc2626'};">${avg>0?(avg>=5?'ជាប់':'ធ្លាក់'):''}</td>
+      <td style="font-weight:700;color:${gcol};">${okR?gr.label:''}</td>
+      <td style="font-weight:bold;color:${avg>=5?'#16a34a':'#dc2626'};">${okR?(avg>=5?'ជាប់':'ធ្លាក់'):''}</td>
       <td style="color:#b91c1c;font-weight:bold;">${studentAbsPerm[s.id]||''}</td>
       <td style="color:#b91c1c;font-weight:bold;">${studentAbsUnperm[s.id]||''}</td>
       <td style="color:#b91c1c;font-weight:bold;">${studentAbsenceData[s.id]||''}</td>
