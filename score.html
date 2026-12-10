@@ -219,6 +219,26 @@ body.is-locked .score-box{opacity:.85;cursor:not-allowed}
 .viewer-top-bar{position:sticky;top:0;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:10px 16px;border-radius:14px;display:flex;justify-content:space-between;margin-bottom:16px;z-index:100}
 .report-paper-container{background:#fff;width:297mm;max-width:100%;min-height:210mm;margin:0 auto;padding:10mm 12mm;border-radius:6px;color:#0f172a;font-size:11px}
 .rpt-header-banner{text-align:center;color:#000;margin-bottom:10px}
+/* 📊 ស្ថិតិខាងក្រោមតារាងស្រង់ពិន្ទុ */
+.sx-wrap{margin:8px 0 6px;font-size:11px;line-height:1.6;color:#0f172a;break-inside:avoid;page-break-inside:avoid}
+.sx-top{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;padding:5px 10px;margin-bottom:6px;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:7px;font-weight:700}
+.sx-top b{color:#2563eb;font-weight:800}
+.sx-top .sx-note{margin-left:auto;color:#475569;font-size:10px}
+.sx-grid{display:grid;gap:5px 7px;margin-bottom:6px}
+.sx-it{font-size:10px;padding:4px 8px;border:1px solid #cbd5e1;border-left-width:4px;border-radius:6px;background:#fff}
+.sx-it b{font-weight:800}.sx-it .sx-pc{color:#2563eb}
+.sx-res{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.sx-pass,.sx-fail{padding:5px 10px;border-radius:7px;font-weight:700;font-size:10.5px}
+.sx-pass{background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8}
+.sx-fail{background:#fef2f2;border:1px solid #fecaca;color:#dc2626}
+.sx-empty{padding:7px 10px;border:1px dashed #94a3b8;border-radius:7px;background:#f8fafc;color:#475569;font-weight:700}
+/* 🎨 រចនាបថតារាងស្រង់ពិន្ទុ (ដូច PDF៖ ស៊ុមខៀវ ក្បាលខៀវស្រាល ជួរធ្លាក់ពណ៌ផ្កាឈូក) */
+.print-report-table:not(.ann-rpt){border:2px solid #3b68c9;font-size:10px}
+.print-report-table:not(.ann-rpt) th,.print-report-table:not(.ann-rpt) td{border:1px solid #3b68c9}
+.print-report-table:not(.ann-rpt) thead th{background:#dce6f7!important;color:#1e3a8a;font-weight:700}
+.print-report-table:not(.ann-rpt) thead th.th-rpt-group,.print-report-table:not(.ann-rpt) .th-rpt-group{background:#b7c9e9!important;color:#1e3a8a}
+.print-report-table:not(.ann-rpt) tbody tr.srow:nth-child(even) td{background:#fff}
+.print-report-table:not(.ann-rpt) tbody tr.srow.rf td{background:#fdeee9!important}
 .print-report-table{width:100%;border-collapse:collapse;font-size:10px;text-align:center;border:1px solid #1e293b;margin:6px 0}
 .print-report-table th,.print-report-table td{border:1px solid #1e293b;padding:3px 1px;vertical-align:middle}
 .th-rpt-group{background:#e0f2fe!important;color:#1e3a8a}
@@ -2420,6 +2440,18 @@ function activeCoefTotal(){
   return t;
 }
 /* មធ្យមភាគ = ពិន្ទុសរុប(×មេគុណ) ÷ មេគុណសរុបនៃមុខវិជ្ជាដែលមានពិន្ទុ (សិស្សដែលខ្វះពិន្ទុមុខវិជ្ជាណាមួយ គិតជា 0) */
+/* សិស្សគ្រប់មុខវិជ្ជា = មានពិន្ទុគ្រប់មុខវិជ្ជាដែលបានស្រង់ក្នុងថ្នាក់ (មុខដែលយ៉ាងតិចសិស្ស ១ នាក់មានពិន្ទុ) */
+function isComplete(sid){
+  const sc=savedScoresData[sid]||{};
+  let active=0;
+  const ok=allCols().every(c=>{
+    const has=displayedStudents.some(s=>!isNaN(parseFloat((savedScoresData[s.id]||{})[c.key])));
+    if(!has)return true;
+    active++;
+    return !isNaN(parseFloat(sc[c.key]));
+  });
+  return active>0&&ok;
+}
 function calcAvg(sid,den){
   let ws=0,own=0;
   allCols().forEach(c=>{
@@ -2427,6 +2459,7 @@ function calcAvg(sid,den){
     if(!isNaN(v)){const coef=Number(c.coef)>0?Number(c.coef):1;ws+=v*coef;own++}
   });
   if(own>0){
+    if(!isComplete(sid))return 0; /* មិនទាន់គ្រប់មុខវិជ្ជា → មិនទាន់គណនាមធ្យមភាគ/ជាប់-ធ្លាក់ */
     const d=(den!==undefined)?den:activeCoefTotal();
     return d>0?Math.floor(ws/d*100+1e-7)/100:0; /* កាត់ត្រឹម ២ ខ្ទង់ (មិនជុំឡើង): ៤.៩៩៦ → ៤.៩៩ → ចំណាត់ថ្នាក់ ស្មើ និងជាប់/ធ្លាក់ ស្របគ្នា */
   }
@@ -2658,7 +2691,7 @@ async function autoSaveNow(){
         average:avg>0?parseFloat(avg.toFixed(2)):0,
         rank:ranks[sid]||null,
         grade_label:avg>0?gr.code:null,
-        result:avg>=5?'ជាប់':(tot>0?'ធ្លាក់':null),
+        result:avg>=5?'ជាប់':(avg>0?'ធ្លាក់':null),
         updated_at:new Date().toISOString()
       };
     });
@@ -2737,6 +2770,7 @@ function toggleGradeLang(){
 function updateGradeLangUI(){
   document.getElementById('txtGradeLang').innerText=gradeLangMode==='EN'?'A-F':'ខ្មែរ';
 }
+document.addEventListener('DOMContentLoaded',function(){try{updateGradeLangUI()}catch(e){}});
 function renderGradeMenuPopup(){
   const popup=document.getElementById('gradeMenuPopup');
   if(!popup)return;
@@ -2962,6 +2996,34 @@ function downloadScorePDFRaster(){
 }
 function exportToExcel(){downloadExcelTemplate()}
 
+/* 📊 ស្ថិតិខាងក្រោមតារាងស្រង់ពិន្ទុ — រាប់តែសិស្សដែលមានពិន្ទុគ្រប់មុខវិជ្ជា (មិនរាប់សិស្សមិនទាន់គ្រប់ជាធ្លាក់) */
+function scoreStatsHtml(period){
+  const isF=s=>s.sex==='ស្រី'||s.sex==='F';
+  const total=displayedStudents.length,female=displayedStudents.filter(isF).length,male=total-female;
+  const kh=n=>String(n).replace(/\d/g,d=>'០១២៣៤៥៦៧៨៩'[d]);
+  const per=(scoreType==='semester')?'ឆមាសនេះ':(window.RPT_ANNUAL?'ឆ្នាំនេះ':'ខែនេះ');
+  const top='<div class="sx-top">បញ្ជីបញ្ចូលក្នុង'+per+'ចំនួន <b>'+kh(total)+'</b> នាក់ ក្នុងនោះសិស្សស្រី <b>'+kh(female)+'</b> នាក់ ប្រុស <b>'+kh(male)+'</b> នាក់</div>';
+  const den=activeCoefTotal();
+  const scored=displayedStudents.map(s=>({s:s,avg:calcAvg(s.id,den)})).filter(x=>x.avg>0);
+  if(!scored.length)return '<div class="sx-wrap">'+top+'<div class="sx-empty">'+per+'មិនទាន់មានពិន្ទុ។ ស្ថិតិនិទ្ទេស និងលទ្ធផលជាប់/ធ្លាក់ នឹងបង្ហាញឡើងវិញពេលបញ្ចូលពិន្ទុរួច</div></div>';
+  const n=scored.length;
+  const defs=gradeLangMode==='EN'
+    ?[['A','A','#15803d'],['B','B','#0d9488'],['C','C','#2563eb'],['D','D','#9333ea'],['E','E','#ca8a04'],['F','F','#dc2626']]
+    :[['A','ល្អប្រសើរ','#15803d'],['B','ល្អណាស់','#0d9488'],['C','ល្អ','#2563eb'],['D','បង្គួរ','#9333ea'],['E','មធ្យម','#ca8a04'],['F','ខ្សោយ','#dc2626']];
+  const pct=v=>kh((n?(v/n*100):0).toFixed(2))+'%';
+  const cell=function(d){
+    const g=scored.filter(x=>getGradeBadge(x.avg).code===d[0]),gf=g.filter(x=>isF(x.s)).length;
+    return '<div class="sx-it" style="border-left-color:'+d[2]+'">និទ្ទេស <b style="color:'+d[2]+'">'+d[1]+'</b> មាន <b>'+kh(g.length)+'</b> នាក់/ស្រី <b>'+kh(gf)+'</b> នាក់ ត្រូវនឹង <b class="sx-pc">'+pct(g.length)+'</b></div>';
+  };
+  const pass=scored.filter(x=>x.avg>=5),fail=scored.filter(x=>x.avg<5);
+  const pf=pass.filter(x=>isF(x.s)).length,ff=fail.filter(x=>isF(x.s)).length;
+  const note=n<total?'<span class="sx-note">មានពិន្ទុគ្រប់មុខវិជ្ជា <b>'+kh(n)+'</b> នាក់</span>':'';
+  return '<div class="sx-wrap"><div class="sx-top">បញ្ជីបញ្ចូលក្នុង'+per+'ចំនួន <b>'+kh(total)+'</b> នាក់ ក្នុងនោះសិស្សស្រី <b>'+kh(female)+'</b> នាក់ ប្រុស <b>'+kh(male)+'</b> នាក់'+note+'</div>'
+   +'<div class="sx-grid" style="grid-template-columns:repeat('+(defs.length>4?3:4)+',1fr)">'+defs.map(cell).join('')+'</div>'
+   +'<div class="sx-res"><div class="sx-pass">✅ សិស្សជាប់មធ្យមភាគចំនួន <b>'+kh(pass.length)+'</b> នាក់ ក្នុងនោះសិស្សស្រី <b>'+kh(pf)+'</b> នាក់ ត្រូវនឹង <b>'+pct(pass.length)+'</b></div>'
+   +'<div class="sx-fail">❌ សិស្សធ្លាក់មធ្យមភាគចំនួន <b>'+kh(fail.length)+'</b> នាក់ ក្នុងនោះសិស្សស្រី <b>'+kh(ff)+'</b> នាក់ ត្រូវនឹង <b>'+pct(fail.length)+'</b></div></div></div>';
+}
+
 function renderScorePrintReport(){
   const cls=document.getElementById('classSelect').value||cleanGrade(USER_CLASS);
   const period=getSelectedPeriod();
@@ -2990,7 +3052,8 @@ function renderScorePrintReport(){
     const avg=calcAvg(s.id),tot=calcTotal(s.id);
     const gr=getGradeBadge(avg);
     const isF=s.sex==='ស្រី'||s.sex==='F';
-    rowsHtml+=`<tr class="srow">
+    const gcol={A:'#15803d',B:'#15803d',C:'#15803d',D:'#1d4ed8',E:'#b45309',F:'#dc2626'}[gr.code]||'#0f172a';
+    rowsHtml+=`<tr class="srow${avg>0&&avg<5?' rf':''}">
       <td>${idx+1}</td>
       <td style="text-align:left;padding-left:6px;font-weight:bold;">${s.name}</td>
       <td>${isF?'ស្រី':'ប្រុស'}</td>
@@ -2998,7 +3061,7 @@ function renderScorePrintReport(){
       <td style="font-weight:bold;">${tot>0?tot.toFixed(2):''}</td>
       <td style="font-weight:bold;">${avg>0?avg.toFixed(2):''}</td>
       <td style="font-weight:bold;color:#dc2626;">${avg>0?(ranks[s.id]||''):''}</td>
-      <td>${avg>0?gr.label:''}</td>
+      <td style="font-weight:700;color:${gcol};">${avg>0?gr.label:''}</td>
       <td style="font-weight:bold;color:${avg>=5?'#16a34a':'#dc2626'};">${avg>0?(avg>=5?'ជាប់':'ធ្លាក់'):''}</td>
       <td style="color:#b91c1c;font-weight:bold;">${studentAbsenceData[s.id]||''}</td>
     </tr>`;
@@ -3016,6 +3079,7 @@ function renderScorePrintReport(){
       <thead>${theadHtml}</thead>
       <tbody>${rowsHtml}</tbody>
     </table>
+    ${window.RPT_ANNUAL?'':scoreStatsHtml(period)}
     <div class="rpt-sign" style="display:flex;justify-content:space-between;align-items:flex-start;margin-top:20px;padding:0 30px;">
       <div style="display:inline-flex;flex-direction:column;align-items:center;text-align:center;min-width:220px;margin-top:55px;">
         <div id="principalDateBox" style="font-size:11.5px;font-weight:bold;color:#1e3a8a;line-height:1.7;"></div>
