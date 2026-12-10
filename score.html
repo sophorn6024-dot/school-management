@@ -3016,7 +3016,7 @@ function downloadScorePDFRaster(){
   const fx=document.createElement('style');fx.id='pdfKhmerFix';
   fx.textContent='#printableScorePaper .print-report-table td,#printableScorePaper .print-report-table th{line-height:1.7!important;padding-top:2.5px!important;padding-bottom:3.5px!important;overflow:visible!important}#printableScorePaper .print-report-table td:nth-child(2){padding-left:7px!important;padding-right:3px!important}#printableScorePaper .th-rpt-vert{line-height:1.6!important}#printableScorePaper{letter-spacing:0!important}';
   document.head.appendChild(fx);
-  try{pdfRepeatHeaders(element,d,m)}catch(e){console.warn(e)}
+  try{pgUnpaginate(element);pdfRepeatHeaders(element,d,m)}catch(e){console.warn(e)}
   html2pdf().set({
     margin:[m,m,m,m],
     filename:`Score_Report_${cls}_${period}.pdf`,
@@ -3373,9 +3373,63 @@ function buildColgroup(table,usableMm){
   table.style.width=(Math.round(sum*100)/100)+'mm';
 }
 
+/* 📄 មើលជាមុន៖ បំបែកតារាងតាមសន្លឹក — ខ្សែបន្ទាត់ក្រហមមិនកាត់ជួរ ហើយក្បាលតារាងចេញម្ដងទៀតនៅដើមសន្លឹកបន្ទាប់ */
+function pgUnpaginate(paper){
+  if(!paper)return;
+  var main=paper.querySelector('.print-report-table:not([data-pg])');
+  var clones=paper.querySelectorAll('.print-report-table[data-pg]');
+  if(main&&main.tBodies[0]){
+    Array.prototype.forEach.call(clones,function(t){
+      Array.prototype.slice.call(t.tBodies[0].rows).forEach(function(r){main.tBodies[0].appendChild(r)});
+    });
+  }
+  Array.prototype.forEach.call(clones,function(t){t.remove()});
+  Array.prototype.forEach.call(paper.querySelectorAll('.pg-spacer'),function(x){x.remove()});
+}
+function pgPaginate(paper,marginPx,printablePx,scale){
+  if(!paper||window.RPT_ANNUAL)return;
+  var table=paper.querySelector('.print-report-table:not([data-pg])');
+  if(!table||!table.tHead||!table.tBodies[0]||!(scale>0))return;
+  var rows=Array.prototype.slice.call(table.tBodies[0].rows);
+  var hh=table.tHead.getBoundingClientRect().height/scale;
+  if(rows.length<2||!(hh>0))return;
+  var pr=paper.getBoundingClientRect();
+  var topY=(table.getBoundingClientRect().top-pr.top)/scale;
+  var heights=rows.map(function(r){return r.getBoundingClientRect().height/scale});
+  var guideY=function(k){return marginPx+k*printablePx};
+  var page=0,y=topY+hh,chunks=[{page:0,rows:[],bottom:0}];
+  rows.forEach(function(r,i){
+    var c=chunks[chunks.length-1];
+    if(c.rows.length&&y+heights[i]>guideY(page+1)-2){
+      c.bottom=y;page++;y=guideY(page)+hh;
+      chunks.push({page:page,rows:[],bottom:0});c=chunks[chunks.length-1];
+    }
+    c.rows.push(r);y+=heights[i];
+  });
+  chunks[chunks.length-1].bottom=y;
+  if(chunks.length<2)return;
+  var parent=table.parentNode,anchor=table;
+  chunks.forEach(function(c,i){
+    if(i===0)return;
+    var prev=chunks[i-1];
+    var sp=document.createElement('div');sp.className='pg-spacer';
+    sp.style.cssText='height:'+Math.max(0,guideY(c.page)-prev.bottom-6)+'px;margin:0;padding:0';
+    parent.insertBefore(sp,anchor.nextSibling);
+    var t=table.cloneNode(false);t.setAttribute('data-pg','1');t.style.marginTop='0';
+    var cg=table.querySelector('colgroup');if(cg)t.appendChild(cg.cloneNode(true));
+    t.appendChild(table.tHead.cloneNode(true));
+    var tb=document.createElement('tbody');t.appendChild(tb);
+    c.rows.forEach(function(r){tb.appendChild(r)});
+    parent.insertBefore(t,sp.nextSibling);anchor=t;
+  });
+}
+window.addEventListener('beforeprint',function(){try{pgUnpaginate(document.getElementById('printableScorePaper'))}catch(e){}});
+window.addEventListener('afterprint',function(){try{applyPageSetup()}catch(e){}});
+
 function applyPageSetup(){
   applyGeometry();
   var paper=byId('printableScorePaper');
+  pgUnpaginate(paper);
   var table=paper?paper.querySelector('.print-report-table'):null;
   if(!paper||!table){updatePanelInfo();fitPaper();return}
 
@@ -3405,6 +3459,7 @@ function applyPageSetup(){
   }
 
   fitPaper();
+  try{pgPaginate(paper,m*PX,printableH*PX,curScale)}catch(e){console.warn(e)}
 
   Array.prototype.forEach.call(paper.querySelectorAll('.page-guide'),function(g){g.remove()});
   var marginPx=m*PX,bottomPx=0;
