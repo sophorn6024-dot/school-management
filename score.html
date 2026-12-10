@@ -2414,17 +2414,31 @@ async function loadStudents(){
 async function loadAttendanceData(cls,period){
   studentAbsenceData={};studentAbsPerm={};studentAbsUnperm={};
   try{
-    const {data}=await __all(() => tbq('attendance').select('student_id, status').eq('assigned_class',cls));
-    (data||[]).forEach(r=>{
+    const pure=cleanGrade(cls);
+    const variants=[pure,'ថ្នាក់ទី'+pure,'ថ្នាក់ទី '+pure,'ថ្នាក់'+pure,'ថ្នាក់ '+pure];
+    const {data,error}=await __all(() => tbq('attendance').select('student_id, status, attendance_date, assigned_class').in('assigned_class',variants));
+    if(error)console.warn('Attendance query error',error);
+    let list=data||[];
+    /* ត្រងតាមខែដែលបានជ្រើស (ប្រសិនបើជាពិន្ទុខែ) — យកឆ្នាំចុងក្រោយបំផុតដែលមានទិន្នន័យក្នុងខែនោះ */
+    const MK={'មករា':1,'កុម្ភៈ':2,'មីនា':3,'មេសា':4,'ឧសភា':5,'មិថុនា':6,'កក្កដា':7,'សីហា':8,'កញ្ញា':9,'តុលា':10,'វិច្ឆិកា':11,'ធ្នូ':12};
+    const mn=(scoreType==='monthly')?MK[String(period||'').trim()]:0;
+    if(mn){
+      const inM=list.filter(r=>{const d=String(r.attendance_date||'');return parseInt(d.slice(5,7),10)===mn});
+      const yrs=inM.map(r=>parseInt(String(r.attendance_date).slice(0,4),10)).filter(y=>y>0);
+      const yr=yrs.length?Math.max.apply(null,yrs):0;
+      list=inM.filter(r=>parseInt(String(r.attendance_date).slice(0,4),10)===yr);
+    }
+    list.forEach(r=>{
       const st=String(r.status||'').trim().toUpperCase();
+      /* A = អវត្តមាន(គ្មានច្បាប់)  C = មានច្បាប់  (L = យឺត មិនរាប់) */
       if(['C','A','ច','អ','ឈប់','ABSENT'].includes(st)){
         const sid=String(r.student_id);
         studentAbsenceData[sid]=(studentAbsenceData[sid]||0)+1;
-        if(st==='C'||st==='ច')studentAbsPerm[sid]=(studentAbsPerm[sid]||0)+1; /* ច្បាប់ */
-        else studentAbsUnperm[sid]=(studentAbsUnperm[sid]||0)+1; /* គ្មានច្បាប់ */
+        if(st==='C'||st==='ច')studentAbsPerm[sid]=(studentAbsPerm[sid]||0)+1;
+        else studentAbsUnperm[sid]=(studentAbsUnperm[sid]||0)+1;
       }
     });
-  }catch(e){}
+  }catch(e){console.warn('Attendance load failed',e)}
 }
 
 function calcTotal(sid){
@@ -3387,41 +3401,67 @@ function pgUnpaginate(paper){
   Array.prototype.forEach.call(paper.querySelectorAll('.pg-spacer'),function(x){x.remove()});
 }
 function pgPaginate(paper,marginPx,printablePx,scale){
-  if(!paper||window.RPT_ANNUAL)return;
+  /* មើលជាមុនជាសន្លឹកៗ៖ ជួរមិនត្រូវកាត់ ហើយមានចន្លោះប្រផេះបង្ហាញថាឆ្លងសន្លឹក (មិនដាក់ក្បាលតារាងម្ដងទៀត) */
+  if(!paper||window.RPT_ANNUAL)return false;
   var table=paper.querySelector('.print-report-table:not([data-pg])');
-  if(!table||!table.tHead||!table.tBodies[0]||!(scale>0))return;
+  if(!table||!table.tHead||!table.tBodies[0]||!(scale>0))return false;
   var rows=Array.prototype.slice.call(table.tBodies[0].rows);
   var hh=table.tHead.getBoundingClientRect().height/scale;
-  if(rows.length<2||!(hh>0))return;
+  if(rows.length<2||!(hh>0))return false;
   var pr=paper.getBoundingClientRect();
   var topY=(table.getBoundingClientRect().top-pr.top)/scale;
   var heights=rows.map(function(r){return r.getBoundingClientRect().height/scale});
-  var guideY=function(k){return marginPx+k*printablePx};
+  var pitch=printablePx+2*marginPx;                     /* កម្ពស់សន្លឹកពេញ */
+  var regionTop=function(k){return marginPx+k*pitch};
+  var regionBot=function(k){return regionTop(k)+printablePx};
+  var parent=table.parentNode;
+  /* មាតិកាក្រោមតារាង (ស្ថិតិ/ហត្ថលេខា) */
+  var after=[],n=table.nextSibling;
+  while(n){if(n.nodeType===1&&!n.classList.contains('page-guide'))after.push(n);n=n.nextSibling}
+  var afterH=0;
+  if(after.length){
+    var a0=after[0].getBoundingClientRect().top,a1=after[after.length-1].getBoundingClientRect().bottom;
+    afterH=(a1-a0)/scale;
+  }
   var page=0,y=topY+hh,chunks=[{page:0,rows:[],bottom:0}];
   rows.forEach(function(r,i){
     var c=chunks[chunks.length-1];
-    if(c.rows.length&&y+heights[i]>guideY(page+1)-2){
-      c.bottom=y;page++;y=guideY(page)+hh;
+    if(c.rows.length&&y+heights[i]>regionBot(page)-1){
+      c.bottom=y;page++;y=regionTop(page)+hh;
       chunks.push({page:page,rows:[],bottom:0});c=chunks[chunks.length-1];
     }
     c.rows.push(r);y+=heights[i];
   });
-  chunks[chunks.length-1].bottom=y;
-  if(chunks.length<2)return;
-  var parent=table.parentNode,anchor=table;
+  var last=chunks[chunks.length-1];last.bottom=y;
+  var needAfterPage=(after.length&&y+afterH>regionBot(page));
+  if(chunks.length<2&&!needAfterPage)return false;
+  var mkBand=function(fromY,toPage){
+    var top=regionTop(toPage)-marginPx;                  /* ដើមសន្លឹកថ្មី (គែមលើក្រដាស) */
+    var band=document.createElement('div');band.className='pg-spacer';
+    var hgt=Math.max(0,regionTop(toPage)-fromY-6);
+    band.style.cssText='height:'+hgt+'px;margin:0 -'+marginPx+'px;position:relative;background:#5b6472;box-shadow:inset 0 5px 6px -4px rgba(0,0,0,.45),inset 0 -5px 6px -4px rgba(0,0,0,.45)';
+    var lab=document.createElement('span');
+    lab.textContent='សន្លឹកទី'+toKhmerNum(toPage+1);
+    lab.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#ef4444;color:#fff;font:700 11px/1 sans-serif;padding:3px 10px;border-radius:9px;white-space:nowrap';
+    band.appendChild(lab);
+    return band;
+  };
+  var anchor=table;
   chunks.forEach(function(c,i){
     if(i===0)return;
-    var prev=chunks[i-1];
-    var sp=document.createElement('div');sp.className='pg-spacer';
-    sp.style.cssText='height:'+Math.max(0,guideY(c.page)-prev.bottom-6)+'px;margin:0;padding:0';
-    parent.insertBefore(sp,anchor.nextSibling);
+    var band=mkBand(chunks[i-1].bottom,c.page);
+    parent.insertBefore(band,anchor.nextSibling);
     var t=table.cloneNode(false);t.setAttribute('data-pg','1');t.style.marginTop='0';
     var cg=table.querySelector('colgroup');if(cg)t.appendChild(cg.cloneNode(true));
-    t.appendChild(table.tHead.cloneNode(true));
     var tb=document.createElement('tbody');t.appendChild(tb);
     c.rows.forEach(function(r){tb.appendChild(r)});
-    parent.insertBefore(t,sp.nextSibling);anchor=t;
+    parent.insertBefore(t,band.nextSibling);anchor=t;
   });
+  if(needAfterPage){
+    var band2=mkBand(last.bottom,page+1);
+    parent.insertBefore(band2,anchor.nextSibling);
+  }
+  return true;
 }
 window.addEventListener('beforeprint',function(){try{pgUnpaginate(document.getElementById('printableScorePaper'))}catch(e){}});
 window.addEventListener('afterprint',function(){try{applyPageSetup()}catch(e){}});
@@ -3459,7 +3499,8 @@ function applyPageSetup(){
   }
 
   fitPaper();
-  try{pgPaginate(paper,m*PX,printableH*PX,curScale)}catch(e){console.warn(e)}
+  var pgDone=false;
+  try{pgDone=pgPaginate(paper,m*PX,printableH*PX,curScale);if(pgDone)fitPaper()}catch(e){console.warn(e)}
 
   Array.prototype.forEach.call(paper.querySelectorAll('.page-guide'),function(g){g.remove()});
   var marginPx=m*PX,bottomPx=0;
@@ -3469,9 +3510,10 @@ function applyPageSetup(){
   });
   var contentH=Math.max(1,bottomPx-marginPx);
   var printablePx=printableH*PX;
-  var sheets=Math.max(1,Math.ceil(contentH/printablePx-0.002));
+  var pitchPx=printablePx+2*marginPx;
+  var sheets=pgDone?Math.max(1,paper.querySelectorAll('.pg-spacer').length+1):Math.max(1,Math.ceil(contentH/printablePx-0.002));
 
-  for(var k=1;k<sheets;k++){
+  for(var k=1;!pgDone&&k<sheets;k++){
     var g=document.createElement('div');
     g.className='page-guide';
     g.style.top=(marginPx+k*printablePx)+'px';
