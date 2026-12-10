@@ -2185,7 +2185,7 @@ let displayedStudents=[];
 let savedScoresData={};
 let savedDbAverages={};
 let touchedSids={};
-let studentAbsenceData={};
+let studentAbsenceData={};let studentAbsPerm={};let studentAbsUnperm={};
 let autoSaveTimer=null;
 let isAutoSaving=false;
 let gradeLangMode=localStorage.getItem('score_grade_lang')||'EN';
@@ -2412,7 +2412,7 @@ async function loadStudents(){
 }
 
 async function loadAttendanceData(cls,period){
-  studentAbsenceData={};
+  studentAbsenceData={};studentAbsPerm={};studentAbsUnperm={};
   try{
     const {data}=await __all(() => tbq('attendance').select('student_id, status').eq('assigned_class',cls));
     (data||[]).forEach(r=>{
@@ -2420,6 +2420,8 @@ async function loadAttendanceData(cls,period){
       if(['C','A','ច','អ','ឈប់','ABSENT'].includes(st)){
         const sid=String(r.student_id);
         studentAbsenceData[sid]=(studentAbsenceData[sid]||0)+1;
+        if(st==='C'||st==='ច')studentAbsPerm[sid]=(studentAbsPerm[sid]||0)+1; /* ច្បាប់ */
+        else studentAbsUnperm[sid]=(studentAbsUnperm[sid]||0)+1; /* គ្មានច្បាប់ */
       }
     });
   }catch(e){}
@@ -3038,13 +3040,13 @@ function renderScorePrintReport(){
     if(g.cols.length>1)theadHtml+=`<th class="th-rpt-group" colspan="${g.cols.length}">${g.label}</th>`;
     else theadHtml+=`<th class="th-rpt-group" rowspan="2" style="width:28px;"><div class="th-rpt-vert-box"><span class="th-rpt-vert">${g.cols[0].label}</span></div></th>`;
   });
-  theadHtml+=`<th class="th-rpt-group" colspan="5">${scoreType==='semester'?'លទ្ធផលឆមាស':'លទ្ធផល'}</th><th class="th-rpt-group" rowspan="2" style="width:28px;"><div class="th-rpt-vert-box"><span class="th-rpt-vert">អវត្តមាន</span></div></th></tr><tr>`;
+  theadHtml+=`<th class="th-rpt-group" colspan="5">${scoreType==='semester'?'លទ្ធផលឆមាស':'លទ្ធផល'}</th><th class="th-rpt-group" colspan="3">អវត្តមាន</th></tr><tr>`;
   grps.forEach(g=>{
     if(g.cols.length>1)g.cols.forEach(c=>{
       theadHtml+=`<th style="width:28px;"><div class="th-rpt-vert-box"><span class="th-rpt-vert">${c.label}</span></div></th>`;
     });
   });
-  theadHtml+='<th style="width:38px;">ពិ.ស</th><th style="width:38px;">មធ្យម</th><th style="width:38px;">ចំ.ថ្នាក់</th><th style="width:42px;">និទ្ទេស</th><th style="width:40px;">លទ្ធផល</th></tr>';
+  theadHtml+='<th style="width:38px;">ពិ.ស</th><th style="width:38px;">មធ្យម</th><th style="width:38px;">ចំ.ថ្នាក់</th><th style="width:42px;">និទ្ទេស</th><th style="width:40px;">លទ្ធផល</th>'+['ច្បាប់','គ្មានច្បាប់','សរុប'].map(t=>'<th style="width:26px;"><div class="th-rpt-vert-box"><span class="th-rpt-vert">'+t+'</span></div></th>').join('')+'</tr>';
 
   let rowsHtml='';
   displayedStudents.forEach((s,idx)=>{
@@ -3063,6 +3065,8 @@ function renderScorePrintReport(){
       <td style="font-weight:bold;color:#dc2626;">${avg>0?(ranks[s.id]||''):''}</td>
       <td style="font-weight:700;color:${gcol};">${avg>0?gr.label:''}</td>
       <td style="font-weight:bold;color:${avg>=5?'#16a34a':'#dc2626'};">${avg>0?(avg>=5?'ជាប់':'ធ្លាក់'):''}</td>
+      <td style="color:#b91c1c;font-weight:bold;">${studentAbsPerm[s.id]||''}</td>
+      <td style="color:#b91c1c;font-weight:bold;">${studentAbsUnperm[s.id]||''}</td>
       <td style="color:#b91c1c;font-weight:bold;">${studentAbsenceData[s.id]||''}</td>
     </tr>`;
   });
@@ -3075,7 +3079,7 @@ function renderScorePrintReport(){
       <div class="f-moul" style="font-size:16px;margin-top:8px;">តារាងស្រង់ពិន្ទុ ${period}</div>
       <div style="font-weight:bold;font-size:12px;">ថ្នាក់ទី ${__kc(cls)}</div>
     </div>
-    <table class="print-report-table" data-leadw="7,n,9" data-tailw="10,10,10,11,10.5,7.5">
+    <table class="print-report-table" data-leadw="7,n,9" data-tailw="10,10,10,11,10.5,7,7.5,7">
       <thead>${theadHtml}</thead>
       <tbody>${rowsHtml}</tbody>
     </table>
