@@ -2975,11 +2975,6 @@ function openScoreReportModal(){
   document.getElementById('scoreReportModal').style.display='block';
   applyGeometry();
   renderScorePrintReport();
-  try{const a=window.__attInfo;if(a){
-    const n=Object.keys(studentAbsenceData).length;
-    if(a.err)showToast('វត្តមាន៖ ទាញមិនបាន ('+a.err+')',true);
-    else showToast('វត្តមាន៖ ទាញបាន '+a.rows+' ជួរ · សិស្សអវត្តមានខែនេះ '+n+' នាក់ ('+(a.via||'-')+')',a.rows===0);
-  }}catch(e){}
 }
 function closeScoreReportModal(){
   closePageSetup();
@@ -4109,29 +4104,30 @@ function annualPatchPaper(){
   const rate=V('ចំណេះដឹង')+V('បំណិន-ជំនាញ')+V('ឥរិយាបថ-សីលធម៌')+V('សមត្ថភាព-ការចូលរួម');
   const rateCells=function(v){if(!(v>0))return '<td></td><td></td><td></td><td></td>';const g=getGradeBadge(v).code,n=annKhName(v);
     return '<td style="font-weight:bold;color:#1e3a8a">'+g+'</td><td class="ann-g">'+n+'</td><td class="ann-g">'+n+'</td><td class="ann-g">'+n+'</td>'};
-  const semSpec=Array(k).fill('d').concat(['5.5','5.5','5.5','4.8','4.8','9','9','9']);
+  const gradeCell=function(v){return '<td style="font-weight:bold;color:#1e3a8a">'+(v>0?getGradeBadge(v).code:'')+'</td>'};
+  const semSpec=Array(k).fill('d').concat(['6','6','6','4.8','5']);
   /* ផ្នែកនីមួយៗនៃតារាង */
   const PART={
-    s1:{r1:'<th class="th-rpt-group g1" colspan="'+(k+8)+'">ឆមាសទី១</th>',
-        r2:'<th class="th-rpt-group" colspan="'+k+'">ពិន្ទុប្រឡងឆមាសទី១</th><th class="th-rpt-group" colspan="4">លទ្ធផលប្រចាំឆមាស</th><th class="th-rpt-group" colspan="4">និទ្ទេសតាមផ្នែក</th>',
-        r3:sub+V('ម.ភាគប្រឡងឆមាស')+V('ម.ភាគប្រចាំខែ')+V('ម.ភាគប្រចាំឆមាស')+VR('ចំណាត់ថ្នាក់')+rate,
+    s1:{r1:'<th class="th-rpt-group g1" colspan="'+(k+5)+'">ឆមាសទី១</th>',
+        r2:'<th class="th-rpt-group" colspan="'+k+'">ពិន្ទុប្រឡងឆមាសទី១</th><th class="th-rpt-group" colspan="5">លទ្ធផលប្រចាំឆមាស</th>',
+        r3:sub+V('ម.ភាគប្រឡងឆមាស')+V('ម.ភាគប្រចាំខែ')+V('ម.ភាគប្រចាំឆមាស')+VR('ចំណាត់ថ្នាក់')+V('និទ្ទេស'),
         spec:semSpec,
         cell:function(s,r){return semCells(s,r,0,'ឆមាសទី១')}},
-    s2:{r1:'<th class="th-rpt-group g2" colspan="'+(k+8)+'">ឆមាសទី២</th>',
-        r2:'<th class="th-rpt-group" colspan="'+k+'">ពិន្ទុប្រឡងឆមាសទី២</th><th class="th-rpt-group" colspan="4">លទ្ធផលប្រចាំឆមាស</th><th class="th-rpt-group" colspan="4">និទ្ទេសតាមផ្នែក</th>',
-        r3:sub+V('ម.ភាគប្រឡងឆមាស')+V('ម.ភាគប្រចាំខែ')+V('ម.ភាគប្រចាំឆមាស')+VR('ចំណាត់ថ្នាក់')+rate,
+    s2:{r1:'<th class="th-rpt-group g2" colspan="'+(k+5)+'">ឆមាសទី២</th>',
+        r2:'<th class="th-rpt-group" colspan="'+k+'">ពិន្ទុប្រឡងឆមាសទី២</th><th class="th-rpt-group" colspan="5">លទ្ធផលប្រចាំឆមាស</th>',
+        r3:sub+V('ម.ភាគប្រឡងឆមាស')+V('ម.ភាគប្រចាំខែ')+V('ម.ភាគប្រចាំឆមាស')+VR('ចំណាត់ថ្នាក់')+V('និទ្ទេស'),
         spec:semSpec,
         cell:function(s,r){return semCells(s,r,1,'ឆមាសទី២')}},
-    y:{r1:'<th class="th-rpt-group gy" colspan="6">ប្រចាំឆ្នាំ</th><th rowspan="3" class="th-rpt-group"><div class="th-rpt-vert-box"><span class="th-rpt-vert">សម្រេចលទ្ធផល</span></div></th>',
-        r2:'<th class="th-rpt-group" colspan="2">លទ្ធផល</th><th class="th-rpt-group" colspan="4">និទ្ទេសតាមផ្នែក</th>',
-        r3:V('ម.ភាគប្រចាំឆ្នាំ')+VR('ចំណាត់ថ្នាក់')+rate,
-        spec:['5.5','4.8','4.8','9','9','9','6.5'],
-        cell:function(s,r){const y=r.y;return '<td class="k-res">'+f2(y)+'</td><td style="color:#dc2626">'+(y>0?r.ry:'')+'</td>'+rateCells(y)
+    y:{r1:'<th class="th-rpt-group gy" colspan="3">ប្រចាំឆ្នាំ</th><th rowspan="3" class="th-rpt-group"><div class="th-rpt-vert-box"><span class="th-rpt-vert">សម្រេចលទ្ធផល</span></div></th>',
+        r2:'<th class="th-rpt-group" colspan="3">លទ្ធផល</th>',
+        r3:V('ម.ភាគប្រចាំឆ្នាំ')+VR('ចំណាត់ថ្នាក់')+V('និទ្ទេស'),
+        spec:['6','4.8','5','7'],
+        cell:function(s,r){const y=r.y;return '<td class="k-res">'+f2(y)+'</td><td style="color:#dc2626">'+(y>0?r.ry:'')+'</td>'+gradeCell(y)
           +'<td class="'+(y>0&&y<5?'ann-rep':'ann-up')+'" style="font-weight:bold">'+(y>0?(y>=5?'ឡើង':'ត្រួត'):'')+'</td>'}}
   };
   function semCells(s,r,i,per){
     const sc=cols.map(function(c){const v=parseFloat(((D[per].m[s.id])||{})[c.key]);return '<td>'+fmt(v)+'</td>'}).join('');
-    return sc+'<td>'+f2(r['ex'+i])+'</td><td>'+f2(r['mo'+i])+'</td><td class="k-res">'+f2(r['s'+i])+'</td><td style="color:#dc2626">'+(r['s'+i]>0?r['rs'+i]:'')+'</td>'+rateCells(r['s'+i]);
+    return sc+'<td>'+f2(r['ex'+i])+'</td><td>'+f2(r['mo'+i])+'</td><td class="k-res">'+f2(r['s'+i])+'</td><td style="color:#dc2626">'+(r['s'+i]>0?r['rs'+i]:'')+'</td>'+gradeCell(r['s'+i]);
   }
   function makeTable(parts,noLead){
     const LEAD=noLead?'':'<th rowspan="3">ល.រ</th><th rowspan="3">គោត្តនាម និងនាម</th><th rowspan="3">ភេទ</th>';
