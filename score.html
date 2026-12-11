@@ -1764,7 +1764,8 @@ body.is-locked .score-box{opacity:1}
 .ann-signwrap{display:flex!important;justify-content:space-between!important;align-items:flex-start!important;padding:0 14mm!important;margin-top:8mm!important}
 .ann-signwrap>div{width:78mm;min-width:0!important;margin-top:0!important;padding:0!important;display:flex;flex-direction:column;align-items:center;text-align:center}
 .ann-signwrap.one{justify-content:center!important}
-.ann-signwrap .kit-stamp{margin-top:1mm!important}
+/* ដូចរបាយការណ៍ប្រចាំខែ៖ ត្រាត្រួតលើអក្សរ (margin -10mm) ហើយប្លុកនាយកទាបជាងគ្រូ */
+.ann-signwrap>div:first-child:not(:last-child),.ann-signwrap.one:first-child>div:first-child{margin-top:55px!important}
 .ann-signwrap .ann-sigbox{height:22mm;display:flex;align-items:center;justify-content:center;margin:2px 0}
 .ann-signwrap .ann-sigbox img{height:18mm!important;width:auto!important;max-width:60mm!important}
 .ann-signwrap [style*="padding-left:70px"]{padding-left:0!important}
