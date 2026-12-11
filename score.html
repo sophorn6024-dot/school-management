@@ -2429,18 +2429,25 @@ async function loadAttendanceData(cls,period){
   try{
     const pure=cleanGrade(cls);
     const variants=[pure,'ថ្នាក់ទី'+pure,'ថ្នាក់ទី '+pure,'ថ្នាក់'+pure,'ថ្នាក់ '+pure];
-    const {data,error}=await __all(() => tbq('attendance').select('student_id, status, attendance_date, assigned_class').in('assigned_class',variants));
-    if(error)console.warn('Attendance query error',error);
-    let list=data||[];
-    /* ប្រសិនបើរកតាមឈ្មោះថ្នាក់មិនឃើញ → រកតាមលេខសម្គាល់សិស្សវិញ (មិនអាស្រ័យទម្រង់ឈ្មោះថ្នាក់) */
-    if(!list.length&&displayedStudents&&displayedStudents.length){
-      const ids=displayedStudents.map(x=>String(x.id));
-      const r2=await __all(() => tbq('attendance').select('student_id, status, attendance_date, assigned_class').in('student_id',ids));
-      if(r2.error)console.warn('Attendance fallback error',r2.error);
-      list=r2.data||[];
+    /* ស្វែងរកតាមជណ្ដើរ៖ ប្រើទម្រង់សំណួរដែលទំព័រចំណាត់ថ្នាក់ (rank.html) ប្រើដំណើរការស្រាប់ជាមុន */
+    const ids=(displayedStudents||[]).map(x=>String(x.id));
+    const tries=[
+      ['A',()=>tbq('attendance').select('student_id, attendance_date, status').eq('assigned_class',pure).in('student_id',ids).in('status',['A','C'])],
+      ['B',()=>tbq('attendance').select('student_id, attendance_date, status').in('student_id',ids).in('status',['A','C'])],
+      ['C',()=>tbq('attendance').select('student_id, status, attendance_date, assigned_class').in('assigned_class',variants)]
+    ];
+    let data=null,error=null,used='';
+    for(const [nm,mk] of tries){
+      if(nm!=='C'&&!ids.length)continue;
+      const r=await __all(mk);
+      if(r.error){console.warn('Attendance query '+nm+' error',r.error);error=r.error;continue}
+      error=null;used=nm;data=r.data||[];
+      if(data.length)break;
     }
-    console.info('Attendance rows loaded:',list.length);
-    window.__attInfo={rows:list.length,all:(data||[]).length,err:error?String(error.message||error):''};
+    let list=data||[];
+    console.info('Attendance rows loaded:',list.length,'via',used||'none');
+    window.__attInfo={rows:list.length,all:list.length,err:error?String(error.message||error):'',via:used};
+
     /* ត្រងតាមខែដែលបានជ្រើស (ប្រសិនបើជាពិន្ទុខែ) — យកឆ្នាំចុងក្រោយបំផុតដែលមានទិន្នន័យក្នុងខែនោះ */
     const MK={'មករា':1,'កុម្ភៈ':2,'មីនា':3,'មេសា':4,'ឧសភា':5,'មិថុនា':6,'កក្កដា':7,'សីហា':8,'កញ្ញា':9,'តុលា':10,'វិច្ឆិកា':11,'ធ្នូ':12};
     const mn=(scoreType==='monthly')?MK[String(period||'').trim()]:0;
@@ -2971,7 +2978,7 @@ function openScoreReportModal(){
   try{const a=window.__attInfo;if(a){
     const n=Object.keys(studentAbsenceData).length;
     if(a.err)showToast('វត្តមាន៖ ទាញមិនបាន ('+a.err+')',true);
-    else showToast('វត្តមានខែនេះ៖ ទាញបាន '+a.rows+' ជួរ · សិស្សអវត្តមាន '+n+' នាក់',a.rows===0);
+    else showToast('វត្តមាន៖ ទាញបាន '+a.rows+' ជួរ · សិស្សអវត្តមានខែនេះ '+n+' នាក់ ('+(a.via||'-')+')',a.rows===0);
   }}catch(e){}
 }
 function closeScoreReportModal(){
