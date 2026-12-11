@@ -267,7 +267,8 @@ html,body{background:#fff!important;color:#000!important;overflow:visible!import
 .report-paper-container{width:100%!important;min-height:0!important;padding:0!important;box-shadow:none!important;transform:none!important;border-radius:0!important}
 .print-report-table thead{display:table-header-group}
 .print-report-table tr{break-inside:avoid;page-break-inside:avoid}
-.clean-lunar-input{border:none!important;background:transparent!important}}
+.clean-lunar-input{border:none!important;background:transparent!important}
+.report-paper-container{transition:none!important;animation:none!important}}
 .cs-wrap{position:relative;display:inline-flex}
 .cs-btn,.cs-popup,.cs-popup *{font-family:'Khmer OS Battambang','Battambang',sans-serif!important}
 .cs-btn{display:inline-flex;align-items:center;justify-content:space-between;gap:8px;min-width:80px;height:34px;padding:4px 12px;border-radius:20px;border:1.5px solid var(--border);background:var(--surface-elevated);color:var(--text);font-weight:700;font-size:12.5px;cursor:pointer;outline:none;transition:all .15s ease;white-space:nowrap}
@@ -1763,7 +1764,7 @@ body.is-locked .score-box{opacity:1}
 .ann-signwrap.one{justify-content:center!important}
 .ann-signwrap .kit-stamp{margin-top:1mm!important}
 .ann-signwrap .ann-sigbox{height:22mm;display:flex;align-items:center;justify-content:center;margin:2px 0}
-.ann-signwrap .ann-sigbox img{height:18mm!important;width:auto!important;max-width:60mm!important}
+.ann-signwrap .ann-sigbox img{height:13mm!important;width:auto!important;max-width:38mm!important}
 .ann-signwrap [style*="padding-left:70px"]{padding-left:0!important}
 @media print{
   html,body,#scoreReportModal,.report-paper-container{background:#fff!important;background-image:none!important}
@@ -2080,25 +2081,40 @@ function kitStamp(){
   const K=34/m.d,mb=Math.max(0,(m.h-(m.y+m.d))*K);
   return '<div class="kit-stamp" style="margin-bottom:'+mb+'mm"><div class="kit-circle"><img alt="" src="'+m.url+'" style="width:'+(m.w*K)+'mm;left:'+(-m.x*K)+'mm;top:'+(-m.y*K)+'mm"></div></div>';
 }
-function kitSig(){return PROFILE_SIG?'<img class="kit-sig" alt="" src="'+PROFILE_SIG+'" style="height:16mm!important;width:auto!important;max-width:55mm!important;max-height:none!important;object-fit:contain;display:block;margin:0 auto">':''}
+function kitSig(){return PROFILE_SIG?'<img class="kit-sig" alt="" src="'+PROFILE_SIG+'" style="height:13mm!important;width:auto!important;max-width:38mm!important;max-height:none!important;object-fit:contain;display:block;margin:0 auto">':''}
 function kitDirName(){return STAMP_META?'':(((PROF&&PROF.director_name)||'').trim())}
 async function loadKit(done){
-  try{
-    let pw='';try{pw=localStorage.getItem('krou_pw')||''}catch(e){}
-    if(!sb||!USER||!USER.username||!pw)return;
-    const a={p_u:USER.username,p_p:pw};
-    const [pr,sc]=await Promise.all([sb.rpc('staff_my_profile_get',a),sb.rpc('staff_school_get',a)]);
-    PROFILE_SIG=(pr.data&&pr.data.signature_url)||'';
-    const sd=sc.data;
-    if(sd&&sd.ok){
-      PROF=sd.data||{};
-      if(sd.stamp_url){
-        const m=PROF.stamp_circle&&PROF.stamp_circle.d?Object.assign({},PROF.stamp_circle,{url:sd.stamp_url}):await analyzeStamp(sd.stamp_url);
-        if(m)STAMP_META=m;
+  /* ទាញត្រា ហត្ថលេខា និងព័ត៌មានសាលា ដូចទំព័រ "ប្រវត្តិរូបរបស់ខ្ញុំ" — ត្រា ៣៤×៣៤ មម · ហត្ថលេខា ៣៨×១៣ មម */
+  const fin=()=>{try{if(done)done()}catch(e){console.warn('kit-apply',e)}};
+  let pw='';try{pw=localStorage.getItem('krou_pw')||''}catch(e){}
+  if(!sb||!USER||!USER.username||!pw){fin();return}
+  const a={p_u:USER.username,p_p:pw};
+  const call=async fn=>{
+    try{
+      const r=await sb.rpc(fn,a);
+      if(r.error){console.warn(fn,r.error.message||r.error);return null}
+      if(r.data&&r.data.error){
+        if(r.data.error==='auth'){try{localStorage.removeItem('krou_pw')}catch(e){}}
+        console.warn(fn,r.data.error);return null
       }
+      return r.data||null;
+    }catch(e){console.warn(fn,e);return null}
+  };
+  const [pr,sd]=await Promise.all([call('staff_my_profile_get'),call('staff_school_get')]);
+  PROFILE_SIG=(pr&&pr.signature_url)||'';
+  if(sd){
+    PROF=sd.data||{};
+    const stampUrl=sd.stamp_url||'';
+    if(stampUrl){
+      let sc=PROF.stamp_circle;
+      if(typeof sc==='string'){try{sc=JSON.parse(sc)}catch(e){sc=null}}
+      let m=null;
+      if(sc&&sc.d)m=Object.assign({},sc,{url:stampUrl});
+      else{try{m=await analyzeStamp(stampUrl)}catch(e){m=null}}
+      if(m)STAMP_META=m;
     }
-    if(done)done();
-  }catch(e){console.warn('kit',e)}
+  }
+  fin();
 }
 
 window.addEventListener('DOMContentLoaded',()=>{loadKit(()=>{try{if(document.getElementById('printableScorePaper').innerHTML.trim())renderScorePrintReport()}catch(e){console.warn(e)}})});
@@ -3069,7 +3085,7 @@ function downloadScorePDFRaster(){
     margin:[m,m,m,m],
     filename:`Score_Report_${cls}_${period}.pdf`,
     image:{type:'png'},
-    html2canvas:{scale:pdfScale,useCORS:true,letterRendering:false,scrollX:0,scrollY:0},
+    html2canvas:{scale:pdfScale,useCORS:true,letterRendering:false,scrollX:0,scrollY:0,backgroundColor:'#ffffff',windowWidth:Math.ceil(pxW)+40},
     jsPDF:{unit:'mm',format:[Math.min(d[0],d[1]),Math.max(d[0],d[1])],orientation:PS.orient},
     pagebreak:{mode:['css','legacy'],avoid:['tr']}
   }).from(element).save()
