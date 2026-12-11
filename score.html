@@ -1753,6 +1753,8 @@ body.is-locked .score-box{opacity:1}
 .ann-st{border:1px solid #cfe0ff;border-radius:6px;padding:6px 8px;background:#fbfdff}
 .ann-r{display:flex;gap:8px;align-items:baseline;margin:3px 0;flex-wrap:wrap}.ann-r b{color:#1e3a8a;font-weight:600}
 .ann-dist{display:flex;gap:10px;align-items:center;margin-top:4px}
+.ann-dist>span{white-space:nowrap;flex:none}
+.ann-r>span,.ann-r>b{white-space:nowrap}
 .rpt-sign{break-inside:avoid;page-break-inside:avoid}
 .ann-part2{break-before:page;page-break-before:always;margin:0}
 .ann-rpt thead tr:nth-child(1) th{height:7mm}
@@ -2439,33 +2441,56 @@ async function loadStudents(){
   }
 }
 
+/* ===== អវត្តមាន៖ ជំនួយរួម (ប្រចាំខែ · ឆមាស · ប្រចាំឆ្នាំ) ===== */
+const ATT_SEM1=[11,12,1,2,3,4],ATT_SEM2=[5,6,7,8,9,10];
+const ATT_ABS=['C','A','ច','អ','ឈប់','ABSENT'];   /* A = គ្មានច្បាប់ · C = មានច្បាប់ · (L = យឺត មិនរាប់) */
+function attMonth(r){return parseInt(String(r.attendance_date||'').slice(5,7),10)}
+function attSchoolYear(r){const d=String(r.attendance_date||'');const y=parseInt(d.slice(0,4),10),m=parseInt(d.slice(5,7),10);return m>=11?y:y-1}
+/* យកតែឆ្នាំសិក្សាចុងក្រោយ (វិច្ឆិកា → តុលា) */
+function attLatestSchoolYear(list){let mx=0;list.forEach(r=>{const v=attSchoolYear(r);if(v>mx)mx=v});return mx?list.filter(r=>attSchoolYear(r)===mx):list}
+function attTally(list,months){
+  const P={},U={},T={};
+  (list||[]).forEach(r=>{
+    const st=String(r.status||'').trim().toUpperCase();
+    if(!ATT_ABS.includes(st))return;
+    if(months&&!months.includes(attMonth(r)))return;
+    const sid=String(r.student_id);
+    T[sid]=(T[sid]||0)+1;
+    if(st==='C'||st==='ច')P[sid]=(P[sid]||0)+1;else U[sid]=(U[sid]||0)+1;
+  });
+  return {P:P,U:U,T:T};
+}
+async function fetchAttendanceRows(cls){
+  const pure=cleanGrade(cls);
+  const variants=[pure,'ថ្នាក់ទី'+pure,'ថ្នាក់ទី '+pure,'ថ្នាក់'+pure,'ថ្នាក់ '+pure];
+  const {data,error}=await __all(() => tbq('attendance').select('student_id, status, attendance_date, assigned_class').in('assigned_class',variants));
+  if(error)console.warn('Attendance query error',error);
+  return (data||[]).filter(r=>cleanGrade(r.assigned_class)===pure);
+}
+
 async function loadAttendanceData(cls,period){
   studentAbsenceData={};studentAbsPerm={};studentAbsUnperm={};
   try{
-    const pure=cleanGrade(cls);
-    const variants=[pure,'ថ្នាក់ទី'+pure,'ថ្នាក់ទី '+pure,'ថ្នាក់'+pure,'ថ្នាក់ '+pure];
-    const {data,error}=await __all(() => tbq('attendance').select('student_id, status, attendance_date, assigned_class').in('assigned_class',variants));
-    if(error)console.warn('Attendance query error',error);
-    let list=data||[];
-    /* ត្រងតាមខែដែលបានជ្រើស (ប្រសិនបើជាពិន្ទុខែ) — យកឆ្នាំចុងក្រោយបំផុតដែលមានទិន្នន័យក្នុងខែនោះ */
+    let list=await fetchAttendanceRows(cls);
     const MK={'មករា':1,'កុម្ភៈ':2,'មីនា':3,'មេសា':4,'ឧសភា':5,'មិថុនា':6,'កក្កដា':7,'សីហា':8,'កញ្ញា':9,'តុលា':10,'វិច្ឆិកា':11,'ធ្នូ':12};
-    const mn=(scoreType==='monthly')?MK[String(period||'').trim()]:0;
-    if(mn){
-      const inM=list.filter(r=>{const d=String(r.attendance_date||'');return parseInt(d.slice(5,7),10)===mn});
-      const yrs=inM.map(r=>parseInt(String(r.attendance_date).slice(0,4),10)).filter(y=>y>0);
-      const yr=yrs.length?Math.max.apply(null,yrs):0;
-      list=inM.filter(r=>parseInt(String(r.attendance_date).slice(0,4),10)===yr);
-    }
-    list.forEach(r=>{
-      const st=String(r.status||'').trim().toUpperCase();
-      /* A = អវត្តមាន(គ្មានច្បាប់)  C = មានច្បាប់  (L = យឺត មិនរាប់) */
-      if(['C','A','ច','អ','ឈប់','ABSENT'].includes(st)){
-        const sid=String(r.student_id);
-        studentAbsenceData[sid]=(studentAbsenceData[sid]||0)+1;
-        if(st==='C'||st==='ច')studentAbsPerm[sid]=(studentAbsPerm[sid]||0)+1;
-        else studentAbsUnperm[sid]=(studentAbsUnperm[sid]||0)+1;
+    let months=null;
+    if(scoreType==='monthly'){
+      /* ខែដែលបានជ្រើស — យកឆ្នាំចុងក្រោយបំផុតដែលមានទិន្នន័យក្នុងខែនោះ */
+      const key=String(period||'').replace(/^ខែ\s*/,'').trim();
+      const mn=MK[key]||0;
+      if(mn){
+        const inM=list.filter(r=>attMonth(r)===mn);
+        const yrs=inM.map(r=>parseInt(String(r.attendance_date).slice(0,4),10)).filter(y=>y>0);
+        const yr=yrs.length?Math.max.apply(null,yrs):0;
+        list=inM.filter(r=>parseInt(String(r.attendance_date).slice(0,4),10)===yr);
       }
-    });
+    }else{
+      /* ឆមាស៖ រាប់តែខែក្នុងឆមាសនោះ ក្នុងឆ្នាំសិក្សាចុងក្រោយ (មុននេះរាប់ទាំងអស់ គ្មានតម្រង) */
+      months=/២|2/.test(String(period||''))?ATT_SEM2:ATT_SEM1;
+      list=attLatestSchoolYear(list);
+    }
+    const t=attTally(list,months);
+    studentAbsenceData=t.T;studentAbsPerm=t.P;studentAbsUnperm=t.U;
   }catch(e){console.warn('Attendance load failed',e)}
 }
 
@@ -4100,26 +4125,25 @@ function annualPatchPaper(){
   const V=function(label){return '<th><div class="th-rpt-vert-box"><span class="th-rpt-vert">'+label+'</span></div></th>'};
   const VR=function(label){return '<th><div class="th-rpt-vert-box"><span class="th-rpt-vert" style="color:#dc2626">'+label+'</span></div></th>'};
   const sub=cols.map(function(c){return V(c.label)}).join('');
-  const rate=V('ចំណេះដឹង')+V('បំណិន-ជំនាញ')+V('ឥរិយាបថ-សីលធម៌')+V('សមត្ថភាព-ការចូលរួម');
-  const rateCells=function(v){if(!(v>0))return '<td></td><td></td><td></td><td></td>';const g=getGradeBadge(v).code,n=annKhName(v);
-    return '<td style="font-weight:bold;color:#1e3a8a">'+g+'</td><td class="ann-g">'+n+'</td><td class="ann-g">'+n+'</td><td class="ann-g">'+n+'</td>'};
-  const semSpec=Array(k).fill('d').concat(['5.5','5.5','5.5','4.8','4.8','9','9','9']);
+  const rate='';   /* មិនមានការស្រង់ពិន្ទុតាមផ្នែក ⇒ មិនបង្ហាញ និទ្ទេសតាមផ្នែក */
+  const rateCells=function(v){return ''};
+  const semSpec=Array(k).fill('d').concat(['5.5','5.5','5.5','4.8']);
   /* ផ្នែកនីមួយៗនៃតារាង */
   const PART={
-    s1:{r1:'<th class="th-rpt-group g1" colspan="'+(k+8)+'">ឆមាសទី១</th>',
-        r2:'<th class="th-rpt-group" colspan="'+k+'">ពិន្ទុប្រឡងឆមាសទី១</th><th class="th-rpt-group" colspan="4">លទ្ធផលប្រចាំឆមាស</th><th class="th-rpt-group" colspan="4">និទ្ទេសតាមផ្នែក</th>',
+    s1:{r1:'<th class="th-rpt-group g1" colspan="'+(k+4)+'">ឆមាសទី១</th>',
+        r2:'<th class="th-rpt-group" colspan="'+k+'">ពិន្ទុប្រឡងឆមាសទី១</th><th class="th-rpt-group" colspan="4">លទ្ធផលប្រចាំឆមាស</th>',
         r3:sub+V('ម.ភាគប្រឡងឆមាស')+V('ម.ភាគប្រចាំខែ')+V('ម.ភាគប្រចាំឆមាស')+VR('ចំណាត់ថ្នាក់')+rate,
         spec:semSpec,
         cell:function(s,r){return semCells(s,r,0,'ឆមាសទី១')}},
-    s2:{r1:'<th class="th-rpt-group g2" colspan="'+(k+8)+'">ឆមាសទី២</th>',
-        r2:'<th class="th-rpt-group" colspan="'+k+'">ពិន្ទុប្រឡងឆមាសទី២</th><th class="th-rpt-group" colspan="4">លទ្ធផលប្រចាំឆមាស</th><th class="th-rpt-group" colspan="4">និទ្ទេសតាមផ្នែក</th>',
+    s2:{r1:'<th class="th-rpt-group g2" colspan="'+(k+4)+'">ឆមាសទី២</th>',
+        r2:'<th class="th-rpt-group" colspan="'+k+'">ពិន្ទុប្រឡងឆមាសទី២</th><th class="th-rpt-group" colspan="4">លទ្ធផលប្រចាំឆមាស</th>',
         r3:sub+V('ម.ភាគប្រឡងឆមាស')+V('ម.ភាគប្រចាំខែ')+V('ម.ភាគប្រចាំឆមាស')+VR('ចំណាត់ថ្នាក់')+rate,
         spec:semSpec,
         cell:function(s,r){return semCells(s,r,1,'ឆមាសទី២')}},
-    y:{r1:'<th class="th-rpt-group gy" colspan="6">ប្រចាំឆ្នាំ</th><th rowspan="3" class="th-rpt-group"><div class="th-rpt-vert-box"><span class="th-rpt-vert">សម្រេចលទ្ធផល</span></div></th>',
-        r2:'<th class="th-rpt-group" colspan="2">លទ្ធផល</th><th class="th-rpt-group" colspan="4">និទ្ទេសតាមផ្នែក</th>',
+    y:{r1:'<th class="th-rpt-group gy" colspan="2">ប្រចាំឆ្នាំ</th><th rowspan="3" class="th-rpt-group"><div class="th-rpt-vert-box"><span class="th-rpt-vert">សម្រេចលទ្ធផល</span></div></th>',
+        r2:'<th class="th-rpt-group" colspan="2">លទ្ធផល</th>',
         r3:V('ម.ភាគប្រចាំឆ្នាំ')+VR('ចំណាត់ថ្នាក់')+rate,
-        spec:['5.5','4.8','4.8','9','9','9','6.5'],
+        spec:['5.5','4.8','6.5'],
         cell:function(s,r){const y=r.y;return '<td class="k-res">'+f2(y)+'</td><td style="color:#dc2626">'+(y>0?r.ry:'')+'</td>'+rateCells(y)
           +'<td class="'+(y>0&&y<5?'ann-rep':'ann-up')+'" style="font-weight:bold">'+(y>0?(y>=5?'ឡើង':'ត្រួត'):'')+'</td>'}}
   };
