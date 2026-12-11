@@ -1722,12 +1722,14 @@ body.is-locked .score-box{opacity:1}
 /* ═══ របាយការណ៍ប្រចាំឆមាស និងឆ្នាំ — ក្រដាសសសុទ្ធ មិនជាប់ theme ═══ */
 .report-paper-container{background:#fff!important;color:#0f172a!important;color-scheme:light}
 .report-paper-container::before,.report-paper-container::after{content:none!important;display:none!important}
-.ann-top{display:grid!important;grid-template-columns:1fr auto 1fr;align-items:start;text-align:center;gap:8px;margin-bottom:8px}
-.ann-left{text-align:left;color:#15803d}.ann-lh{font-size:11.5px;line-height:1.75}
+.ann-top{display:block!important;text-align:center;margin-bottom:8px}
+.ann-top .ann-kingdom{text-align:center}
+.ann-top .ann-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin-top:4px}
+.ann-left{text-align:left;color:#15803d}.ann-lh{font-size:12px;line-height:1.75}
 .ann-center{grid-column:2}
-.ann-title{font-size:17px;color:#dc2626;margin-top:12px;padding-bottom:3px;border-bottom:2px solid #dc2626;display:inline-block}
+.ann-title{font-size:17px;color:#dc2626;margin-top:0;padding-bottom:3px;border-bottom:2px solid #dc2626;display:inline-block}
 .ann-yr{font-size:12px;color:#15803d;margin-top:7px}
-.ann-right{display:flex;justify-content:flex-end;align-self:end}
+.ann-right{display:flex;justify-content:flex-end;align-self:center}
 .ann-cnt{border-collapse:collapse;font-size:11px;color:#1e3a8a;background:#fff}
 .ann-cnt td{border:1px solid #2b50c8;padding:2px 7px;text-align:center;white-space:nowrap}
 .ann-cnt td:nth-child(odd){background:#eef4ff;color:#15803d}
@@ -4085,14 +4087,14 @@ function annualPatchPaper(){
   const fem=function(s){return s.sex==='ស្រី'||s.sex==='F'};
   const nF=S.filter(fem).length,nM=S.length-nF;
   let heads=[];try{heads=schoolHeadLines(PROF)}catch(e){}
-  const leftHtml=heads.map(function(t){return '<div class="f-moul ann-lh">'+esc2(t)+'</div>'}).join('')+'<div class="ann-lh" style="margin-top:4px;font-weight:bold">ថ្នាក់ទី: '+K(cleanGrade(cls))+'</div>';
+  const leftHtml=heads.map(function(t){return '<div class="f-moul ann-lh">'+esc2(t)+'</div>'}).join('')+'<div class="f-moul ann-lh">ថ្នាក់ទី'+K(cleanGrade(cls))+'</div>';
   const banner=paper.querySelector('.rpt-header-banner');
   if(banner){
     banner.className='rpt-header-banner ann-top';
-    banner.innerHTML='<div class="ann-left">'+leftHtml+'</div>'
-     +'<div class="ann-center"><div class="f-moul" style="font-size:15px;">ព្រះរាជាណាចក្រកម្ពុជា</div><div class="f-moul" style="font-size:13.5px;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div><div style="font-size:11px;letter-spacing:3px;">─────── ❖ ───────</div>'
-     +'<div class="f-moul ann-title">តារាងស្រង់ពិន្ទុប្រចាំឆមាស និងឆ្នាំ</div><div class="f-moul ann-yr">ឆ្នាំសិក្សា '+K(y0)+' ~ '+K(y0+1)+'</div></div>'
-     +'<div class="ann-right"><table class="ann-cnt"><tr><td>សិស្សសរុប</td><td>'+K(S.length)+' នាក់</td><td>ប្រុស</td><td>'+K(nM)+' នាក់</td><td>ស្រី</td><td>'+K(nF)+' នាក់</td></tr></table></div>';
+    banner.innerHTML='<div class="ann-kingdom"><div class="f-moul" style="font-size:15px;">ព្រះរាជាណាចក្រកម្ពុជា</div><div class="f-moul" style="font-size:13.5px;">ជាតិ សាសនា ព្រះមហាក្សត្រ</div><div style="font-size:11px;letter-spacing:3px;">─────── ❖ ───────</div></div>'
+     +'<div class="ann-row"><div class="ann-left">'+leftHtml+'</div>'
+     +'<div class="ann-center"><div class="f-moul ann-title">តារាងស្រង់ពិន្ទុប្រចាំឆមាស និងឆ្នាំ</div><div class="f-moul ann-yr">ឆ្នាំសិក្សា '+K(y0)+' ~ '+K(y0+1)+'</div></div>'
+     +'<div class="ann-right"><table class="ann-cnt"><tr><td>សិស្សសរុប</td><td>'+K(S.length)+' នាក់</td><td>ប្រុស</td><td>'+K(nM)+' នាក់</td><td>ស្រី</td><td>'+K(nF)+' នាក់</td></tr></table></div></div>';
   }
   const sg=paper.querySelector('.rpt-sign');if(sg)sg.classList.add('ann-signwrap');
   const D=window.RPT_ANNUAL_DATA;
