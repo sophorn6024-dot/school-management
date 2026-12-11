@@ -2440,6 +2440,7 @@ async function loadAttendanceData(cls,period){
       list=r2.data||[];
     }
     console.info('Attendance rows loaded:',list.length);
+    window.__attInfo={rows:list.length,all:(data||[]).length,err:error?String(error.message||error):''};
     /* ត្រងតាមខែដែលបានជ្រើស (ប្រសិនបើជាពិន្ទុខែ) — យកឆ្នាំចុងក្រោយបំផុតដែលមានទិន្នន័យក្នុងខែនោះ */
     const MK={'មករា':1,'កុម្ភៈ':2,'មីនា':3,'មេសា':4,'ឧសភា':5,'មិថុនា':6,'កក្កដា':7,'សីហា':8,'កញ្ញា':9,'តុលា':10,'វិច្ឆិកា':11,'ធ្នូ':12};
     const mn=(scoreType==='monthly')?MK[String(period||'').trim()]:0;
@@ -2967,6 +2968,11 @@ function openScoreReportModal(){
   document.getElementById('scoreReportModal').style.display='block';
   applyGeometry();
   renderScorePrintReport();
+  try{const a=window.__attInfo;if(a){
+    const n=Object.keys(studentAbsenceData).length;
+    if(a.err)showToast('វត្តមាន៖ ទាញមិនបាន ('+a.err+')',true);
+    else showToast('វត្តមានខែនេះ៖ ទាញបាន '+a.rows+' ជួរ · សិស្សអវត្តមាន '+n+' នាក់',a.rows===0);
+  }}catch(e){}
 }
 function closeScoreReportModal(){
   closePageSetup();
