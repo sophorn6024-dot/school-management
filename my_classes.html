@@ -183,7 +183,7 @@ function uiAlert(msg){return new Promise(res=>{const bg=document.createElement('
 let USER=null; try{USER=JSON.parse(localStorage.getItem('krou_supabase_user')||'null')}catch(e){}
 const IS_ADMIN=String(USER&&USER.role||'').toLowerCase().trim()==='admin';
 function pw(){try{return localStorage.getItem('krou_pw')||''}catch(e){return ''}}
-const ERR={bad_op:'សកម្មភាពមិនត្រឹមត្រូវ',no_data:'សូមជ្រើសថ្នាក់ទិសដៅឱ្យត្រឹមត្រូវ',auth:'ពាក្យសម្ងាត់មិនត្រឹមត្រូវ សូមចូលប្រព័ន្ធឡើងវិញ',forbidden:'គ្មានសិទ្ធិ',has_students:'ថ្នាក់នេះមានសិស្សរួចហើយ — មិនអាចលុប ឬប្តូរឈ្មោះបានទេ (ត្រូវផ្ទេរ ឬលុបសិស្សសិន)',no_name:'សូមបញ្ចូលឈ្មោះថ្នាក់',not_found:'រកមិនឃើញថ្នាក់',confirm_mismatch:'ឈ្មោះថ្នាក់ដែលបានសរសេរមិនត្រូវ'};
+const ERR={no_newer_year:'មិនអាចបិទបានទេ — មិនមានថ្នាក់ឈ្មោះដូចគ្នាឆ្នាំសិក្សាថ្មីជាងនេះ (សូមបង្កើតថ្នាក់ឆ្នាំថ្មីជាមុន)',already_archived:'ឆ្នាំសិក្សានេះត្រូវបានបិទ និងរក្សាទុករួចហើយ',no_students:'ថ្នាក់នេះគ្មានសិស្សត្រូវរក្សាទុកទេ',not_found:'រកមិនឃើញថ្នាក់',bad_op:'សកម្មភាពមិនត្រឹមត្រូវ',no_data:'សូមជ្រើសថ្នាក់ទិសដៅឱ្យត្រឹមត្រូវ',auth:'ពាក្យសម្ងាត់មិនត្រឹមត្រូវ សូមចូលប្រព័ន្ធឡើងវិញ',forbidden:'គ្មានសិទ្ធិ',has_students:'ថ្នាក់នេះមានសិស្សរួចហើយ — មិនអាចលុប ឬប្តូរឈ្មោះបានទេ (ត្រូវផ្ទេរ ឬលុបសិស្សសិន)',no_name:'សូមបញ្ចូលឈ្មោះថ្នាក់',not_found:'រកមិនឃើញថ្នាក់',confirm_mismatch:'ឈ្មោះថ្នាក់ដែលបានសរសេរមិនត្រូវ'};
 async function rpc(fn,args){
   const {data,error}=await sb.rpc(fn,Object.assign({p_u:USER.username,p_p:pw()},args||{}));
   if(error){ if(/duplicate|unique/i.test(error.message||''))throw new Error('ថ្នាក់នេះមានរួចហើយក្នុងឆ្នាំសិក្សាដដែល'); throw error; }
@@ -212,8 +212,9 @@ function render(){
     const lv=c.level||(String(c.name).match(/^[0-9០-៩]+/)||[''])[0];
     return '<div class="card'+(act?' active':'')+'" style="animation-delay:'+Math.min(i*220,1500)+'ms;--d:'+Math.min(i*220,1500)+'ms"><div class="top"><div class="ico">🏫</div><div class="nm">'+esc(CL(c.name))+(act?'<span class="badge">កំពុងប្រើ</span>':'')+'</div>'
       +'<button class="ib" title="កែ" onclick="openCls('+c.id+')">✏️</button><button class="ib" title="លុប" onclick="delCls('+c.id+')">🗑️</button></div>'
-      +'<div class="sub">'+(lv?'ថ្នាក់ទី '+esc(toKh(lv))+' · ':'')+'ឆ្នាំសិក្សា '+esc(toKh(c.school_year||'—'))+' · សិស្ស '+toKh(c.students||0)+' នាក់'+(IS_ADMIN&&c.owner?'<br><span class="own">👤 '+esc(c.owner)+'</span>':'')+'</div>'
-      +'<button class="go" onclick="goStudents('+c.id+')">👥 សិស្ស →</button>'+'</div>';
+      +'<div class="sub">'+(lv?'ថ្នាក់ទី '+esc(toKh(lv))+' · ':'')+'ឆ្នាំសិក្សា '+esc(toKh(c.school_year||'—'))+' · សិស្ស '+toKh(c.students||0)+' នាក់'+(c.closed?' <span class="own">📦 ប្រវត្តិ (បិទឆ្នាំរួច)</span>':'')+(IS_ADMIN&&c.owner?'<br><span class="own">👤 '+esc(c.owner)+'</span>':'')+'</div>'
+      +'<button class="go" onclick="goStudents('+c.id+')">👥 សិស្ស →</button>'
+      +((!c.closed&&(+c.newer||0)>0&&(+c.students||0)>0)?'<button class="go" style="margin-top:6px;background:rgba(234,88,12,.12);color:#c2410c" onclick="closeYear('+c.id+')">📦 បិទឆ្នាំ — ឱ្យថ្នាក់ឆ្នាំថ្មីចាប់ផ្ដើមទទេ</button>':'')+'</div>';
   }).join('');
 }
 function goHub(){try{parent.postMessage({type:'NAVIGATE',page:'classes'},'*')}catch(e){}location.href='classes.html'}
@@ -291,6 +292,16 @@ async function doPromote(){
   }catch(e){uiAlert('❌ '+(e.message||e)+(/promote_copy|function/i.test(String(e.message))?'\n(ត្រូវ run year_promotion_copy.sql ក្នុង Supabase ជាមុន)':''))}
   finally{b.disabled=false;b.textContent=t}
 }
+async function closeYear(id){
+  const c=ROWS.find(x=>x.id===id); if(!c)return;
+  const nm=CL(c.name),yr=toKh(c.school_year||'');
+  if(!await uiConfirm('បិទឆ្នាំសិក្សា '+yr+' នៃ'+nm+'\n\n• រក្សាទុកសិស្ស '+toKh(c.students||0)+' នាក់ ពិន្ទុ និងវត្តមាន ក្នុង archive (ប្រវត្តិ)\n• សម្អាត'+nm+' ឱ្យទទេ សម្រាប់ឆ្នាំសិក្សាថ្មី\n• គណនីចូលប្រព័ន្ធរបស់សិស្សទាំងនេះត្រូវលុបដែរ\n• សិស្សដែលបាន «ដំឡើងថ្នាក់» (ចម្លង) ទៅថ្នាក់ផ្សេងរួច មិនប៉ះពាល់\n\n⚠️ សូមធ្វើ «ដំឡើងថ្នាក់» ជាមុន បើមិនទាន់ធ្វើ។ ធ្វើបានតែម្ដង។',{danger:true,title:'បិទឆ្នាំសិក្សា?',okText:'បិទឆ្នាំ'}))return;
+  try{
+    const d=await rpc('staff_class_close_year',{p_class_id:id});
+    await uiAlert('✅ បានបិទឆ្នាំសិក្សា '+yr+'\nរក្សាទុកសិស្ស '+toKh(d.students||0)+' នាក់ · ពិន្ទុ '+toKh(d.scores||0)+' · វត្តមាន '+toKh(d.att_rows||0)+' ជួរ\nឥឡូវ'+nm+' ឆ្នាំថ្មី ចាប់ផ្ដើមទទេ');
+    await load();
+  }catch(e){uiAlert('❌ '+(e.message||e)+(/close_year|function/i.test(String(e.message))?'\n(ត្រូវ run class_close_year.sql ក្នុង Supabase ជាមុន)':''))}
+}
 async function goStudents(id){
   try{sessionStorage.setItem('krou_back_to','my_classes')}catch(e){}
   if(!IS_ADMIN){
@@ -342,6 +353,8 @@ async function saveCls(){
   try{
     await rpc('staff_class_write',{p_op:editId?'update':'insert',p_id:editId,p_data:data});
     closeCls(); toast(editId?'✅ បានកែប្រែថ្នាក់':'✅ បានបង្កើតថ្នាក់'); await refreshUser(); await load();
+    if(!editId){ const old=ROWS.find(x=>cg(x.name).toLowerCase()===cg(name).toLowerCase()&&String(x.school_year||'')<String(data.school_year)&&!x.closed&&(+x.students||0)>0);
+      if(old)uiAlert('ℹ️ '+CL(old.name)+' ឆ្នាំសិក្សា '+toKh(old.school_year)+' នៅមានសិស្ស '+toKh(old.students)+' នាក់។\n\nដើម្បីឱ្យថ្នាក់ឆ្នាំថ្មីចាប់ផ្ដើមទទេ៖\n១) ធ្វើ «ដំឡើងថ្នាក់» សិស្សឆ្នាំចាស់ទៅថ្នាក់បន្ទាប់ (បើមិនទាន់ធ្វើ)\n២) ចុច «📦 បិទឆ្នាំ» លើ'+CL(old.name)+' ឆ្នាំ '+toKh(old.school_year)+'។')}
   }catch(e){ uiAlert('❌ '+(e.message||e)); }
   finally{ b.disabled=false; b.textContent=t; }
 }
