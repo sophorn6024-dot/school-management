@@ -298,6 +298,7 @@ html,body{background:#fff!important;color:#000!important;overflow:visible!import
 .report-paper-container{max-width:none!important;margin:0!important;position:relative;transform-origin:top left;overflow:visible}
 .print-report-table{table-layout:fixed;margin-left:auto!important;margin-right:auto!important}
 .print-report-table.rh-custom tbody tr.srow td{padding-top:1px;padding-bottom:1px;line-height:1.5}
+#printableScorePaper .print-report-table.rh-custom tbody tr.srow td{padding-top:.5px!important;padding-bottom:.5px!important;line-height:1.45!important;height:auto!important;overflow:visible!important}
 .print-report-table td,.print-report-table th{line-height:1.5}
 .print-report-table tr.srow td{padding-top:2px;padding-bottom:2px}
 .rpt-sign,.rpt-header-banner{break-inside:avoid;page-break-inside:avoid}
@@ -1723,7 +1724,7 @@ body.is-locked .score-box{opacity:1}
 .report-paper-container{background:#fff!important;color:#0f172a!important;color-scheme:light}
 .report-paper-container::before,.report-paper-container::after{content:none!important;display:none!important}
 .ann-top{display:grid!important;grid-template-columns:1fr auto 1fr;align-items:start;text-align:center;gap:8px;margin-bottom:8px}
-.ann-left{text-align:left;color:#15803d}.ann-lh{font-size:11.5px;line-height:1.75}
+.ann-left{text-align:left;color:#15803d;margin-top:17mm}.ann-lh{font-size:11.5px;line-height:1.75}
 .ann-center{grid-column:2}
 .ann-title{font-size:17px;color:#dc2626;margin-top:12px;padding-bottom:3px;border-bottom:2px solid #dc2626;display:inline-block}
 .ann-yr{font-size:12px;color:#15803d;margin-top:7px}
@@ -2443,7 +2444,17 @@ async function loadStudents(){
 
 /* ===== អវត្តមាន៖ ជំនួយរួម (ប្រចាំខែ · ឆមាស · ប្រចាំឆ្នាំ) ===== */
 const ATT_SEM1=[11,12,1,2,3,4],ATT_SEM2=[5,6,7,8,9,10];
-const ATT_ABS=['C','A','ច','អ','ឈប់','ABSENT'];   /* A = គ្មានច្បាប់ · C = មានច្បាប់ · (L = យឺត មិនរាប់) */
+/* ចាត់ថ្នាក់ស្ថានភាព៖ 'P' មានច្បាប់ (C) · 'U' គ្មានច្បាប់ (A) · '' មិនរាប់ (វត្តមាន/យឺត) */
+function attKind(st){
+  st=String(st||'').trim();
+  const u=st.toUpperCase();
+  if(u==='C'||u==='ច'||u==='EXCUSED'||u==='PERMIT'||u==='LEAVE')return 'P';
+  if(u==='A'||u==='អ'||u==='ABSENT'||u==='ឈប់')return 'U';
+  if(st.indexOf('គ្មានច្បាប់')>=0||st.indexOf('អ.ច')>=0)return 'U';
+  if(st.indexOf('ច្បាប់')>=0)return 'P';
+  if(st.indexOf('អវត្តមាន')>=0)return 'U';
+  return '';
+}
 function attMonth(r){return parseInt(String(r.attendance_date||'').slice(5,7),10)}
 function attSchoolYear(r){const d=String(r.attendance_date||'');const y=parseInt(d.slice(0,4),10),m=parseInt(d.slice(5,7),10);return m>=11?y:y-1}
 /* យកតែឆ្នាំសិក្សាចុងក្រោយ (វិច្ឆិកា → តុលា) */
@@ -2451,27 +2462,42 @@ function attLatestSchoolYear(list){let mx=0;list.forEach(r=>{const v=attSchoolYe
 function attTally(list,months){
   const P={},U={},T={};
   (list||[]).forEach(r=>{
-    const st=String(r.status||'').trim().toUpperCase();
-    if(!ATT_ABS.includes(st))return;
+    const k=attKind(r.status);
+    if(!k)return;
     if(months&&!months.includes(attMonth(r)))return;
     const sid=String(r.student_id);
     T[sid]=(T[sid]||0)+1;
-    if(st==='C'||st==='ច')P[sid]=(P[sid]||0)+1;else U[sid]=(U[sid]||0)+1;
+    if(k==='P')P[sid]=(P[sid]||0)+1;else U[sid]=(U[sid]||0)+1;
   });
   return {P:P,U:U,T:T};
 }
-async function fetchAttendanceRows(cls){
+async function fetchAttendanceRows(cls,ids){
   const pure=cleanGrade(cls);
   const variants=[pure,'ថ្នាក់ទី'+pure,'ថ្នាក់ទី '+pure,'ថ្នាក់'+pure,'ថ្នាក់ '+pure];
-  const {data,error}=await __all(() => tbq('attendance').select('student_id, status, attendance_date, assigned_class').in('assigned_class',variants));
-  if(error)console.warn('Attendance query error',error);
-  return (data||[]).filter(r=>cleanGrade(r.assigned_class)===pure);
+  const cols='student_id, status, attendance_date, assigned_class';
+  const seen=new Set(),out=[];let errs=0,tries=0;
+  const add=rows=>(rows||[]).forEach(r=>{const k=String(r.student_id)+'|'+String(r.attendance_date).slice(0,10);if(!seen.has(k)){seen.add(k);out.push(r)}});
+  /* ១) តាមថ្នាក់ */
+  tries++;
+  const q1=await __all(() => tbq('attendance').select(cols).in('assigned_class',variants));
+  if(q1.error){errs++;console.warn('Attendance (class) error',q1.error)}else add((q1.data||[]).filter(r=>cleanGrade(r.assigned_class)===pure));
+  /* ២) តាមលេខសម្គាល់សិស្ស — ដើម្បីកុំខ្វះ ពេលឈ្មោះថ្នាក់ក្នុងតារាងអវត្តមានសរសេរខុសគ្នា */
+  const list=(ids||[]).map(String);
+  for(let i=0;i<list.length;i+=100){
+    const part=list.slice(i,i+100);tries++;
+    const q=await __all(() => tbq('attendance').select(cols).in('student_id',part));
+    if(q.error){errs++;console.warn('Attendance (student) error',q.error);break}
+    add(q.data||[]);
+  }
+  window.__attInfo={rows:out.length,errors:errs,tries:tries};
+  if(errs>=tries&&tries>0){try{showToast('⚠️ ទាញអវត្តមានមិនបាន សូមចូលប្រព័ន្ធឡើងវិញ',true)}catch(e){}}
+  return out;
 }
 
 async function loadAttendanceData(cls,period){
   studentAbsenceData={};studentAbsPerm={};studentAbsUnperm={};
   try{
-    let list=await fetchAttendanceRows(cls);
+    let list=await fetchAttendanceRows(cls,(displayedStudents||[]).map(x=>x.id));
     const MK={'មករា':1,'កុម្ភៈ':2,'មីនា':3,'មេសា':4,'ឧសភា':5,'មិថុនា':6,'កក្កដា':7,'សីហា':8,'កញ្ញា':9,'តុលា':10,'វិច្ឆិកា':11,'ធ្នូ':12};
     let months=null;
     if(scoreType==='monthly'){
@@ -4118,6 +4144,16 @@ function annualPatchPaper(){
      +'<div class="f-moul ann-title">តារាងស្រង់ពិន្ទុប្រចាំឆមាស និងឆ្នាំ</div><div class="f-moul ann-yr">ឆ្នាំសិក្សា '+K(y0)+' ~ '+K(y0+1)+'</div></div>'
      +'<div class="ann-right"><table class="ann-cnt"><tr><td>សិស្សសរុប</td><td>'+K(S.length)+' នាក់</td><td>ប្រុស</td><td>'+K(nM)+' នាក់</td><td>ស្រី</td><td>'+K(nF)+' នាក់</td></tr></table></div>';
   }
+  /* ក្បាលតារាងខាងឆ្វេង (រដ្ឋបាល/សាលា/ថ្នាក់) ត្រូវទាបជាងបាវចនាជាតិ — ចាប់ផ្តើមស្មើនឹងចំណងជើងតារាង */
+  try{
+    const ct=banner&&banner.querySelector('.ann-title'),lf=banner&&banner.querySelector('.ann-left');
+    if(ct&&lf){
+      const sc=(typeof curScale==='number'&&curScale>0)?curScale:1;
+      lf.style.marginTop='0';
+      const d=(ct.getBoundingClientRect().top-lf.getBoundingClientRect().top)/sc;
+      lf.style.marginTop=(d>20&&d<220)?(Math.round(d)+'px'):'';
+    }
+  }catch(e){}
   const sg=paper.querySelector('.rpt-sign');if(sg)sg.classList.add('ann-signwrap');
   const D=window.RPT_ANNUAL_DATA;
   const fmt=function(v){return isNaN(v)?'':String(Math.round(v*100)/100)};
