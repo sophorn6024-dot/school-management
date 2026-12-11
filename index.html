@@ -3836,6 +3836,17 @@ function forceLogoutDeleted(reasonMsg) {
   if (reasonMsg) showLoginError(reasonMsg);
 }
 
+/* 🔑 ពាក្យសម្ងាត់ដែលបានរក្សាទុក (krou_pw) នៅប្រើបានឬអត់? true = ម៉ាស៊ីនបម្រើឆ្លើយថា «ខុសច្បាស់» · បញ្ហាបណ្ដាញ/កំហុសផ្សេង = false (មិនចាក់ចេញ) */
+async function sessionPasswordRejected() {
+  try {
+    if (!CURRENT_USER || !CURRENT_USER.username) return false;
+    let pw = ''; try { pw = localStorage.getItem('krou_pw') || ''; } catch (e) {}
+    if (!pw || pw.length >= 32) return false;   // ទទេ ឬ QR token (≥៣២ តួ) មិនមែនពាក្យសម្ងាត់ → មិនពិនិត្យ
+    const r = await sb.rpc('app_login', { p_username: CURRENT_USER.username, p_password: pw });
+    if (r.error) return false;
+    return !r.data;
+  } catch (e) { return false; }
+}
 async function verifySession() {
   if (!CURRENT_USER) { showAuthScreen(); return false; }
   try {
@@ -3847,7 +3858,12 @@ async function verifySession() {
       return false;
     }
     if (chk.status === 'inactive') { forceLogoutDeleted('⚠️ គណនីរបស់អ្នកត្រូវបានបិទដោយអ្នកគ្រប់គ្រង។'); return false; }
-    if (chk.status !== 'ok' || !chk.row) return true;   // ពាក្យសម្ងាត់ផ្លាស់ប្តូរ ឬបញ្ហាបណ្តាញ: នៅតែប្រើទិន្នន័យដែលមាន
+    if (chk.status !== 'ok' || !chk.row) {
+      /* 🔑 ពាក្យសម្ងាត់ប្រហែលត្រូវបានប្ដូរ (ឧ. Admin កំណត់ឡើងវិញ) → ផ្ទៀងផ្ទាត់ជាមួយ app_login៖ ទទេ = ពាក្យសម្ងាត់ខុសច្បាស់ → ចេញពីប្រព័ន្ធ ជំនួសឱ្យបង្ហាញថ្នាក់ទទេ */
+      if (await sessionPasswordRejected()) { forceLogoutDeleted('🔑 ពាក្យសម្ងាត់របស់អ្នកត្រូវបានប្ដូរ ឬកំណត់ឡើងវិញដោយ Admin។ សូមចូលប្រព័ន្ធឡើងវិញដោយប្រើពាក្យសម្ងាត់ថ្មី។'); return false; }
+      return true;
+    }
+    sessionPasswordRejected().then(function (bad) { if (bad) forceLogoutDeleted('🔑 ពាក្យសម្ងាត់របស់អ្នកត្រូវបានប្ដូរ ឬកំណត់ឡើងវិញដោយ Admin។ សូមចូលប្រព័ន្ធឡើងវិញដោយប្រើពាក្យសម្ងាត់ថ្មី។'); }).catch(function () {});
     const data = chk.row;
     CURRENT_USER = data;
     localStorage.setItem('krou_supabase_user', JSON.stringify(CURRENT_USER));

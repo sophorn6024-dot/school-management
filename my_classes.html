@@ -202,7 +202,7 @@ async function load(){
   if(!ROWS.length){let n=0;try{n=Math.min(12,+localStorage.getItem('krou_cls_cnt_'+(USER&&USER.username))||0)}catch(e){}document.getElementById('grid').innerHTML=new Array(n+1).join('<div class="sk"></div>')}
   try{
     const d=await rpc('staff_class_list'); ROWS=d.rows||[]; ACTIVE=cg(d.active); try{localStorage.setItem('krou_cls_cnt_'+USER.username,String(ROWS.length))}catch(e){} render();
-  }catch(e){ document.getElementById('grid').innerHTML=''; uiAlert('❌ ទាញទិន្នន័យមិនបាន៖ '+(e.message||e)+'\n(បើនៅមិនទាន់ run classes_multi.sql សូម run វាក្នុង Supabase សិន)'); }
+  }catch(e){ document.getElementById('grid').innerHTML=''; if(e&&e.message===ERR.auth){ uiAlert('🔑 ពាក្យសម្ងាត់ត្រូវបានប្ដូរ ឬផុតសុពលភាព។\nសូមចាកចេញ ហើយចូលប្រព័ន្ធឡើងវិញដោយពាក្យសម្ងាត់ថ្មី។ ទិន្នន័យថ្នាក់របស់អ្នកមិនបាត់ទេ។'); return; } uiAlert('❌ ទាញទិន្នន័យមិនបាន៖ '+(e.message||e)+'\n(បើនៅមិនទាន់ run classes_multi.sql សូម run វាក្នុង Supabase សិន)'); }
 }
 function render(){
   document.getElementById('cnt').textContent='សរុប '+toKh(ROWS.length)+' ថ្នាក់';
