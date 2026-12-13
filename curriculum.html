@@ -67,14 +67,98 @@ tr.done td{opacity:.55}tr.done td.l input{text-decoration:line-through}
   .printhead{display:block;text-align:center;margin-bottom:8px}
   .printhead b{font-size:16px}
 }
+
+/* ===== 📖 កម្មវិធីសិក្សាផ្លូវការ (ថ្នាក់ទី៤) ===== */
+:root,[data-theme="light"]{--monbg:#d9e8f5;--chbg:#eef3f9;--wkbg:rgba(239,68,68,.12);--wkfg:#b45309}
+[data-theme="dark"]{--monbg:#2a3a54;--chbg:#18243b;--wkbg:rgba(239,68,68,.17);--wkfg:#fbbf24}
+.tabs{display:flex;gap:4px;background:var(--elev);border:1.5px solid var(--border);border-radius:12px;padding:3px}
+.tab{height:32px;padding:0 13px;border-radius:9px;border:0;background:transparent;font-weight:800;cursor:pointer;font-size:13px;color:var(--muted)}
+.tab.on{background:var(--primary);color:#fff}
+#offView{--s1:0px;--s2:46px;--s3:84px}
+.otools{position:sticky;top:8px;z-index:40;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;background:var(--surface);border:1.5px solid var(--border);border-radius:16px;box-shadow:var(--shadow);margin-bottom:12px}
+.otools .in{height:40px;min-width:120px}
+.btn.wk{height:40px;background:rgba(245,158,11,.13);border-color:var(--warn);color:var(--warn);font-weight:800}
+.btn.wk:disabled{opacity:.55;cursor:default}
+.osearch{display:flex;align-items:center;gap:8px;flex:1;min-width:150px;height:40px;border:1.5px solid var(--border);border-radius:11px;background:var(--surface);padding:0 12px}
+.osearch input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:13.5px}
+.osearch input::placeholder{color:var(--muted)}
+.pmenu{position:relative}
+.pmenu>.btn{height:40px}
+.pdrop{display:none;position:absolute;right:0;top:46px;min-width:220px;background:var(--surface);border:1.5px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:6px;z-index:60}
+.pdrop.show{display:block}
+.pdrop button{display:block;width:100%;text-align:left;padding:11px 12px;border:0;background:transparent;border-radius:8px;font-weight:700;font-size:13.5px;cursor:pointer}
+.pdrop button:hover{background:var(--elev)}
+.onote2{margin:0 2px 10px;padding:9px 12px;border-radius:12px;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.4);color:var(--warn);font-weight:700;font-size:12.5px}
+.otw{background:var(--surface);border:1.5px solid var(--border);border-radius:16px;box-shadow:var(--shadow);overflow:clip}
+.otbl{table-layout:fixed;font-size:14px}
+.otbl th{position:sticky;top:var(--s1);z-index:5;background:var(--elev);padding:11px 4px;font-size:14.5px;border-bottom:1.5px solid rgba(245,158,11,.55);border-right:1px solid rgba(127,127,127,.12)}
+.otbl td{padding:9px 5px;border-bottom:1px solid var(--border);border-right:1px solid rgba(127,127,127,.12);vertical-align:middle}
+.otbl td.n,.otbl td.mut{color:var(--muted)}
+.otbl td.t{text-align:left;padding-left:20px;line-height:1.55}
+.otbl tr.sub td.t{padding-left:38px}
+.otbl .arr{color:var(--muted);margin-right:8px;font-size:12px}
+.otbl .pill{float:right;margin-left:8px;background:rgba(127,127,127,.22);border-radius:999px;padding:1px 10px;font-size:11.5px;font-weight:700}
+.otbl tr.mon td{position:sticky;top:var(--s2);z-index:4;background:var(--monbg);text-align:left;padding:9px 14px;font-size:13.5px;border-right:0}
+.otbl tr.mon .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:currentColor;opacity:.85;margin-right:8px;vertical-align:middle}
+.otbl tr.ch td{position:sticky;top:var(--s3);z-index:3;background:var(--chbg);padding:11px 5px;border-bottom:1px solid var(--border)}
+.otbl tr.ch td.t,.otbl tr.ch td.ctt{text-align:left;font-weight:800;font-size:17px;padding-left:10px}
+.otbl tr.ch td.sum{text-align:right;padding-right:14px;color:var(--muted);font-size:13px;border-right:0}
+.otbl .lnb{display:inline-block;background:#e8edf5;color:#1e293b;border-radius:8px;padding:3px 9px;font-size:13px;font-weight:800;white-space:nowrap}
+.otbl tr.l:hover td{background:rgba(127,127,127,.10)}
+.otbl tr.cw td{background:linear-gradient(var(--wkbg),var(--wkbg)),var(--surface)}
+.otbl tr.cw td.wk{color:var(--wkfg);font-weight:800}
+.otbl tr.flash td{animation:oflash 1.4s ease-out}
+@keyframes oflash{0%,40%{box-shadow:inset 0 0 0 999px rgba(245,158,11,.35)}100%{box-shadow:inset 0 0 0 999px rgba(245,158,11,0)}}
+.onote{padding:12px 16px;color:var(--muted);font-size:13px}
+@media(max-width:760px){.otools{position:static}.otbl{font-size:12.5px}.otbl th{font-size:12.5px}.otbl td{padding:7px 3px}.otbl tr.ch td.t{font-size:15px}.otbl td.t{padding-left:10px}.otbl tr.sub td.t{padding-left:22px}}
+@media print{
+  .tabs,.otools,.onote2,.onote,.pdrop{display:none!important}
+  #offView{--s1:0px}
+  .otw{border:0!important;box-shadow:none!important;overflow:visible!important;background:#fff!important}
+  .otbl{font-size:11px}
+  .otbl th,.otbl td,.otbl tr.mon td,.otbl tr.ch td{position:static!important;color:#000!important;background:#fff!important;border:1px solid #444!important;padding:2px 4px!important;box-shadow:none!important;animation:none!important}
+  .otbl th{background:#eee!important;font-size:11.5px!important}
+  .otbl tr.mon td{background:#dbe6f3!important;font-size:11.5px!important;font-weight:700}
+  .otbl tr.ch td{background:#f1f1f1!important;font-size:12.5px!important}
+  .otbl tr.ch td.t,.otbl tr.ch td.ctt{font-size:13px!important}
+  .otbl tr.ch td.sum{color:#000!important}
+  .otbl .lnb,.otbl .pill{background:#fff!important;border:1px solid #000;color:#000!important}
+  .otbl tr.cw td.wk{color:#000!important}
+  .otbl tr{break-inside:avoid}
+  .otbl thead{display:table-header-group}
+  .otbl td.n,.otbl td.mut{color:#000!important}
+}
 </style>
 </head>
 <body>
 <div class="auth" id="auth"><h2>🔒 សូមចូលប្រព័ន្ធជាមុន</h2></div>
 <div id="main">
-<div class="bar">
+<div class="bar" id="topBar">
   <button class="back" onclick="goHub()" title="ត្រឡប់">‹</button>
   <h1>📚 បំណែងចែកកម្មវិធីសិក្សា</h1>
+  <div class="tabs noprint"><button class="tab on" id="tabOff" onclick="showTab('off')">📖 កម្មវិធីសិក្សា</button><button class="tab" id="tabMine" onclick="showTab('mine')">✏️ របស់ខ្ញុំ</button></div>
+</div>
+<div class="printhead"><b id="kitHead">សាលាបឋមសិក្សាកំពង់ល្ពៅ</b><br><b id="phTitle">បំណែងចែកកម្មវិធីសិក្សា</b> · <span id="phSub"></span></div>
+<div id="offView">
+  <div class="otools" id="otools">
+    <select class="in" id="oLvl" onchange="onOff('lvl')"></select>
+    <select class="in" id="oSub" onchange="onOff('sub')"></select>
+    <select class="in" id="oMon" onchange="onOff('mon')"><option value="">គ្រប់ខែ</option></select>
+    <button class="btn wk" id="oWk" onclick="gotoWeek()">សប្តាហ៍ទី - · ថ្ងៃនេះ</button>
+    <label class="osearch"><span>🔍</span><input id="oQ" type="search" placeholder="ស្វែងរកមេរៀន..." oninput="onOff('q')"></label>
+    <div class="pmenu"><button class="btn" id="oPm" onclick="togglePm(event)">🖨️ បោះពុម្ព ▾</button>
+      <div class="pdrop" id="oPdrop"><button onclick="offPrint('all')">🗂️ បោះពុម្ពទាំងអស់</button><button onclick="offPrint('month')">📅 តាមខែដែលបានជ្រើស</button><button onclick="offPrint('week')">📍 សប្តាហ៍នេះ (ថ្ងៃនេះ)</button></div></div>
+  </div>
+  <div class="onote2" id="oNote" style="display:none"></div>
+  <div class="otw"><table class="otbl">
+    <colgroup><col style="width:6%"><col style="width:8%"><col style="width:9%"><col><col style="width:7%"><col style="width:9%"><col style="width:11%"><col style="width:10%"></colgroup>
+    <thead><tr><th>ល.រ</th><th>សប្តាហ៍</th><th>លេខ</th><th>មេរៀន</th><th>ម៉ោង</th><th>% ដល់</th><th>ទំព័រសិស្ស</th><th>ទំព័រគ្រូ</th></tr></thead>
+    <tbody id="otb"></tbody></table>
+    <div class="onote">បញ្ជីនេះកែបានតែម្ចាស់ប្រព័ន្ធប៉ុណ្ណោះ ។ ឃើញខុស សូមប្រាប់ម្ចាស់ប្រព័ន្ធ ។</div>
+  </div>
+</div>
+<div id="mineView" style="display:none">
+<div class="bar" id="mineBar">
   <select class="in" id="clsSel" onchange="onClass()" style="display:none"></select>
   <span class="chip" id="clsBadge" style="display:none"></span>
   <select class="in" id="fSub" onchange="draw()"><option value="">គ្រប់មុខវិជ្ជា</option></select>
@@ -85,10 +169,10 @@ tr.done td{opacity:.55}tr.done td.l input{text-decoration:line-through}
   <button class="btn" onclick="window.print()">🖨️ បោះពុម្ព</button>
   <button class="btn pri" id="saveBtn" onclick="save()">💾 រក្សាទុក</button>
 </div>
-<div class="printhead"><b id="kitHead">សាលាបឋមសិក្សាកំពង់ល្ពៅ</b><br><b id="phTitle">បំណែងចែកកម្មវិធីសិក្សា</b> · <span id="phSub"></span></div>
 <div class="panel"><div class="note noprint">ជួរ Excel ត្រូវមានក្បាលតាមលំដាប់៖ មុខវិជ្ជា · ជំពូក · មេរៀន · ខែ · សប្តាហ៍ · ទំព័រ · កំណត់ចំណាំ។ ចុចប្រអប់ដើម្បីកែ។</div>
 <div class="tw"><table><thead><tr><th>ល.រ</th><th>មុខវិជ្ជា</th><th>ជំពូក</th><th>មេរៀន</th><th>ខែ</th><th>សប្តាហ៍</th><th>ទំព័រ</th><th>កំណត់ចំណាំ</th><th class="noprint">✓ បង្រៀនហើយ</th><th class="noprint"></th></tr></thead><tbody id="tb"></tbody></table></div></div>
 <div id="body"></div>
+</div>
 </div>
 <div class="toast" id="toast"></div>
 <script>
@@ -290,7 +374,404 @@ function impXl(inp){const f=inp.files[0];if(!f)return;if(typeof XLSX==='undefine
     const rep=(D.rows||[]).length&&await uiConfirm('មានទិន្នន័យរួចហើយ ('+D.rows.length+' ជួរ)។ ជំនួសទាំងអស់ ឬ?\n«យល់ព្រម» = ជំនួស',{okText:'ជំនួស'});
     D.rows=rep?add:(D.rows||[]).concat(add);setDirty(true);draw();toast('✅ នាំចូល '+add.length+' ជួរ')}catch(err){toast('❌ អានឯកសារមិនបាន៖ '+err.message)}};
   rd.readAsArrayBuffer(f);inp.value=''}
-init();
+/* ================= 📖 កម្មវិធីសិក្សាផ្លូវការ ================= */
+/* ទម្រង់ជួរ៖ M|ខែ · C|ឈ្មោះមេរៀនធំ · L|សប្តាហ៍|លេខ|ម៉ោង|ទំព័រសិស្ស|ឈ្មោះមេរៀន */
+const CURRIC={'4':{'ភាសាខ្មែរ':[
+"M|វិច្ឆិកា",
+"C|កីឡានិងល្បែងកម្សាន្ត",
+"L|1|1|2|2|បំណិន : ព្រឹត្តិការណ៍នៃរឿង",
+"L|1|2|2|3|អំណាន : រឿងយ៉ារីមើលថែប្អូន",
+"L|1|3|1|3|សរសេរតាមអាន : អត្ថបទរឿងយ៉ារីមើលថែប្អូន",
+"L|1|4|1||អក្សរផ្ទង់(ទម្រង់អក្សរមូល)",
+"L|2|5|2|5|បំណិន : ចរិតលក្ខណៈរបស់តួអង្គ",
+"L|2|6|2|5|សំណេរ ក- បំពេញល្បះ ខ- តែងល្បះនឹងពាក្យ",
+"L|2|7|2||តែងសេចក្តីពណ៌នាពីមនុស្ស : សិក្សាអត្ថបទតែងសេចក្តីគំរូ និងសិក្សាគម្រោងតែងសេចក្តី",
+"L|2|8|2||តែងសេចក្តីពណ៌នាពីមនុស្ស : អនុវត្តសរសេរតែងសេចក្តីពណ៌នាពីមនុស្ស",
+"L|2|9|2|6|បំណិន : ការប៉ាន់ស្មានហេតុការណ៍ដែលកើតឡើងបន្ទាប់",
+"L|3|10|2|7|ការស្តាប់ : រឿងទន្សាយនិងខ្យង",
+"L|3|11|2|8|វេយ្យាករណ៍ : នាមសាធារណ៍ឬសាធារណនាម",
+"L|3|12|2|10|អំណាន : កីឡានិងល្បែងមានសុវត្ថិភាព",
+"L|3|13|1|10|សរសេរតាមអាន : អត្ថបទកីឡានិងល្បែងមានសុវត្ថិភាព",
+"L|3|14|1|11|សំណេរ : ក",
+"L|3|15|2|11|សំណេរ : ខ គ",
+"L|4|16|2|12|អំណាន : រឿងជ័យជម្នះរបស់តុលា",
+"L|4|17|2|14|ការនិយាយ : ផ្តល់ការណែនាំអំពីការលេងល្បែង",
+"L|4|18|1|12|សរសេរតាមអាន : អត្ថបទរឿងជ័យជម្នះរបស់តុលា",
+"L|4|19|1|15|សំណេរ ក- បំពេញល្បះដោយប្រើពាក្យ",
+"L|4|20|2|15|សំណេរ ខ- តែងល្បះតាមរូបភាព គ- តែងល្បះនឹងពាក្យ",
+"L|4|21|2|15|សំណេរ ឃ- តែងល្បះនឹងពាក្យជានាមសាធារណ៍ ង- តែងល្បះទាក់ទងគ្នាតាមរូបភាព",
+"M|ធ្នូ",
+"C|សហគមន៍រឿនលឿន",
+"L|5|22|2|18|បំណិន : តួអង្គនិងកាលអាកាស",
+"L|5|23|2|20|អំណាន : រឿងគ្រូពេទ្យភូមិយើង",
+"L|5|24|1|20|សរសេរតាមអាន : អត្ថបទរឿងគ្រូពេទ្យភូមិយើង",
+"L|5|25|1||អក្សរផ្ទង់(ទម្រង់អក្សរមូល)",
+"L|5|26|2|22|សំណេរ ក- បំពេញល្បះ ខ- គូសភ្ជាប់កន្សោមពាក្យ",
+"L|5|27|2||តែងសេចក្តីពណ៌នាពីទីកន្លែង : ការសិក្សាអត្ថបទតែងសេចក្តីគំរូ និងការសិក្សាគម្រោងតែងសេចក្តី",
+"L|6|28|2||តែងសេចក្តីពណ៌នាពីទីកន្លែង : អនុវត្តសរសេរតែងសេចក្តី",
+"L|6|29|2|23|ការស្តាប់ : រឿងឃាតករទាំង7",
+"L|6|30|1|23|សរសេរតាមអាន : រឿងឃាតករ ទាំង7",
+"L|6|31|2|23|វេយ្យាករណ៍ : គុណនាមនាម",
+"L|6|32|2|25|បំណិន : បរិបទបញ្ជាក់ឬទីសេចក្តីបញ្ជាក់",
+"L|7|33|2|26|អំណាន : សហគមន៍វាយនភ័ណ្ឌ",
+"L|7|34|1|26|សរសេរតាមអាន : អត្ថបទសហគមន៍វាយនភ័ណ្ឌ",
+"L|7|35|2|27|សំណេរ ក- ចូរបំពេញល្បះដោយគំនិតផ្ទាល់ខ្លួន ខ- ចូរតែងល្បះដោយប្រើគុណនាម",
+"L|7|36|2|28|អំណាន : សហគមន៍ថ្មី",
+"L|7|37|1|28|សរសេរតាមអាន : សហគមន៍ថ្មី",
+"L|8|38|2|30|សំណេរ ក- គូសភ្ជាប់ផ្នែក ក និង ខ ខ- បំពេញល្បះ គ- តែងល្បះទាក់ទងនឹងរូបភាព ឃ- តែងល្បះនឹងពាក្យ«ធូរធារ ក្រហម វែង ចាស់»",
+"L|8|39|2|31|ការនិយាយ : ការណែនាំក្នុងការប្រាប់ទិស",
+"L|8|40|2|32|សំណេរផែនទីការប្រាប់ទិស : ការសិក្សាអត្ថបទគំរូ",
+"L|8|41|2|32|សំណេរផែនទីការប្រាប់ទិស : លំហាត់ ក និង ខ",
+"C|ការគួរសម",
+"L|8|42|2|34|បំណិន : បទានុក្រម",
+"L|9|43|2|35|អំណាន : ការគោរពឪពុកម្តាយ",
+"L|9|44|1|35|សរសេរតាមអាន : អត្ថបទការគោរពឪពុកម្តាយ",
+"L|9|45|1||អក្សរផ្ទង់(ទម្រង់អក្សរមូល)",
+"L|9|46|2|36|សំណេរ : កថាខណ្ឌ",
+"M|មករា",
+"L|9|47|2||តែងសេចក្តីពណ៌នាពីមនុស្ស : សិក្សាអត្ថបទតែងសេចក្តីគំរូ និងសិក្សាគម្រោងតែងសេចក្តី",
+"L|9|48|2||តែងសេចក្តីពណ៌នាពីមនុស្ស : អនុវត្តសរសេរតែងសេចក្តីពណ៌នាពីមនុស្ស",
+"L|10|49|2|37|ការស្តាប់ : រឿងសេដ្ឋីនិងអ្នកលក់ធ្យូង",
+"L|10|50|2|38|បំណិន : ដំណើររឿងនិងព្រឹត្តិការណ៍សំខាន់ៗនៃរឿង",
+"L|10|51|2|40|វេយ្យាករណ៍ : អព្ទន្តរសញ្ញា ឬ សញ្ញាកៀសបើកបិទ",
+"L|10|52|2|41|កំណាព្យ : ច្បាប់ប្រុស",
+"L|11|53|1|41|សរសេរតាមអាន : អត្ថបទកំណាព្យច្បាប់ប្រុស",
+"L|11|54|2|42|សំណេរកថាខណ្ឌ : សិក្សាលំណែនាំ សំណេរ កថាខណ្ឌ និងសំណួរ លំហាត់អនុវត្ត",
+"L|11|55|2|42|សំណេរកថាខណ្ឌ : អនុវត្តតែងកថាខណ្ឌតាម លំណែនាំសំណេរកថាខណ្ឌ",
+"L|11|56|2|44|អំណាន : រឿងកុមារចេះគួរសម",
+"L|11|57|1|44|សរសេរតាមអាន : រឿងកុមារចេះគួរសម",
+"L|12|58|2|36 42 43 45|ការតែងកថាខណ្ឌខ្លី ក- រំឭកពីបញ្ញត្តិ កថាខណ្ឌ គោលសំខាន់ៗរបស់កថាខណ្ឌ លំណែនាំ សំណេរកថាខណ្ឌ ខ- តែងកថាខណ្ឌខ្លី3ល្បះ ទាក់ទងនឹងរូបភាព",
+"L|12|59|2||ការតែងកថាខណ្ឌខ្លី : ក- ការគូសរូបភាពនិងតែង កថាខណ្ឌខ្លីទាក់ទងនឹងរូបភាព",
+"L|12|60|2|46|ការនិយាយ : ការប្រើភាសាតាមកាលៈទេសៈ",
+"L|12|61|2|47|ការសរសេររឿងខ្លី : ការសិក្សាអត្ថបទរឿងគំរូ ក- ការតែងរឿង",
+"L|12|62|2|48|ការសរសេររឿងខ្លី : ខ- សរសេររឿងខ្លីតាមលំដាប់រូបភាព",
+"C|រុក្ខជាតិប្រទេសយើង",
+"L|13|63|2|50|បំណិន : រឿងពិតឬពិតកថា",
+"L|13|64|2|51|អំណាន : ការផ្សព្វផ្សាយពីផលអាក្រក់នៃថ្នាំជក់",
+"L|13|65|1|51|សរសេរតាមអាន : អត្ថបទការផ្សព្វផ្សាយពីផលអាក្រក់នៃថ្នាំជក់",
+"L|13|66|1||អក្សរផ្ទង់(ទម្រង់អក្សរមូល)",
+"L|13|67|2|52|វេយ្យាករណ៍ : នាមអសាធារណ៍",
+"L|13|68|2|54|ការស្តាប់ : ការណែនាំអំពីរបៀបដាំផ្កា",
+"M|កុម្ភៈ",
+"L|14|69|2||តែងសេចក្តីពណ៌នាពីរុក្ខជាតិ : ការសិក្សាអត្ថបទតែងសេចក្តីគំរូ និងការសិក្សាគម្រោងតែងសេចក្តី",
+"L|14|70|2||តែងសេចក្តីពណ៌នាពីរុក្ខជាតិ : អនុវត្តសរសេរតែងសេចក្តីពណ៌នាពីរុក្ខជាតិ",
+"L|14|71|2|54|បំណិន : ការប្រើចំណងជើងជំពូក ដើម្បីរកព័ត៌មាន",
+"L|14|72|2|55|អំណាន : ភូមិពណ៌បៃតង",
+"L|14|73|1|55|សរសេរតាមអាន : អត្ថបទភូមិពណ៌បៃតង",
+"L|15|74|2|57|សំណេរ : កថាខណ្ឌ",
+"L|15|75|2|58|បំណិន : ប្រធានបទរបស់កថាខណ្ឌ",
+"L|15|76|2|59|អំណាន : ដំណាំស្រូវ",
+"L|15|77|1|59|សរសេរតាមអាន : អត្ថបទដំណាំស្រូវ",
+"L|15|78|2|61|ការនិយាយ : ការណែនាំពីរបៀបដាំពោត",
+"L|16|79|2|62|សំណេរអត្ថបទព័ត៌មាន : ការសិក្សាអត្ថបទគំរូ និងលំហាត់",
+"L|16|80|2|62|សំណេរអត្ថបទព័ត៌មាន : ការហ្វឹកហាត់សរសេរអត្ថបទព័ត៌មាន",
+"L|16|81|2||តែងសេចក្តីពណ៌នាពីរុក្ខជាតិ : ការសិក្សាអត្ថបទតែងសេចក្តីគំរូ និងការសិក្សាគម្រោងតែងសេចក្តី",
+"L|16|82|2||តែងសេចក្តីពណ៌នាពីរុក្ខជាតិ : អនុវត្តសរសេរ តែងសេចក្តីពណ៌នាពីរុក្ខជាតិ",
+"C|មិត្តជិតស្និទ្ធ",
+"L|16|83|2|64|បំណិនតម្លៃអប់រំនៃរឿង : ការសិក្សាឧទាហរណ៍ បញ្ញត្តិ និងលំហាត់",
+"L|16|84|2|64|បំណិនតម្លៃអប់រំនៃរឿង : ការតែងរឿងខ្លីបង្ហាញពីតម្លៃអប់រំនៃរឿង",
+"L|17|85|2|65|អំណានរឿង ស្មាន់ ទីទុយ និងអណ្តើក : ហ្វឹកហាត់អានអត្ថបទ និងសំណួរ លំហាត់(ក ខ)",
+"L|17|86|1|65|អំណានរឿង ស្មាន់ ទីទុយ និងអណ្តើក : លំហាត់(គ ឃ ង)",
+"L|17|87|1|65|សរសេរតាមអាន : អត្ថបទរឿង ស្មាន់ ទីទុយ និងអណ្តើក",
+"L|17|88|2|68|សំណេរកថាខណ្ឌពណ៌នាពីមនុស្ស : រំឭក បញ្ញត្តិកថាខណ្ឌ គោលសំខាន់ៗនៃទម្រង់កថាខណ្ឌ លំនាំសរសេរកថាខណ្ឌ និងលំហាត់ ក",
+"L|17|89|1|68|សំណេរកថាខណ្ឌពណ៌នាពីមនុស្ស : លំហាត់ ខ",
+"L|17|90|1||អក្សរផ្ទង់(ទម្រង់អក្សរមូល)",
+"L|17|91|2|69|បំណិន : ការពណ៌នាអំពីតួអង្គ",
+"M|មីនា",
+"L|18|92|2|70|ការស្តាប់ : រឿងនាយល្អ",
+"L|18|93|2|71|វេយ្យាករណ៍អំពីសព្វនាម : ការសិក្សាឧទាហរណ៍បញ្ញត្តិ និងលំហាត់ ក ខ",
+"L|18|94|2|71|វេយ្យាករណ៍អំពីសព្វនាម : ការតែងកថាខណ្ឌដោយប្រើប្រាស់សព្វនាម",
+"L|18|95|2|72|អំណាន : កល្យាណមិត្ត",
+"L|18|96|1|72|សរសេរតាមអាន : អត្ថបទកល្យាណមិត្ត",
+"L|18|97|1||អក្សរផ្ទង់(ទម្រង់អក្សរមូល)",
+"L|19|98|2|73|ការនិយាយ : ការពណ៌នាពីមិត្តល្អ",
+"L|19|99|2|74|សំណេរអត្ថបទពណ៌នាអំពីមនុស្ស : ការសិក្សាអត្ថបទគំរូ សំណួរ និងការសិក្សាគម្រោងការពណ៌នាអំពីមនុស្ស",
+"L|19|100|2|75|សំណេរអត្ថបទពណ៌នាអំពីមនុស្ស : លំហាត់ ក",
+"L|19|101|2|76|សំណេរអត្ថបទពណ៌នាអំពីមនុស្ស : លំហាត់ ខ (ការសិក្សាគម្រោង និងលំហាត់អនុវត្ត)",
+"L|19|102|2||តែងសេចក្តីពណ៌នាពីទីកន្លែង : ការសិក្សាអត្ថបទតែងសេចក្តីគំរូ និងការសិក្សាគម្រោងតែងសេចក្តី",
+"L|20|103|2||តែងសេចក្តីពណ៌នាពីទីកន្លែង : លំហាត់អនុវត្តសរសេរតែងសេចក្តីពណ៌នាពីទីកន្លែង",
+"C|មធ្យោបាយទំនាក់ទំនង",
+"L|20|104|2|78|បំណិន : ការបង្ហាញមូលហេតុនៃព្រឹត្តិការណ៍",
+"L|20|105|2|79|ការស្តាប់ : ការសន្ទនាតាមទូរស័ព្ទ",
+"L|20|106|2|80|បំណិន : ការបង្ហាញអារម្មណ៍របស់តួអង្គ",
+"L|20|107|2|81|អំណាន : ដំណើរកម្សាន្តរបស់គន្ធា",
+"L|21|108|1|81|សរសេរតាមអាន : ដំណើរកម្សាន្តរបស់គន្ធា",
+"L|21|109|1||អក្សរផ្ទង់(ទម្រង់អក្សរមូល)",
+"L|21|110|2|83|សំណេរបំពេញល្បះ : ក ខ",
+"L|21|111|1|83|សំណេរតែងល្បះ : គ",
+"L|21|112|1|84|វេយ្យាករណ៍សញ្ញាអស្ចារ្យឬសញ្ញាលេខប្រាំបី : ការសិក្សាឧទាហរណ៍និងបញ្ញត្តិ",
+"L|21|113|2|84|វេយ្យាករណ៍សញ្ញាអស្ចារ្យឬសញ្ញាលេខប្រាំបី : លំហាត់ ក ខ គ",
+"L|21|114|2||តែងសេចក្តីពណ៌នាពីវត្ថុ : សិក្សាអត្ថបទតែងសេចក្តីគំរូ និងគម្រោងតែង",
+"L|22|115|2||តែងសេចក្តីការពណ៌នាពីវត្ថុ : លំហាត់អនុវត្តសរសេរតែងសេចក្តីពណ៌នាពីវត្ថុ",
+"L|22|116|2|85|កំណាព្យ : មធ្យោបាយទាក់ទងគ្នា",
+"M|មេសា",
+"L|22|117|1|85|សរសេរតាមអាន : អត្ថបទកំណាព្យមធ្យោបាយទាក់ទងគ្នា",
+"L|22|118|2|86|សំណេរ ក- ភ្ជាប់កន្សោមពាក្យផ្នែក ក ទៅនឹងផ្នែក ខ ឱ្យបានជាល្បះ ខ- បំពេញល្បះដោយគំនិតផ្ទាល់ខ្លួន",
+"L|22|119|2|86|សំណេរ គ- បំពេញពាក្យចួនដែលផ្តល់ឱ្យក្នុងកំណាព្យ សំណេរ(បន្ថែម) : តែងល្បះនឹងពាក្យផ្តល់ឱ្យ",
+"L|25|120|2|87|អំណាន : ទំនាក់ទំនងនៅសម័យវិទ្យាសាស្ត្រ",
+"L|25|121|1|87|សរសេរតាមអាន : អត្ថបទទំនាក់ទំនងនៅសម័យ វិទ្យាសាស្ត្រ",
+"L|25|122|1||អក្សរផ្ទង់(ទម្រង់អក្សរមូល)",
+"L|25|124|2|89|ការនិយាយ : ការនិយាយទូរស័ព្ទទៅកាន់មិត្ត",
+"L|25|125|2|90|ការសរសេររឿងនិទាន : សិក្សាអត្ថបទគំរូ និងសំណួរ : រឿងវាសនាអ្នកនេសាទ",
+"L|25|126|2|90|ការសរសេររឿងនិទាន : លំហាត់អនុវត្ត តែងរឿងខ្លីមួយដោយមានការពណ៌នាតួអង្គ និងទីកន្លែងច្បាស់លាស់",
+"C|ម្ហូបអាហារខ្មែរ",
+"L|26|127|2|92|បំណិន : ទំនាក់ទំនងរវាងហេតុនិងផល",
+"L|26|128|2|93|អំណាន : ការបរិភោគអាហារនៅភោជនីយដ្ឋាន",
+"L|26|129|1|93|សរសេរតាមអាន : អត្ថបទការបរិភោគអាហារនៅភោជនីយដ្ឋាន",
+"L|26|130|1||អក្សរផ្ទង់(ទម្រង់អក្សរមូល)",
+"M|ឧសភា",
+"L|26|131|2|95|សំណេរ : ការបំពេញបែបបទងាយៗ",
+"L|27|132|2|97|វេយ្យាករណ៍ : កិរិយា",
+"L|27|133|2|97|វេយ្យាករណ៍ : កិរិយា_ការតែងកថាខណ្ឌដោយប្រើប្រាស់កិរិយា",
+"L|27|134|2|98|ការស្តាប់ : ជំងឺគ្រុនផ្តាសាយថ្មី អេ អេច1 អិន1(A H1 N1)",
+"L|27|135|2|99|វេយ្យាករណ៍ : គុណកិរិយា",
+"L|27|136|2|99|វេយ្យាករណ៍ : គុណកិរិយា_ការតែងកថាខណ្ឌដោយប្រើប្រាស់គុណកិរិយា",
+"L|28|137|2|100|អំណាន : រឿងអន្ទង់វែងឆ្នាំងវែង",
+"L|28|138|1|100|សរសេរតាមអាន : អត្ថបទរឿងអន្ទង់វែងឆ្នាំងវែង",
+"L|28|139|2|101|សំណេរ ក- រៀបពាក្យជាល្បះ ខ- តែងល្បះទាក់ទងគ្នាតាមរូបភាព",
+"L|28|140|2|102|មេសូត្រ : បញ្ជីម្ហូបអាហារខ្មែរ",
+"L|29|141|1|102|សរសេរតាមអាន : បញ្ជីម្ហូបអាហារខ្មែរ",
+"L|29|142|1||អក្សរផ្ទង់(ទម្រង់អក្សរមូល)",
+"L|29|143|2|104|សំណេរ ក- ស្រង់កិរិយាក្នុងល្បះ ខ- រកគុណកិរិយាក្នុងល្បះ:",
+"L|29|144|2||តែងសេចក្តីការពណ៌នាពីវត្ថុ : ការសិក្សាអត្ថបទតែងសេចក្តីគំរូ និងការសិក្សាគម្រោងតែងសេចក្តី",
+"L|29|145|2||លំហាត់អនុវត្តសរសេរតែងសេចក្តីពណ៌នាពីវត្ថុ",
+"L|29|146|2|105|ការនិយាយ : ការសម្តែងការចូលចិត្ត និងមិនចូលចិត្ត",
+"L|30|147|2|106|សំណេរ ក- អានកម្រងសំណួររួចឆ្លើយ ខ- បំពេញកម្រងសំណួរ",
+"C|សណ្ឋានដីប្រទេសយើង",
+"L|30|148|2|108|មេសូត្រ : សម្រស់ទឹកដីកម្ពុជា",
+"L|30|149|1|108|សរសេរតាមអាន : អត្ថបទមេសូត្រសម្រស់ទឹកដីកម្ពុជា",
+"L|30|150|1||អក្សរផ្ទង់(ទម្រង់អក្សរមូល)",
+"L|30|151|2|109|សំណេរ : ក- បំពេញកថាខណ្ឌដោយប្រើកិរិយានិងគុណកិរិយា ខ- បំពេញវគ្គកំណាព្យ",
+"L|30|152|2||សំណេរ(បន្ថែម)ការតែងកថាខណ្ឌដោយប្រើកិរិយានិងគុណកិរិយា",
+"M|មិថុនា",
+"L|31|153|2|110|ការស្តាប់ : អត្ថបទកំណាព្យ ផលកសិកម្មនៅកម្ពុជា",
+"L|31|154|1|110|សរសេរតាមអាន : អត្ថបទកំណាព្យ ផលកសិកម្មនៅកម្ពុជា",
+"L|31|155|2|111|វេយ្យាករណ៍អំពីល្បះនិងផ្នែកទាក់ទងនៃល្បះ : ការសិក្សាឧទាហរណ៍និងបញ្ញត្តិល្បះ និងការសិក្សាឧទាហរណ៍និងបញ្ញត្តិផ្នែកនៃល្បះ",
+"L|31|156|2|111|វេយ្យាករណ៍អំពីល្បះនិងផ្នែកទាក់ទងនៃល្បះ : លំហាត់ ក ខ គ និងការតែងល្បះឱ្យបានប្រាំនិងបង្ហាញពីផ្នែកផ្សេងៗនៃល្បះ",
+"L|31|157|2||តែងសេចក្តីការពណ៌នាពីទីកន្លែង : ការសិក្សាអត្ថបទតែងសេចក្តីគំរូ និងការសិក្សាគម្រោងតែងសេចក្តី",
+"L|32|158|2||តែងសេចក្តីការពណ៌នាពីទីកន្លែង : លំហាត់អនុវត្តសរសេរតែងសេចក្តីពណ៌នាពីទីកន្លែង",
+"L|32|159|2|113|អំណាន : ទេសភាពភ្នំបូកគោ",
+"L|32|160|1|113|អំណានទេសភាពភ្នំបូកគោ : ការតែងល្បះឱ្យបានប្រាំនិងបង្ហាញពីផ្នែកផ្សេងៗនៃល្បះ",
+"L|32|161|1|113|សរសេរតាមអាន : ទេសភាពភ្នំបូកគោ",
+"L|32|162|2|115|សំណេរ : ការពណ៌នាពីមុខបរ",
+"L|32|163|2|116|អំណាន : រឿងដើមកំណើតភ្នំនិងទន្លេ",
+"L|33|164|1||(លំហាត់បន្ថែម)ការតែងល្បះឱ្យបានប្រាំនិងបង្ហាញពីផ្នែកផ្សេងៗនៃល្បះ:",
+"L|33|165|1|116|សរសេរតាមអាន : អត្ថបទរឿងដើមកំណើតភ្នំនិងទន្លេ",
+"L|33|166|2|118|ការនិយាយ : ការពណ៌នាពីទីកន្លែង",
+"L|33|167|2|119|សំណេរការពណ៌នាពីទីកន្លែង : ការសិក្សាអត្ថបទសំណេរគំរូ និងការសិក្សាគម្រោងសំណេរពណ៌នាពីទីកន្លែង",
+"L|33|168|2|120|សំណេរការពណ៌នាពីទីកន្លែង : លំហាត់អនុវត្តសរសេរពណ៌នាពីទីកន្លែងណាមួយ និងលំហាត់អនុវត្តសរសេរពណ៌នាពីទីកន្លែងវត្តភ្នំ",
+"C|ប្រភពទឹកនៅកម្ពុជា",
+"L|34|169|2|122|អំណាន : ការសន្សំសំចៃទឹក",
+"L|34|170|1|122|សរសេរតាមអាន : ការសន្សំសំចៃទឹក",
+"L|34|171|1||អក្សរផ្ទង់(ទម្រង់អក្សរមូល)",
+"L|34|172|2|124|សំណេរ : ក- បំពេញកថាខណ្ឌ ខ- បំពេញល្បះ",
+"L|34|173|2|125|ការស្តាប់ : ការបំពុលទឹក",
+"L|34|174|1|125|សរសេរតាមអាន : អត្ថបទការបំពុលទឹក",
+"L|34|175|1|126|វេយ្យាករណ៍សញ្ញាបដិសេធឬទណ្ឌឃាត : ការសិក្សាឧទាហរណ៍និងបញ្ញត្តិ និងលំហាត់ ក ខ",
+"L|35|176|2|126|វេយ្យាករណ៍សញ្ញាបដិសេធឬទណ្ឌឃាត(លំហាត់បន្ថែម) : តែងកថាខណ្ឌដោយប្រើពាក្យមាន សញ្ញាបដិសេធឬទណ្ឌឃាត",
+"L|35|177|2||តែងសេចក្តីការពណ៌នាពីទីកន្លែង : ការសិក្សាអត្ថបទតែងសេចក្តីគំរូ និងការសិក្សាគម្រោងតែងសេចក្តី",
+"M|កក្កដា",
+"L|35|178|2||តែងសេចក្តីការពណ៌នាពីទីកន្លែង : លំហាត់អនុវត្តសរសេរតែងសេចក្តីពណ៌នាពីទីកន្លែង",
+"L|35|179|2|127|កំណាព្យ : ទំនួញព្រះគង្គា",
+"L|35|180|1|127|សរសេរតាមអាន : អត្ថបទកំណាព្យទំនួញព្រះគង្គា",
+"L|35|181|1|129|សំណេរ : ក- ការបំពេញអត្ថបទពាក្យកាព្យ",
+"L|36|182|2|129|សំណេរ : ខ- បំពេញល្បះ គ- ការតែងល្បះនឹងពាក្យផ្តល់ឱ្យ",
+"L|36|183|2|130|អំណាន : រឿងទឹកជ្រោះបរិសុទ្ធ",
+"L|36|184|1|130|សរសេរតាមអាន : រឿងទឹកជ្រោះបរិសុទ្ធ",
+"L|36|185|1||អក្សរផ្ទង់(ទម្រង់អក្សរមូល)",
+"L|36|186|2|132|សំណេរ : តែងកថាខណ្ឌទាក់ទងនឹងរូបភាព",
+"L|36|187|2||តែងសេចក្តីការពណ៌នាពីសត្វ : ការសិក្សាអត្ថបទតែងសេចក្តីគំរូ និងការសិក្សាគម្រោងតែងសេចក្តី",
+"L|37|188|2||តែងសេចក្តីការពណ៌នាពីសត្វ : លំហាត់អនុវត្តសរសេរតែងសេចក្តីពណ៌នាពីសត្វ",
+"L|37|189|2|133|ការនិយាយ : ការសម្តែងមតិអំពីទឹកស្អាត",
+"L|37|190|2|134|សំណេរ : ការពណ៌នាអំពីប្រយោជន៍នៃទឹក",
+"C|សត្វនៅប្រទេសយើង",
+"L|37|191|2|136|បំណិន កំណាព្យបទកាកគតិ ក- រង្វាស់កាព្យ ខ- ចំណាប់ចួន គ- ចង្វាក់ ឃ- បរិយាកាស បញ្ញត្តិកំណាព្យ និងលំហាត់",
+"L|37|192|2|136|បំណិន កំណាព្យបទកាកគតិ(លំហាត់បន្ថែម) : ការតែងកំណាព្យបទកាកគតិ",
+"L|38|193|2|138|មេសូត្រ : ប្រយោជន៍នៃសត្វស្រុក",
+"L|38|194|2|138|លំហាត់បន្ថែម : ការតែងកំណាព្យបទកាកគតិ",
+"L|38|195|1|138|សរសេរតាមអាន : អត្ថបទមេសូត្រប្រយោជន៍នៃសត្វស្រុក",
+"L|38|5|1||អក្សរផ្ទង់(ទម្រង់អក្សរមូល)",
+"L|38|196|2|140|សំណេរ : ការរៀបឃ្លាកំណាព្យ និងលំហាត់បន្ថែម(ការតែងកំណាព្យបទកាកគតិ)",
+"L|38|197|2|140|បំណិន(គំនិតសំខាន់) : ការសិក្សាឧទាហរណ៍ និងលំហាត់",
+"L|39|198|2|140|លំហាត់បន្ថែម : ការតែងកំណាព្យបទកាកគតិនិងបង្ហាញពីគំនិតសំខាន់របស់អត្ថបទ",
+"L|39|9|2|142|ការស្តាប់ : ចម្រៀង ត្រូវការពារសត្វព្រៃ",
+"L|39|200|2|143|វេយ្យាករណ៍ : សញ្ញាលេខទោ (ៗ)",
+"L|39|201|2|144|អំណាន : ជីវិតសត្វព្រៃ",
+"M|សីហា",
+"L|39|202|1|144|សរសេរតាមអាន : ជីវិតសត្វព្រៃ",
+"L|39|203|1|145|សំណេរ : ក- សរសេរល្បះឡើងវិញឱ្យបានត្រឹមត្រូវ",
+"L|40|204|2|145|សំណេរ : ខ- ការប្រើសញ្ញាលេខទោនៅក្នុងល្បះដើម្បីឱ្យមានន័យត្រឹមត្រូវ និងគ- ការតែងល្បះបីល្បះទាក់ទងនឹងសត្វដោយប្រើសញ្ញាលេខទោ",
+"L|40|205|2|146|អំណាន : រឿងកញ្ជ្រោងនិងមាន់ចៃ",
+"L|40|206|1|146|សរសេរតាមអាន : រឿងកញ្ជ្រោងនិងមាន់ចៃ",
+"L|40|207|1||អក្សរផ្ទង់(ទម្រង់អក្សរមូល)",
+"L|40|208|2|148|ការនិយាយ : ការពណ៌នាអំពីសត្វឆ្កែ",
+"L|40|209|2|149|សំណេរ : ក- បំពេញឃ្លាកំណាព្យបទកាកគតិតាមរូបភាព",
+"L|41|210|2|150|សំណេរ : ខ- តែងកំណាព្យបទកាកគតិ",
+"L|41|211|2|150|សំណេរ : គ- សរសេរអត្ថបទពណ៌នាអំពីសត្វចិញ្ចឹម"
+]}};
+const byId=id=>document.getElementById(id);
+const OF={lvl:'4',sub:'ភាសាខ្មែរ',mon:'',q:'',onlyWk:0,data:null,cw:0,maxWk:0};
+let TAB='off',mineInit=false;
+function toLat(s){return String(s==null?'':s).replace(/[០-៩]/g,d=>'០១២៣៤៥៦៧៨៩'.indexOf(d))}
+function nrm(s){return String(s||'').replace(/្ដ/g,'្ត').replace(/\s+/g,'').toLowerCase()}
+function f2(x){return (Math.round(x*100)/100).toFixed(2)}
+function levelOf(c){const m=toLat(cleanGrade(c)).match(/^\d+/);return m?m[0]:''}
+function buildCur(lines){
+  let total=0;lines.forEach(l=>{if(l.charAt(0)==='L')total+=+l.split('|')[3]});
+  const rows=[],months=[],chaps=[];let mon='',n=0,cum=0,ch=null,mo=null,maxWk=0;
+  lines.forEach(l=>{
+    const p=l.split('|');
+    if(p[0]==='M'){mon=p[1];mo={name:mon,les:0,h:0,w0:99,w1:0,end:0};months.push(mo);return}
+    if(p[0]==='C'){n++;ch={t:'C',n:n,ch:chaps.length+1,title:p[1],key:nrm(p[1]),h:0,w0:99,w1:0,end:0};chaps.push(ch);rows.push(ch);return}
+    n++;const wk=+p[1],h=+p[3],title=p[5];cum+=h;if(wk>maxWk)maxWk=wk;
+    const r={t:'L',n:n,wk:wk,no:p[2],h:h,pg:p[4],title:title,mon:mon,ch:ch.ch,pct:cum/total*100,
+      rem:/រំឭក/.test(title),sub:/(^|:\s*)\(?លំហាត់/.test(title)||/រំឭក/.test(title),key:nrm(title)};
+    rows.push(r);
+    ch.h+=h;ch.w0=Math.min(ch.w0,wk);ch.w1=Math.max(ch.w1,wk);ch.end=r.pct;
+    mo.les++;mo.h+=h;mo.w0=Math.min(mo.w0,wk);mo.w1=Math.max(mo.w1,wk);mo.end=r.pct;
+  });
+  return{rows:rows,months:months,chaps:chaps,total:total,maxWk:maxWk};
+}
+/* ឆ្នាំសិក្សាចាប់ផ្ដើមពីខែវិច្ឆិកា · សប្តាហ៍ទី ១ = ថ្ងៃច័ន្ទដំបូងនៃខែវិច្ឆិកា */
+function yearStart(d){
+  const y=d.getMonth()>=10?d.getFullYear():d.getFullYear()-1;
+  const dow=new Date(y,10,1).getDay();
+  return{y:y,day:1+(8-dow)%7};
+}
+function schoolYearStr(){const y=yearStart(new Date()).y;return y+'-'+(y+1)}
+function curWeekNow(){
+  const now=new Date(),st=yearStart(now);
+  const days=Math.round((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-Date.UTC(st.y,10,st.day))/864e5);
+  return Math.floor(days/7)+1;
+}
+function initOff(){
+  const lv=byId('oLvl'),sb2=byId('oSub');
+  lv.innerHTML=Object.keys(CURRIC).map(k=>'<option value="'+k+'">ថ្នាក់ទី'+k+'</option>').join('');
+  const mine=levelOf(USER_CLASS);
+  OF.lvl=CURRIC[mine]?mine:Object.keys(CURRIC)[0];lv.value=OF.lvl;
+  OF.cw=curWeekNow();
+  loadCur();
+  if(!IS_ADMIN&&mine&&!CURRIC[mine]){
+    const n=byId('oNote');n.style.display='block';
+    n.textContent='ℹ️ កម្មវិធីសិក្សាផ្លូវការមានតែថ្នាក់ទី៤ (ភាសាខ្មែរ) ប៉ុណ្ណោះឥឡូវនេះ។ ថ្នាក់ទី'+mine+' សូមប្រើផ្ទាំង «✏️ របស់ខ្ញុំ»។';
+  }
+  window.addEventListener('resize',layoutSticky);
+  document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('.pmenu'))closePm()});
+}
+function loadCur(){
+  const subs=Object.keys(CURRIC[OF.lvl]);
+  if(subs.indexOf(OF.sub)<0)OF.sub=subs[0];
+  byId('oSub').innerHTML=subs.map(k=>'<option>'+esc(k)+'</option>').join('');byId('oSub').value=OF.sub;
+  OF.data=buildCur(CURRIC[OF.lvl][OF.sub]);OF.maxWk=OF.data.maxWk;
+  OF.mon='';
+  byId('oMon').innerHTML='<option value="">គ្រប់ខែ</option>'+OF.data.months.map(m=>'<option value="'+esc(m.name)+'">ខែ'+esc(m.name)+'</option>').join('');
+  byId('oMon').value='';
+  setWkBtn();
+}
+function onOff(k){
+  if(k==='lvl'){OF.lvl=byId('oLvl').value;loadCur()}
+  else if(k==='sub'){OF.sub=byId('oSub').value;loadCur()}
+  else if(k==='mon'){OF.mon=byId('oMon').value}
+  else if(k==='q'){OF.q=byId('oQ').value}
+  OF.onlyWk=0;drawOff();setHead();
+}
+function setWkBtn(){
+  const b=byId('oWk'),w=OF.cw;
+  if(w<1){b.textContent='មិនទាន់ចាប់ផ្ដើមឆ្នាំសិក្សា';b.disabled=true}
+  else if(w>OF.maxWk+1&&w>41){b.textContent='ឆ្នាំសិក្សាបានចប់';b.disabled=true}
+  else{b.textContent='សប្តាហ៍ទី '+w+' · ថ្ងៃនេះ';b.disabled=false}
+}
+function drawOff(){
+  const D2=OF.data;if(!D2)return;
+  const q=nrm(OF.q),cw=OF.cw,tot=D2.total,out=[];
+  let lastMon=null,lastCh=0,shown=0;
+  D2.rows.forEach(r=>{
+    if(r.t!=='L')return;
+    if(OF.mon&&r.mon!==OF.mon)return;
+    if(OF.onlyWk&&r.wk!==OF.onlyWk)return;
+    if(q&&r.key.indexOf(q)<0&&D2.chaps[r.ch-1].key.indexOf(q)<0)return;
+    if(r.mon!==lastMon){
+      lastMon=r.mon;
+      const m=D2.months.filter(x=>x.name===r.mon)[0];
+      out.push('<tr class="mon"><td colspan="8"><span class="dot"></span><b>ខែ'+esc(m.name)+'</b> '+m.les+' មេរៀន · សប្តាហ៍ '+m.w0+'-'+m.w1+' · '+m.h+' ម៉ោង ('+f2(m.h/tot*100)+'%) · ដល់ '+f2(m.end)+'%</td></tr>');
+    }
+    if(r.ch!==lastCh){
+      lastCh=r.ch;const c=D2.chaps[r.ch-1];
+      out.push('<tr class="ch"><td class="n">'+c.n+'</td><td class="wk">'+c.w0+'-'+c.w1+'</td><td><span class="lnb">មេរៀនទី'+c.ch+'</span></td><td class="ctt">'+esc(c.title)+'</td><td colspan="4" class="sum">'+c.h+' ម៉ោង ('+f2(c.h/tot*100)+'%) · ដល់ '+f2(c.end)+'%</td></tr>');
+    }
+    shown++;
+    out.push('<tr class="l'+(r.sub?' sub':'')+(r.wk===cw?' cw':'')+'" data-wk="'+r.wk+'"><td class="n">'+r.n+'</td><td class="wk">'+r.wk+'</td><td>'+esc(r.no)+'</td><td class="t">'+(r.sub?'<span class="arr">↳</span>':'')+esc(r.title)+(r.rem?'<span class="pill">រំឭក</span>':'')+'</td><td>'+r.h+'</td><td class="mut">'+f2(r.pct)+'%</td><td>'+esc(r.pg)+'</td><td></td></tr>');
+  });
+  byId('otb').innerHTML=out.join('')||'<tr><td colspan="8" style="padding:30px;color:var(--muted)">រកមិនឃើញមេរៀនទេ</td></tr>';
+  layoutSticky();
+}
+function layoutSticky(){
+  const v=byId('offView'),tb=byId('otools');if(!v||!tb||v.style.display==='none')return;
+  const st=getComputedStyle(tb).position==='sticky';
+  const s1=st?Math.round(tb.getBoundingClientRect().height)+7:0;
+  const th=v.querySelector('.otbl thead'),m=v.querySelector('tr.mon');
+  const s2=s1+(th?Math.floor(th.getBoundingClientRect().height)-1:0),s3=s2+(m?Math.floor(m.getBoundingClientRect().height)-1:0);
+  v.style.setProperty('--s1',s1+'px');v.style.setProperty('--s2',s2+'px');v.style.setProperty('--s3',s3+'px');
+}
+function gotoWeek(){
+  const w=OF.cw;if(w<1)return;
+  if(OF.mon||OF.q||OF.onlyWk){OF.mon='';OF.q='';OF.onlyWk=0;byId('oMon').value='';byId('oQ').value='';drawOff()}
+  const rows=[].slice.call(byId('otb').querySelectorAll('tr.l'));
+  const tr=rows.filter(r=>+r.dataset.wk>=w)[0]||rows[rows.length-1];
+  if(!tr)return;
+  const v=byId('offView'),s3=parseFloat(v.style.getPropertyValue('--s3'))||0;
+  const ch=v.querySelector('tr.ch'),chH=ch?ch.offsetHeight:0;
+  const y=tr.getBoundingClientRect().top+window.pageYOffset-s3-chH-6;
+  window.scrollTo({top:Math.max(0,y),behavior:'smooth'});
+  tr.classList.remove('flash');void tr.offsetWidth;tr.classList.add('flash');
+  if(+tr.dataset.wk!==w)toast('សប្តាហ៍ទី '+w+' មិនមានមេរៀន (ឈប់សម្រាក) — បង្ហាញមេរៀនបន្ទាប់');
+}
+function togglePm(e){e.stopPropagation();byId('oPdrop').classList.toggle('show')}
+function closePm(){const d=byId('oPdrop');if(d)d.classList.remove('show')}
+function setHead(){
+  const t=byId('phTitle'),s2=byId('phSub');
+  if(TAB==='off'){
+    t.textContent='បំណែងចែកកម្មវិធីសិក្សា · '+OF.sub;
+    s2.textContent='ថ្នាក់ទី'+OF.lvl+' · ឆ្នាំសិក្សា '+schoolYearStr()+(OF.mon?' · ខែ'+OF.mon:'')+(OF.onlyWk?' · សប្តាហ៍ទី '+OF.onlyWk:'');
+  }else{
+    t.textContent='បំណែងចែកកម្មវិធីសិក្សា';
+    s2.textContent=curClass?'ថ្នាក់ទី'+__kc(curClass):'';
+  }
+}
+function offPrint(mode){
+  closePm();
+  const keep={mon:OF.mon,q:OF.q,onlyWk:OF.onlyWk};
+  if(mode==='all'){OF.mon='';OF.q='';OF.onlyWk=0}
+  else if(mode==='month'){if(!OF.mon){toast('⚠️ សូមជ្រើសខែជាមុន');return}OF.q='';OF.onlyWk=0}
+  else{
+    if(!OF.data.rows.some(r=>r.t==='L'&&r.wk===OF.cw)){toast('⚠️ សប្តាហ៍នេះមិនមានមេរៀនទេ');return}
+    OF.mon='';OF.q='';OF.onlyWk=OF.cw;
+  }
+  drawOff();setHead();
+  const restore=()=>{
+    window.removeEventListener('afterprint',restore);
+    OF.mon=keep.mon;OF.q=keep.q;OF.onlyWk=keep.onlyWk;
+    byId('oMon').value=OF.mon;byId('oQ').value=OF.q;drawOff();setHead();
+  };
+  window.addEventListener('afterprint',restore);
+  setTimeout(()=>window.print(),80);
+}
+function showTab(t){
+  TAB=t;
+  byId('offView').style.display=t==='off'?'':'none';
+  byId('mineView').style.display=t==='mine'?'':'none';
+  byId('tabOff').classList.toggle('on',t==='off');
+  byId('tabMine').classList.toggle('on',t==='mine');
+  if(t==='mine'&&!mineInit){mineInit=true;init()}
+  if(t==='off')drawOff();
+  setHead();
+}
+(function boot(){
+  if(!USER||!USER.username){byId('main').style.display='none';byId('auth').style.display='block';return}
+  initOff();
+  const mine=levelOf(USER_CLASS);
+  showTab(!IS_ADMIN&&mine&&!CURRIC[mine]?'mine':'off');
+})();
 </script>
 <!-- 🔤 AUTO-SELECT : ប្តូរ <select> ធម្មតា ទៅជាបញ្ជីជ្រើសរើស font Battambang (បញ្ជីរបស់ browser មិនប្រើ font ទំព័រ) -->
 <style id="asStyle">
