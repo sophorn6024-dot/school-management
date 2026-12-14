@@ -2238,16 +2238,18 @@ function loadCur(){
   byId('oSub').innerHTML=subs.map(k=>'<option>'+esc(k)+'</option>').join('');byId('oSub').value=OF.sub;
   OF.data=buildCur(CURRIC[OF.lvl][OF.sub]);OF.maxWk=OF.data.maxWk;
   OF.mon='';
-  byId('oMon').innerHTML='<option value="">គ្រប់ខែ</option>'+OF.data.months.map(m=>'<option value="'+esc(m.name)+'">ខែ'+esc(m.name)+'</option>').join('');
-  OF.mon=curMonName();byId('oMon').value=OF.mon;
+  const hasWk=OF.cw>=1&&OF.data.rows.some(x=>(x.t==='L'||x.t==='H')&&x.wk===OF.cw);
+  byId('oMon').innerHTML=(hasWk?'<option value="__wk">សប្តាហ៍ទី '+OF.cw+' (ថ្ងៃនេះ)</option>':'')+'<option value="">គ្រប់ខែ</option>'+OF.data.months.map(m=>'<option value="'+esc(m.name)+'">ខែ'+esc(m.name)+'</option>').join('');
+  OF.onlyWk=0;OF.mon='';
+  if(hasWk){OF.onlyWk=OF.cw;byId('oMon').value='__wk'}else{OF.mon=curMonName();byId('oMon').value=OF.mon}
   setWkBtn();
 }
 function onOff(k){
-  if(k==='lvl'){OF.lvl=byId('oLvl').value;loadCur()}
-  else if(k==='sub'){OF.sub=byId('oSub').value;loadCur()}
-  else if(k==='mon'){OF.mon=byId('oMon').value}
+  if(k==='lvl'){OF.lvl=byId('oLvl').value;loadCur();OF.q='';byId('oQ').value='';drawOff();setHead();return}
+  else if(k==='sub'){OF.sub=byId('oSub').value;loadCur();OF.q='';byId('oQ').value='';drawOff();setHead();return}
+  else if(k==='mon'){const v=byId('oMon').value;if(v==='__wk'){OF.mon='';OF.onlyWk=OF.cw;drawOff();setHead();return}OF.mon=v}
   else if(k==='q'){OF.q=byId('oQ').value}
-  OF.onlyWk=0;drawOff();setHead();
+  OF.onlyWk=0;if(k==='q')byId('oMon').value=OF.mon;drawOff();setHead();
 }
 function setWkBtn(){
   const b=byId('oWk'),w=OF.cw;
@@ -2306,9 +2308,13 @@ function layoutSticky(){
 }
 function gotoWeek(){
   const w=OF.cw;if(w<1)return;
-  {const tr0=OF.data.rows.filter(x=>(x.t==='L'||x.t==='H')&&x.wk>=w)[0];
-   const m0=tr0?tr0.mon:'';
-   if(OF.q||OF.onlyWk||(OF.mon&&OF.mon!==m0)){OF.mon=OF.mon?m0:'';OF.q='';OF.onlyWk=0;byId('oMon').value=OF.mon;byId('oQ').value='';drawOff()}}
+  const hasWk=!!byId('oMon').querySelector('option[value="__wk"]');
+  if(hasWk&&(OF.q||OF.onlyWk!==w)){OF.mon='';OF.q='';OF.onlyWk=w;byId('oMon').value='__wk';byId('oQ').value='';drawOff();setHead()}
+  else if(!hasWk){
+    const tr0=OF.data.rows.filter(x=>(x.t==='L'||x.t==='H')&&x.wk>=w)[0];
+    const m0=tr0?tr0.mon:'';
+    if(OF.q||OF.onlyWk||(OF.mon&&OF.mon!==m0)){OF.mon=OF.mon?m0:'';OF.q='';OF.onlyWk=0;byId('oMon').value=OF.mon;byId('oQ').value='';drawOff()}
+  }
   const rows=[].slice.call(byId('otb').querySelectorAll('tr.l'));
   const tr=rows.filter(r=>+r.dataset.wk>=w)[0]||rows[rows.length-1];
   if(!tr)return;
@@ -2505,7 +2511,7 @@ function openPv(){
 function pvClose(){
   pvCloseSet();closeCalendarPopup();
   byId('prevModal').style.display='none';document.body.classList.remove('pv-on');document.body.style.overflow='';
-  if(pvKeep){OF.mon=pvKeep.mon;OF.q=pvKeep.q;OF.onlyWk=pvKeep.onlyWk;byId('oMon').value=OF.mon;byId('oQ').value=OF.q;pvKeep=null;drawOff();setHead()}
+  if(pvKeep){OF.mon=pvKeep.mon;OF.q=pvKeep.q;OF.onlyWk=pvKeep.onlyWk;byId('oMon').value=(OF.onlyWk&&OF.onlyWk===OF.cw&&!OF.mon)?'__wk':OF.mon;byId('oQ').value=OF.q;pvKeep=null;drawOff();setHead()}
   setPage();
 }
 function pvToggleSet(){byId('pvSet').classList.toggle('show');pvSetUi()}
