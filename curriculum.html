@@ -126,6 +126,7 @@ tr.done td{opacity:.55}tr.done td.l input{text-decoration:line-through}
   .otbl th,.otbl td,.otbl tr.mon td,.otbl tr.ch td{position:static!important;color:#000!important;background:#fff!important;border:1px solid #444!important;padding:2px 4px!important;box-shadow:none!important;animation:none!important}
   .otbl th{background:#eee!important;font-size:11.5px!important}
   .otbl tr.mon td{background:#dbe6f3!important;font-size:11.5px!important;font-weight:700}
+  .otbl tr.wkb{display:none}
   .otbl tr.wkb td{background:#f7f7f7!important;font-size:11px!important;font-weight:700;color:#000!important;padding:2px 8px!important;text-align:left}
   .otbl tr.ch td{background:#f1f1f1!important;font-size:12.5px!important}
   .otbl tr.ch td.t,.otbl tr.ch td.ctt{font-size:13px!important}
@@ -2264,7 +2265,7 @@ function curMonName(){
   const r=OF.data.rows.filter(x=>(x.t==='L'||x.t==='H')&&x.wk>=w)[0];
   return r&&OF.data.months.some(m=>m.name===r.mon)?r.mon:'';
 }
-function offRowsHtml(){
+function offRowsHtml(noWk){
   const D2=OF.data;if(!D2)return[];
   const q=nrm(OF.q),cw=OF.cw,tot=D2.total,out=[];
   let lastMon=null,lastCh=0,lastWk=-1,shown=0;
@@ -2282,7 +2283,7 @@ function offRowsHtml(){
       lastCh=r.ch;const c=D2.chaps[r.ch-1];
       out.push('<tr class="ch"><td class="n">'+c.n+'</td><td class="wk">'+c.w0+'-'+c.w1+'</td><td><span class="lnb">មេរៀនទី'+c.ch+'</span></td><td class="ctt">'+esc(c.title)+'</td><td colspan="4" class="sum">'+c.h+' ម៉ោង ('+f2(c.h/tot*100)+'%) · ដល់ '+f2(c.end)+'%'+(c.pg?' · ទំព័រ '+esc(c.pg):'')+'</td></tr>');
     }
-    if(r.wk!==lastWk){lastWk=r.wk;out.push('<tr class="wkb'+(r.wk===cw?' cw':'')+'" data-wk="'+r.wk+'"><td colspan="8">សប្តាហ៍ទី '+r.wk+'<span class="wd">'+weekLabel(r.wk)+(r.wk===cw?' · ថ្ងៃនេះ':'')+'</span></td></tr>')}
+    if(!noWk&&r.wk!==lastWk){lastWk=r.wk;out.push('<tr class="wkb'+(r.wk===cw?' cw':'')+'" data-wk="'+r.wk+'"><td colspan="8">សប្តាហ៍ទី '+r.wk+'<span class="wd">'+weekLabel(r.wk)+(r.wk===cw?' · ថ្ងៃនេះ':'')+'</span></td></tr>')}
     shown++;
     if(r.t==='H'){out.push('<tr class="l hd'+(r.wk===cw?' cw':'')+'" data-wk="'+r.wk+'"><td class="n">'+r.n+'</td><td class="wk">'+r.wk+'</td><td>'+esc(r.no)+'</td><td class="t">'+esc(r.title)+'</td><td></td><td></td><td></td><td></td></tr>');return}
     out.push('<tr class="l'+(r.sub?' sub':'')+(r.wk===cw?' cw':'')+'" data-wk="'+r.wk+'"><td class="n">'+r.n+'</td><td class="wk">'+r.wk+'</td><td>'+esc(r.no)+'</td><td class="t">'+(r.sub?'<span class="arr">↳</span>':'')+esc(r.title)+(r.pill?'<span class="pill">'+esc(r.pill)+'</span>':'')+'</td><td>'+(r.h||'')+'</td><td class="mut">'+f2(r.pct)+'%</td><td>'+esc(r.pg)+'</td><td></td></tr>');
@@ -2524,7 +2525,7 @@ function pvStep(k,d){
 function pvReset(){PV.paper='A4';PV.orient='portrait';PV.margin=8;PV.font=100;pvSave();pvRender()}
 function pvBuild(){
   const d=pvDims(),fs=PV.font/100,mp=PV.margin*MMPX,W=d.w*MMPX,H=d.h*MMPX,innerW=W-2*mp;
-  const rows=offRowsHtml();
+  const rows=offRowsHtml(true);
   const ov=byId('offView'),colg=ov.querySelector('.otbl colgroup').outerHTML,thead=ov.querySelector('.otbl thead').outerHTML;
   const head='<div class="prh">'+byId('prTop').innerHTML+'</div>';
   const sign='<div class="prs">'+signHtml()+'</div>';
