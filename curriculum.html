@@ -2181,7 +2181,7 @@ const CURRIC={'4':{'ភាសាខ្មែរ':[
 "L|44|—|1||>ការធ្វើតេស្តបញ្ចប់ចុងឆ្នាំ@វាយតម្លៃ"
 ]}};
 const byId=id=>document.getElementById(id);
-const OF={lvl:'4',sub:'ភាសាខ្មែរ',mon:'',q:'',onlyWk:0,data:null,cw:0,maxWk:0};
+const OF={lvl:'4',sub:'ភាសាខ្មែរ',mon:'',upto:'',q:'',onlyWk:0,data:null,cw:0,maxWk:0};
 let TAB='off',mineInit=false;
 function toLat(s){return String(s==null?'':s).replace(/[០-៩]/g,d=>'០១២៣៤៥៦៧៨៩'.indexOf(d))}
 function nrm(s){return String(s||'').replace(/្ដ/g,'្ត').replace(/\s+/g,'').toLowerCase()}
@@ -2238,18 +2238,17 @@ function loadCur(){
   byId('oSub').innerHTML=subs.map(k=>'<option>'+esc(k)+'</option>').join('');byId('oSub').value=OF.sub;
   OF.data=buildCur(CURRIC[OF.lvl][OF.sub]);OF.maxWk=OF.data.maxWk;
   OF.mon='';
-  const hasWk=OF.cw>=1&&OF.data.rows.some(x=>(x.t==='L'||x.t==='H')&&x.wk===OF.cw);
-  byId('oMon').innerHTML=(hasWk?'<option value="__wk">សប្តាហ៍ទី '+OF.cw+' (ថ្ងៃនេះ)</option>':'')+'<option value="">គ្រប់ខែ</option>'+OF.data.months.map(m=>'<option value="'+esc(m.name)+'">ខែ'+esc(m.name)+'</option>').join('');
-  OF.onlyWk=0;OF.mon='';
-  if(hasWk){OF.onlyWk=OF.cw;byId('oMon').value='__wk'}else{OF.mon=curMonName();byId('oMon').value=OF.mon}
+  const cm=curMonName();
+  byId('oMon').innerHTML=(cm?'<option value="__upto">ដល់ខែ'+esc(cm)+' (បច្ចុប្បន្ន)</option>':'')+'<option value="">គ្រប់ខែ</option>'+OF.data.months.map(m=>'<option value="'+esc(m.name)+'">ខែ'+esc(m.name)+'</option>').join('');
+  OF.onlyWk=0;OF.mon='';OF.upto=cm;byId('oMon').value=cm?'__upto':'';
   setWkBtn();
 }
 function onOff(k){
   if(k==='lvl'){OF.lvl=byId('oLvl').value;loadCur();OF.q='';byId('oQ').value='';drawOff();setHead();return}
   else if(k==='sub'){OF.sub=byId('oSub').value;loadCur();OF.q='';byId('oQ').value='';drawOff();setHead();return}
-  else if(k==='mon'){const v=byId('oMon').value;if(v==='__wk'){OF.mon='';OF.onlyWk=OF.cw;drawOff();setHead();return}OF.mon=v}
+  else if(k==='mon'){const v=byId('oMon').value;if(v==='__upto'){OF.mon='';OF.upto=curMonName()}else{OF.mon=v;OF.upto=''}}
   else if(k==='q'){OF.q=byId('oQ').value}
-  OF.onlyWk=0;if(k==='q')byId('oMon').value=OF.mon;drawOff();setHead();
+  OF.onlyWk=0;drawOff();setHead();
 }
 function setWkBtn(){
   const b=byId('oWk'),w=OF.cw;
@@ -2270,10 +2269,12 @@ function curMonName(){
 function offRowsHtml(noWk){
   const D2=OF.data;if(!D2)return[];
   const q=nrm(OF.q),cw=OF.cw,tot=D2.total,out=[];
+  const mi=n=>D2.months.findIndex(m=>m.name===n);
   let lastMon=null,lastCh=0,lastWk=-1,shown=0;
   D2.rows.forEach(r=>{
     if(r.t!=='L'&&r.t!=='H')return;
     if(OF.mon&&r.mon!==OF.mon)return;
+    if(OF.upto&&!q&&mi(r.mon)>mi(OF.upto))return;
     if(OF.onlyWk&&r.wk!==OF.onlyWk)return;
     if(q&&r.key.indexOf(q)<0&&D2.chaps[r.ch-1].key.indexOf(q)<0)return;
     if(r.mon!==lastMon){
@@ -2308,12 +2309,14 @@ function layoutSticky(){
 }
 function gotoWeek(){
   const w=OF.cw;if(w<1)return;
-  const hasWk=!!byId('oMon').querySelector('option[value="__wk"]');
-  if(hasWk&&(OF.q||OF.onlyWk!==w)){OF.mon='';OF.q='';OF.onlyWk=w;byId('oMon').value='__wk';byId('oQ').value='';drawOff();setHead()}
-  else if(!hasWk){
-    const tr0=OF.data.rows.filter(x=>(x.t==='L'||x.t==='H')&&x.wk>=w)[0];
-    const m0=tr0?tr0.mon:'';
-    if(OF.q||OF.onlyWk||(OF.mon&&OF.mon!==m0)){OF.mon=OF.mon?m0:'';OF.q='';OF.onlyWk=0;byId('oMon').value=OF.mon;byId('oQ').value='';drawOff()}
+  const tr0=OF.data.rows.filter(x=>(x.t==='L'||x.t==='H')&&x.wk>=w)[0],m0=tr0?tr0.mon:'';
+  const hasUp=!!byId('oMon').querySelector('option[value="__upto"]');
+  if(OF.q||OF.onlyWk||(OF.mon&&OF.mon!==m0)){
+    OF.q='';OF.onlyWk=0;byId('oQ').value='';
+    if(hasUp){OF.mon='';OF.upto=curMonName()}
+    else if(OF.mon&&OF.mon!==m0){OF.mon=m0}
+    byId('oMon').value=OF.mon||(OF.upto?'__upto':'');
+    drawOff();setHead();
   }
   const rows=[].slice.call(byId('otb').querySelectorAll('tr.l'));
   const tr=rows.filter(r=>+r.dataset.wk>=w)[0]||rows[rows.length-1];
@@ -2339,12 +2342,15 @@ function setHead(){
 }
 function offPrint(mode){
   closePm();
-  const keep={mon:OF.mon,q:OF.q,onlyWk:OF.onlyWk};
-  if(mode==='all'){OF.mon='';OF.q='';OF.onlyWk=0}
-  else if(mode==='month'){if(!OF.mon){toast('⚠️ សូមជ្រើសខែជាមុន');return}OF.q='';OF.onlyWk=0}
+  const keep={mon:OF.mon,upto:OF.upto,q:OF.q,onlyWk:OF.onlyWk};
+  if(mode==='all'){OF.mon='';OF.upto='';OF.q='';OF.onlyWk=0}
+  else if(mode==='month'){
+    if(!OF.mon&&OF.upto)OF.mon=OF.upto;
+    if(!OF.mon){toast('⚠️ សូមជ្រើសខែជាមុន');return}
+    OF.upto='';OF.q='';OF.onlyWk=0}
   else{
     if(!OF.data.rows.some(r=>(r.t==='L'||r.t==='H')&&r.wk===OF.cw)){toast('⚠️ សប្តាហ៍នេះមិនមានមេរៀនទេ');return}
-    OF.mon='';OF.q='';OF.onlyWk=OF.cw;
+    OF.mon='';OF.upto='';OF.q='';OF.onlyWk=OF.cw;
   }
   pvKeep=keep;
   drawOff();setHead();buildFrame();
@@ -2511,7 +2517,7 @@ function openPv(){
 function pvClose(){
   pvCloseSet();closeCalendarPopup();
   byId('prevModal').style.display='none';document.body.classList.remove('pv-on');document.body.style.overflow='';
-  if(pvKeep){OF.mon=pvKeep.mon;OF.q=pvKeep.q;OF.onlyWk=pvKeep.onlyWk;byId('oMon').value=(OF.onlyWk&&OF.onlyWk===OF.cw&&!OF.mon)?'__wk':OF.mon;byId('oQ').value=OF.q;pvKeep=null;drawOff();setHead()}
+  if(pvKeep){OF.mon=pvKeep.mon;OF.upto=pvKeep.upto;OF.q=pvKeep.q;OF.onlyWk=pvKeep.onlyWk;byId('oMon').value=OF.mon||(OF.upto?'__upto':'');byId('oQ').value=OF.q;pvKeep=null;drawOff();setHead()}
   setPage();
 }
 function pvToggleSet(){byId('pvSet').classList.toggle('show');pvSetUi()}
