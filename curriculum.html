@@ -115,7 +115,9 @@ tr.done td{opacity:.55}tr.done td.l input{text-decoration:line-through}
   .tabs,.otools,.onote2,.onote,.pdrop{display:none!important}
   #offView{--s1:0px}
   .otw{border:0!important;box-shadow:none!important;overflow:visible!important;background:#fff!important}
-  .otbl{font-size:11px}
+  .otw,.otbl{width:100%!important}
+  body{padding:0!important}
+  .otbl{font-size:12px}
   .otbl th,.otbl td,.otbl tr.mon td,.otbl tr.ch td{position:static!important;color:#000!important;background:#fff!important;border:1px solid #444!important;padding:2px 4px!important;box-shadow:none!important;animation:none!important}
   .otbl th{background:#eee!important;font-size:11.5px!important}
   .otbl tr.mon td{background:#dbe6f3!important;font-size:11.5px!important;font-weight:700}
@@ -756,8 +758,12 @@ function offPrint(mode){
   window.addEventListener('afterprint',restore);
   setTimeout(()=>window.print(),80);
 }
+function setPage(){
+  let st=byId('pgStyle');if(!st){st=document.createElement('style');st.id='pgStyle';document.head.appendChild(st)}
+  st.textContent=TAB==='off'?'@page{size:A4 portrait;margin:8mm}':'@page{size:A4 landscape;margin:12mm}';
+}
 function showTab(t){
-  TAB=t;
+  TAB=t;setPage();
   byId('offView').style.display=t==='off'?'':'none';
   byId('mineView').style.display=t==='mine'?'':'none';
   byId('tabOff').classList.toggle('on',t==='off');
