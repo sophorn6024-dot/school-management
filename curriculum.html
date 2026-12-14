@@ -97,6 +97,9 @@ tr.done td{opacity:.55}tr.done td.l input{text-decoration:line-through}
 .otbl td.t{text-align:left;padding-left:20px;line-height:1.55}
 .otbl tr.sub td.t{padding-left:38px}
 .otbl tr.hd td.t{font-weight:800;padding-left:14px}
+.otbl tr.wkb td{background:var(--elev);text-align:left;font-weight:800;font-size:13px;padding:6px 14px;color:var(--muted);border-top:1px solid var(--border)}
+.otbl tr.wkb.cw td{background:var(--wkbg);color:var(--wkfg)}
+.otbl tr.wkb .wd{font-weight:600;opacity:.85;margin-left:6px}
 .otbl tr.hd td.wk,.otbl tr.hd td.n{opacity:.8}
 .otbl .arr{color:var(--muted);margin-right:8px;font-size:12px}
 .otbl .pill{float:right;margin-left:8px;background:rgba(127,127,127,.22);border-radius:999px;padding:1px 10px;font-size:11.5px;font-weight:700}
@@ -123,6 +126,7 @@ tr.done td{opacity:.55}tr.done td.l input{text-decoration:line-through}
   .otbl th,.otbl td,.otbl tr.mon td,.otbl tr.ch td{position:static!important;color:#000!important;background:#fff!important;border:1px solid #444!important;padding:2px 4px!important;box-shadow:none!important;animation:none!important}
   .otbl th{background:#eee!important;font-size:11.5px!important}
   .otbl tr.mon td{background:#dbe6f3!important;font-size:11.5px!important;font-weight:700}
+  .otbl tr.wkb td{background:#f7f7f7!important;font-size:11px!important;font-weight:700;color:#000!important;padding:2px 8px!important;text-align:left}
   .otbl tr.ch td{background:#f1f1f1!important;font-size:12.5px!important}
   .otbl tr.ch td.t,.otbl tr.ch td.ctt{font-size:13px!important}
   .otbl tr.ch td.sum{color:#000!important}
@@ -136,7 +140,7 @@ tr.done td{opacity:.55}tr.done td.l input{text-decoration:line-through}
 /* 🖨️ ក្បាល/ហត្ថលេខា ដូចរបាយការណ៍ស្រង់ពិន្ទុ */
 .f-moul{font-family:'Khmer OS Muol Light','Moul',cursive!important;font-weight:normal}
 .kit-stamp{display:flex;justify-content:center;margin-top:-10mm;position:relative;z-index:1;pointer-events:none}.kit-circle{position:relative;width:34mm;height:34mm;flex:none}.kit-circle img{position:absolute;max-width:none;max-height:none;height:auto}.kit-sig{max-height:100%;max-width:60%;object-fit:contain}
-.prf{display:none;color:#000}
+.prf{display:none!important;color:#000}
 .prh{text-align:center;margin-bottom:8px}
 .prh .mth-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-top:4px}
 .prh .mth-left{text-align:left;font-size:12px;line-height:1.75}
@@ -145,7 +149,7 @@ tr.done td{opacity:.55}tr.done td.l input{text-decoration:line-through}
 .prh .mth-yr{font-size:13px;line-height:1.6;color:#1e3a8a}
 .prs{display:flex;justify-content:space-between;align-items:flex-start;margin-top:20px;padding:0 20px;break-inside:avoid;page-break-inside:avoid}
 .prs .col{width:46%;font-size:12px;display:inline-flex;flex-direction:column;align-items:center;text-align:center;color:#1e3a8a}
-@media print{.prf{display:block}.printhead{display:none!important}}
+@media print{.prf{display:block!important}.prs.prf{display:flex!important}.printhead{display:none!important}}
     .cal-popup-backdrop { display: none; position: fixed; inset: 0; z-index: 2900; background: rgba(0,0,0,0.5); }
     .cal-popup-backdrop.show { display: block; }
     .khmer-cal-popup {
@@ -205,6 +209,8 @@ tr.done td{opacity:.55}tr.done td.l input{text-decoration:line-through}
 .pvsheet .otbl td.t{text-align:left;padding-left:12px;line-height:1.5}
 .pvsheet .otbl tr.sub td.t{padding-left:26px}
 .pvsheet .otbl tr.hd td.t{font-weight:800;padding-left:8px}
+.pvsheet .otbl tr.wkb td{background:#f7f7f7!important;text-align:left;font-weight:700;font-size:calc(11px*var(--fs,1));padding:2px 8px;color:#000}
+#pvMeasure .otbl tr.wkb td{text-align:left;font-weight:700;font-size:calc(11px*var(--fs,1));padding:2px 8px}
 .pvsheet .otbl td.n,.pvsheet .otbl td.mut,.pvsheet .otbl tr.cw td.wk{color:#000}
 .pvsheet .otbl tr.cw td{background:#fff!important}
 .pvsheet .otbl tr.mon td{position:static;background:#dbe6f3;text-align:left;font-weight:700;padding:4px 8px;font-size:calc(11.5px*var(--fs,1))}
@@ -2232,7 +2238,7 @@ function loadCur(){
   OF.data=buildCur(CURRIC[OF.lvl][OF.sub]);OF.maxWk=OF.data.maxWk;
   OF.mon='';
   byId('oMon').innerHTML='<option value="">គ្រប់ខែ</option>'+OF.data.months.map(m=>'<option value="'+esc(m.name)+'">ខែ'+esc(m.name)+'</option>').join('');
-  byId('oMon').value='';
+  OF.mon=curMonName();byId('oMon').value=OF.mon;
   setWkBtn();
 }
 function onOff(k){
@@ -2248,17 +2254,27 @@ function setWkBtn(){
   else if(w>OF.maxWk+1&&w>41){b.textContent='ឆ្នាំសិក្សាបានចប់';b.disabled=true}
   else{b.textContent='សប្តាហ៍ទី '+w+' · ថ្ងៃនេះ';b.disabled=false}
 }
+function weekLabel(w){
+  const st=yearStart(new Date()),a=new Date(st.y,10,st.day+(w-1)*7),b=new Date(st.y,10,st.day+(w-1)*7+5);
+  const k=n=>toKhmerNum(n);
+  return a.getMonth()===b.getMonth()?'ថ្ងៃទី'+k(a.getDate())+'–'+k(b.getDate())+' '+SD_MONTHS[a.getMonth()]:k(a.getDate())+' '+SD_MONTHS[a.getMonth()]+' – '+k(b.getDate())+' '+SD_MONTHS[b.getMonth()];
+}
+function curMonName(){
+  const w=OF.cw;if(!OF.data||w<1)return '';
+  const r=OF.data.rows.filter(x=>(x.t==='L'||x.t==='H')&&x.wk>=w)[0];
+  return r&&OF.data.months.some(m=>m.name===r.mon)?r.mon:'';
+}
 function offRowsHtml(){
   const D2=OF.data;if(!D2)return[];
   const q=nrm(OF.q),cw=OF.cw,tot=D2.total,out=[];
-  let lastMon=null,lastCh=0,shown=0;
+  let lastMon=null,lastCh=0,lastWk=-1,shown=0;
   D2.rows.forEach(r=>{
     if(r.t!=='L'&&r.t!=='H')return;
     if(OF.mon&&r.mon!==OF.mon)return;
     if(OF.onlyWk&&r.wk!==OF.onlyWk)return;
     if(q&&r.key.indexOf(q)<0&&D2.chaps[r.ch-1].key.indexOf(q)<0)return;
     if(r.mon!==lastMon){
-      lastMon=r.mon;
+      lastMon=r.mon;lastWk=-1;
       const m=D2.months.filter(x=>x.name===r.mon)[0];
       out.push('<tr class="mon"><td colspan="8"><span class="dot"></span><b>ខែ'+esc(m.name)+'</b> '+m.les+' មេរៀន · សប្តាហ៍ '+m.w0+'-'+m.w1+' · '+m.h+' ម៉ោង ('+f2(m.h/tot*100)+'%) · ដល់ '+f2(m.end)+'%</td></tr>');
     }
@@ -2266,6 +2282,7 @@ function offRowsHtml(){
       lastCh=r.ch;const c=D2.chaps[r.ch-1];
       out.push('<tr class="ch"><td class="n">'+c.n+'</td><td class="wk">'+c.w0+'-'+c.w1+'</td><td><span class="lnb">មេរៀនទី'+c.ch+'</span></td><td class="ctt">'+esc(c.title)+'</td><td colspan="4" class="sum">'+c.h+' ម៉ោង ('+f2(c.h/tot*100)+'%) · ដល់ '+f2(c.end)+'%'+(c.pg?' · ទំព័រ '+esc(c.pg):'')+'</td></tr>');
     }
+    if(r.wk!==lastWk){lastWk=r.wk;out.push('<tr class="wkb'+(r.wk===cw?' cw':'')+'" data-wk="'+r.wk+'"><td colspan="8">សប្តាហ៍ទី '+r.wk+'<span class="wd">'+weekLabel(r.wk)+(r.wk===cw?' · ថ្ងៃនេះ':'')+'</span></td></tr>')}
     shown++;
     if(r.t==='H'){out.push('<tr class="l hd'+(r.wk===cw?' cw':'')+'" data-wk="'+r.wk+'"><td class="n">'+r.n+'</td><td class="wk">'+r.wk+'</td><td>'+esc(r.no)+'</td><td class="t">'+esc(r.title)+'</td><td></td><td></td><td></td><td></td></tr>');return}
     out.push('<tr class="l'+(r.sub?' sub':'')+(r.wk===cw?' cw':'')+'" data-wk="'+r.wk+'"><td class="n">'+r.n+'</td><td class="wk">'+r.wk+'</td><td>'+esc(r.no)+'</td><td class="t">'+(r.sub?'<span class="arr">↳</span>':'')+esc(r.title)+(r.pill?'<span class="pill">'+esc(r.pill)+'</span>':'')+'</td><td>'+(r.h||'')+'</td><td class="mut">'+f2(r.pct)+'%</td><td>'+esc(r.pg)+'</td><td></td></tr>');
@@ -2288,7 +2305,9 @@ function layoutSticky(){
 }
 function gotoWeek(){
   const w=OF.cw;if(w<1)return;
-  if(OF.mon||OF.q||OF.onlyWk){OF.mon='';OF.q='';OF.onlyWk=0;byId('oMon').value='';byId('oQ').value='';drawOff()}
+  {const tr0=OF.data.rows.filter(x=>(x.t==='L'||x.t==='H')&&x.wk>=w)[0];
+   const m0=tr0?tr0.mon:'';
+   if(OF.q||OF.onlyWk||(OF.mon&&OF.mon!==m0)){OF.mon=OF.mon?m0:'';OF.q='';OF.onlyWk=0;byId('oMon').value=OF.mon;byId('oQ').value='';drawOff()}}
   const rows=[].slice.call(byId('otb').querySelectorAll('tr.l'));
   const tr=rows.filter(r=>+r.dataset.wk>=w)[0]||rows[rows.length-1];
   if(!tr)return;
@@ -2517,14 +2536,11 @@ function pvBuild(){
   const sH=host.querySelector('.prs').offsetHeight+24;
   host.innerHTML='';
   const avail=H-2*mp-4;
-  const cls=rows.map(r=>/^<tr class="mon/.test(r)?'m':/^<tr class="ch/.test(r)?'c':'l');
+  const cls=rows.map(r=>/^<tr class="(mon|ch|wkb)/.test(r)?'b':'l');
   const chunks=[];let cur=[],used=hH+tH;
   for(let i=0;i<rows.length;i++){
     let need=trs[i];
-    if(cls[i]==='m'||cls[i]==='c'){ // កុំឱ្យក្បាលខែ/មេរៀនធំនៅតែឯងចុងសន្លឹក
-      let j=i+1;if(cls[i]==='m'&&cls[j]==='c'){need+=trs[j];j++}
-      if(j<rows.length)need+=trs[j];
-    }
+    if(cls[i]==='b'){let j=i+1;while(j<rows.length&&cls[j]==='b'){need+=trs[j];j++}if(j<rows.length)need+=trs[j]}
     if(cur.length&&used+need>avail){chunks.push(cur);cur=[];used=0}
     cur.push(rows[i]);used+=trs[i];
   }
