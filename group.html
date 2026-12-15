@@ -344,6 +344,9 @@ async function stRows(grades){
     .rg-row:last-child { border-bottom:0; }
     .rg-name { font-weight:700; font-size:12.5px; color:var(--text-main); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .rg-name b { color:#7c3aed; margin-right:4px; }
+    /* 🖼️ រូបកុមារតូច ក្នុងឈ្មោះ (ក្នុង .rg-name ដូច្នេះមិនប៉ះពាល់ជួរឈរតារាង · មិនចេញពេលបោះពុម្ព) */
+    .rg-ava { width:26px; height:26px; border-radius:50%; object-fit:cover; vertical-align:middle; margin-right:6px; background:var(--surface-elevated); border:1px solid var(--border); }
+    @media print { .rg-ava { display:none !important; } }
     .rg-sel, .rg-row .as-wrap { width:100%; min-width:0; }
     .rg-sel, .rg-row .as-btn { height:36px; border-radius:10px; border:1.5px solid var(--border); background:var(--surface); color:var(--text-main); font-size:12.5px; padding:0 6px; gap:4px; }
     .rg-empty { text-align:center; color:var(--text-muted); font-size:13px; padding:14px 0; }
@@ -1783,6 +1786,7 @@ async function loadKit(done){
       c.querySelectorAll('select').forEach(x => { if (x._asPop) x._asPop.remove(); });
       c.innerHTML = '';
       const mobile = window.innerWidth <= 768, n = groups.length;
+    const photoOf = new Map(students.map(x => [String(x.id), x.photoUrl]));
       const dayOpts = sel => groups.map((_, k) => '<option value="' + k + '"' + (k === sel ? ' selected' : '') + '>' + escapeHtml(dayShort(k)) + '</option>').join('');
       groups.forEach((group, index) => {
         const isF = s => String(s.sex || '').includes('ស្រី'), isM = s => String(s.sex || '').includes('ប្រុស');
@@ -1793,7 +1797,7 @@ async function loadKit(done){
         let rows = '';
         group.forEach((s, i) => {
           const role = i === 0 ? 'L' : i === 1 ? 'S' : 'M';
-          rows += '<div class="rg-row"><span class="rg-name" title="' + escapeHtml(s.name) + '"><b>' + (i + 1) + '.</b>' + escapeHtml(s.name) + '</span>' +
+          rows += '<div class="rg-row"><span class="rg-name" title="' + escapeHtml(s.name) + '"><b>' + (i + 1) + '.</b>' + '<img class="rg-ava" loading="lazy" decoding="async" alt="" src="' + escapeHtml(photoOf.get(String(s.id)) || DEFAULT_AVATAR) + '" onerror="this.onerror=null;this.src=DEFAULT_AVATAR">' + escapeHtml(s.name) + '</span>' +
             '<select class="rg-sel" onchange="setRole(' + index + ',' + i + ',this.value)">' +
             '<option value="L"' + (role === 'L' ? ' selected' : '') + '>ប្រធាន</option>' +
             '<option value="S"' + (role === 'S' ? ' selected' : '') + '>អនុប្រធាន</option>' +
