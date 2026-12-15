@@ -2208,7 +2208,7 @@ const RES_COLS=[
 /* 🌿 ពិន្ទុការរស់នៅ (ប្រចាំខែ)៖ សីលធម៌ · សុខភាព · ពលកម្ម */
 const LIFE_COLS=[{key:'life_moral',label:'សីលធម៌'},{key:'life_health',label:'សុខភាព'},{key:'life_labor',label:'ពលកម្ម'}];
 const LIFE_OPTS=['ល្អណាស់','ល្អ','ល្អបង្គួរ','មធ្យម','ខ្សោយ'];
-function showLife(){return scoreType==='monthly'}
+function showLife(){return scoreType==='monthly'||scoreType==='semester'}
 function updateLifeCount(){
   const el=document.getElementById('lifeCount');if(!el)return;
   const n=displayedStudents.filter(s=>LIFE_COLS.every(c=>(savedScoresData[s.id]||{})[c.key])).length;
@@ -2647,7 +2647,7 @@ function renderTable(){
       let lifeH='';
       if(showLife())LIFE_COLS.forEach(c=>{
         const v=sc[c.key]||'';
-        lifeH+=`<td class="sc-td life-td"><select class="life-sel" data-sid="${s.id}" data-key="${c.key}" ${isLocked?'disabled':''} onchange="syncLife('${s.id}','${c.key}',this.value)"><option value="" label="—">មិនទាន់វាយតម្លៃ</option>${LIFE_OPTS.map(o=>`<option value="${o}"${o===v?' selected':''}>${o}</option>`).join('')}</select></td>`;
+        lifeH+=`<td class="sc-td life-td"><select class="life-sel" data-sid="${s.id}" data-key="${c.key}" ${isLocked?'disabled':''} onchange="syncLife('${s.id}','${c.key}',this.value)"><option value="" label=" ">មិនទាន់វាយតម្លៃ</option>${LIFE_OPTS.map(o=>`<option value="${o}"${o===v?' selected':''}>${o}</option>`).join('')}</select></td>`;
       });
       h+=`<td class="col-res-tot" id="rt-${s.id}">${tot>0?tot.toFixed(2):'—'}</td>`;
       h+=`<td class="col-res-avg" id="ra-${s.id}">${avg>0?avg.toFixed(2):'—'}</td>`;
