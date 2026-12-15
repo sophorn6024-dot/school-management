@@ -1879,6 +1879,7 @@ body.is-locked .score-box{opacity:1}
       <button class="pill-btn vt-date" onclick="openKhmerCalendar('teacher')" title="ថ្ងៃខែហត្ថលេខា គ្រូ"><i class="fa-regular fa-calendar-days" style="color:var(--primary);"></i> <span>គ្រូ</span><span class="dbadge" id="teacherDateBadge"></span></button>
       <button class="pill-btn vt-date" onclick="openKhmerCalendar('principal')" title="ថ្ងៃខែហត្ថលេខា នាយក"><i class="fa-regular fa-calendar-days" style="color:#f59e0b;"></i> <span>នាយក</span><span class="dbadge" id="principalDateBadge"></span></button>
       <button class="pill-btn" id="btnSplit" style="display:none;background:#0ea5e9;color:#fff;" onclick="toggleReportSplit()" title="បំបែកជា ២ ផ្នែក A4 បញ្ឈរ">✂️ <span class="lbl">បំបែក ២ ផ្នែក</span></button>
+      <button class="pill-btn" id="btnLife" style="display:none;background:#0f766e;color:#fff;" onclick="toggleRptLife()" title="បង្ហាញ/លាក់ ពិន្ទុការរស់នៅ ក្នុងរបាយការណ៍">🌿 <span class="lbl">ពិន្ទុការរស់នៅ</span></button>
       <button class="pill-btn" style="background:var(--primary);color:#fff;" onclick="downloadScorePDF()" title="ទាញយក PDF">📄 <span class="lbl">ទាញយក PDF</span></button>
       <button class="pill-btn" style="background:#16a34a;color:#fff;" onclick="exportToExcel()" title="Excel">📥 <span class="lbl">Excel</span></button>
       <button class="pill-btn" style="background:#7c3aed;color:#fff;" onclick="printScoreReport()" title="បោះពុម្ព">🖨️ <span class="lbl">បោះពុម្ព</span></button>
@@ -2647,7 +2648,7 @@ function renderTable(){
       let lifeH='';
       if(showLife())LIFE_COLS.forEach(c=>{
         const v=sc[c.key]||'';
-        lifeH+=`<td class="sc-td life-td"><select class="life-sel" data-sid="${s.id}" data-key="${c.key}" ${isLocked?'disabled':''} onchange="syncLife('${s.id}','${c.key}',this.value)"><option value="" label=" ">មិនទាន់វាយតម្លៃ</option>${LIFE_OPTS.map(o=>`<option value="${o}"${o===v?' selected':''}>${o}</option>`).join('')}</select></td>`;
+        lifeH+=`<td class="sc-td life-td"><select class="life-sel" data-sid="${s.id}" data-key="${c.key}" ${isLocked?'disabled':''} onchange="syncLife('${s.id}','${c.key}',this.value)"><option value="" label="—">មិនទាន់វាយតម្លៃ</option>${LIFE_OPTS.map(o=>`<option value="${o}"${o===v?' selected':''}>${o}</option>`).join('')}</select></td>`;
       });
       h+=`<td class="col-res-tot" id="rt-${s.id}">${tot>0?tot.toFixed(2):'—'}</td>`;
       h+=`<td class="col-res-avg" id="ra-${s.id}">${avg>0?avg.toFixed(2):'—'}</td>`;
@@ -3364,7 +3365,9 @@ function scoreStatsHtml(period){
    +'<div class="sx-fail">❌ សិស្សធ្លាក់មធ្យមភាគចំនួន <b>'+kh(fail.length)+'</b> នាក់ ក្នុងនោះសិស្សស្រី <b>'+kh(ff)+'</b> នាក់ ត្រូវនឹង <b>'+pct(fail.length)+'</b></div></div></div>';
 }
 
+function rptLifeOn(){return !!window.RPT_LIFE&&showLife()&&!window.RPT_ANNUAL}
 function renderScorePrintReport(){
+  const lifeOn=rptLifeOn();
   const cls=document.getElementById('classSelect').value||cleanGrade(USER_CLASS);
   const period=getSelectedPeriod();
   const grps=groups();
@@ -3380,13 +3383,13 @@ function renderScorePrintReport(){
     if(g.cols.length>1)theadHtml+=`<th class="th-rpt-group" colspan="${g.cols.length}">${g.label}</th>`;
     else theadHtml+=`<th class="th-rpt-group" rowspan="2" style="width:28px;"><div class="th-rpt-vert-box"><span class="th-rpt-vert">${g.cols[0].label}</span></div></th>`;
   });
-  theadHtml+=`<th class="th-rpt-group" colspan="5">${scoreType==='semester'?'លទ្ធផលឆមាស':'លទ្ធផល'}</th><th class="th-rpt-group" colspan="3">អវត្តមាន</th></tr><tr>`;
+  theadHtml+=`<th class="th-rpt-group" colspan="5">${scoreType==='semester'?'លទ្ធផលឆមាស':'លទ្ធផល'}</th><th class="th-rpt-group" colspan="3">អវត្តមាន</th>${lifeOn?'<th class="th-rpt-group" colspan="3">ពិន្ទុការរស់នៅ</th>':''}</tr><tr>`;
   grps.forEach(g=>{
     if(g.cols.length>1)g.cols.forEach(c=>{
       theadHtml+=`<th style="width:28px;"><div class="th-rpt-vert-box"><span class="th-rpt-vert">${c.label}</span></div></th>`;
     });
   });
-  theadHtml+='<th style="width:38px;">ពិ.ស</th><th style="width:38px;">មធ្យម</th><th style="width:38px;">ចំ.ថ្នាក់</th><th style="width:42px;">និទ្ទេស</th><th style="width:40px;">លទ្ធផល</th>'+['ច្បាប់','គ្មានច្បាប់','សរុប'].map(t=>'<th style="width:26px;"><div class="th-rpt-vert-box"><span class="th-rpt-vert">'+t+'</span></div></th>').join('')+'</tr>';
+  theadHtml+='<th style="width:38px;">ពិ.ស</th><th style="width:38px;">មធ្យម</th><th style="width:38px;">ចំ.ថ្នាក់</th><th style="width:42px;">និទ្ទេស</th><th style="width:40px;">លទ្ធផល</th>'+['ច្បាប់','គ្មានច្បាប់','សរុប'].map(t=>'<th style="width:26px;"><div class="th-rpt-vert-box"><span class="th-rpt-vert">'+t+'</span></div></th>').join('')+(lifeOn?LIFE_COLS.map(c=>'<th style="width:36px;font-size:9.5px;white-space:nowrap;">'+c.label+'</th>').join(''):'')+'</tr>';
 
   let rowsHtml='';
   displayedStudents.forEach((s,idx)=>{
@@ -3409,6 +3412,7 @@ function renderScorePrintReport(){
       <td style="color:#b91c1c;font-weight:bold;">${studentAbsPerm[s.id]||''}</td>
       <td style="color:#b91c1c;font-weight:bold;">${studentAbsUnperm[s.id]||''}</td>
       <td style="color:#b91c1c;font-weight:bold;">${studentAbsenceData[s.id]||''}</td>
+      ${lifeOn?LIFE_COLS.map(c=>`<td style="font-size:9px;font-weight:600;color:#0f766e;white-space:nowrap;padding:0 1px;">${sc[c.key]||'—'}</td>`).join(''):''}
     </tr>`;
   });
 
@@ -3426,7 +3430,7 @@ function renderScorePrintReport(){
         <div class="mth-right"></div>
       </div>
     </div>
-    <table class="print-report-table" data-leadw="7,n,9" data-tailw="10,10,10,11,10.5,7,7.5,7">
+    <table class="print-report-table" data-leadw="7,n,9" data-tailw="10,10,10,11,10.5,7,7.5,7${lifeOn?',14,14,14':''}">
       <thead>${theadHtml}</thead>
       <tbody>${rowsHtml}</tbody>
     </table>
@@ -4440,6 +4444,16 @@ async function openAnnualScoreReport(){
 <script>
 /* ✂️ បំបែករបាយការណ៍ប្រចាំឆ្នាំ ជា ២ ផ្នែក (A4 បញ្ឈរ) */
 window.RPT_SPLIT=false;
+try{window.RPT_LIFE=localStorage.getItem('score_rpt_life')==='1'}catch(e){window.RPT_LIFE=false}
+function syncLifeBtn(){var b=document.getElementById('btnLife');if(!b)return;
+  var ok=showLife()&&!window.RPT_ANNUAL;b.style.display=ok?'':'none';
+  b.style.background=window.RPT_LIFE?'#0b5e57':'#0f766e';
+  var l=b.querySelector('.lbl');if(l)l.textContent=window.RPT_LIFE?'ពិន្ទុការរស់នៅ ✓':'ពិន្ទុការរស់នៅ'}
+function toggleRptLife(){
+  window.RPT_LIFE=!window.RPT_LIFE;
+  try{localStorage.setItem('score_rpt_life',window.RPT_LIFE?'1':'0')}catch(e){}
+  renderScorePrintReport();
+}
 function annSyncSplit(){var sp=document.getElementById('annSpacer'),bn=document.querySelector('#printableScorePaper .rpt-header-banner');
   if(sp&&bn){var cs=getComputedStyle(bn);sp.style.height=(bn.offsetHeight+(parseFloat(cs.marginBottom)||0)+(parseFloat(cs.marginTop)||0))+'px'}}
 function syncSplitBtn(){var b=document.getElementById('btnSplit');if(!b)return;if(!window.RPT_ANNUAL&&window.RPT_SPLIT){window.RPT_SPLIT=false;try{PS.orient=window.__prevOrient||'landscape';psChanged()}catch(e){}}b.style.display=window.RPT_ANNUAL?'':'none';
@@ -4451,7 +4465,7 @@ function toggleReportSplit(){
   renderScorePrintReport();
 }
 (function(){var f=window.renderScorePrintReport;if(typeof f!=='function')return;
-  window.renderScorePrintReport=function(){var r=f.apply(this,arguments);try{syncSplitBtn();annSyncSplit()}catch(e){}return r}})();
+  window.renderScorePrintReport=function(){var r=f.apply(this,arguments);try{syncSplitBtn();annSyncSplit();syncLifeBtn()}catch(e){}return r}})();
 </script>
 </body>
 </html>
