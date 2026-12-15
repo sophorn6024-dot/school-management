@@ -2339,6 +2339,7 @@ window.addEventListener('DOMContentLoaded',()=>{
   updateGradeLangUI();
   renderGradeMenuPopup();
   setupArrowKeys();
+  restoreScoreView();
 
   window.addEventListener('storage',(e)=>{
     if(e.key==='krou_subjects_updated'){showToast('🔄 មុខវិជ្ជាត្រូវបានផ្លាស់ប្តូរ! កំពុង Update តារាង...');loadStudents()}
@@ -2377,8 +2378,37 @@ function openScoreForm(type){
     showSel(semFilterSel,false);showSel(mSel,false);showSel(sExamSel,true);
   }
   loadClassList();
+  saveScoreView();
 }
+/* 💾 ចងចាំកន្លែងស្រង់ពិន្ទុ ពេល Refresh (ក្នុងផ្ទាំងដដែល) */
+const SCORE_VIEW_KEY='krou_score_view_v1';
+function saveScoreView(){
+  try{
+    if(document.getElementById('mainForm').style.display==='none'||!scoreType)return;
+    const g=id=>{const e=document.getElementById(id);return e?e.value:''};
+    sessionStorage.setItem(SCORE_VIEW_KEY,JSON.stringify({mode:scoreType,sem:g('semesterFilterSelect'),month:g('monthSelect'),exam:g('semesterExamSelect'),cls:g('classSelect')}));
+  }catch(e){}
+}
+function clearScoreView(){try{sessionStorage.removeItem(SCORE_VIEW_KEY)}catch(e){}}
+function restoreScoreView(){
+  let v=null;
+  try{v=JSON.parse(sessionStorage.getItem(SCORE_VIEW_KEY)||'null')}catch(e){}
+  if(!v||(v.mode!=='monthly'&&v.mode!=='semester'))return false;
+  try{
+    if(v.mode==='monthly'){
+      if(v.sem){document.getElementById('semesterFilterSelect').value=v.sem;updateMonthOptionsBySemester(v.sem,v.month)}
+    }else if(v.exam){document.getElementById('semesterExamSelect').value=v.exam}
+    window.__restoreCls=v.cls||'';
+    openScoreForm(v.mode);
+    return true;
+  }catch(e){return false}
+}
+document.addEventListener('change',function(e){
+  const id=e.target&&e.target.id;
+  if(id==='semesterFilterSelect'||id==='monthSelect'||id==='semesterExamSelect'||id==='classSelect')setTimeout(saveScoreView,0);
+},true);
 function goBackLanding(){
+  clearScoreView();
   closeGradeMenu();
   document.getElementById('mainForm').style.display='none';
   document.getElementById('landingPage').style.display='block';
@@ -2406,8 +2436,10 @@ async function loadClassList(){
     }else{
       document.getElementById('teacherClassBadge').style.display='none';
       document.getElementById('adminClassBox').style.display='inline-block';
-      sel.value=(cleanUserClass&&rawClasses.includes(cleanUserClass))?cleanUserClass:rawClasses[0];
+      sel.value=(window.__restoreCls&&rawClasses.includes(window.__restoreCls))?window.__restoreCls:((cleanUserClass&&rawClasses.includes(cleanUserClass))?cleanUserClass:rawClasses[0]);
     }
+    window.__restoreCls='';
+    saveScoreView();
     await loadStudents();
   }catch(err){
     sel.innerHTML='<option value="">កំហុសទាញយកថ្នាក់</option>';
