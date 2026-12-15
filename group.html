@@ -16,16 +16,26 @@
   <script>window.__kc=function(s){return String(s==null?'':s).replace(/[0-9]/g,function(d){return '០១២៣៤៥៦៧៨៩'[d]})};</script>
 <script id="stRowsJs">
 /* 🔒 អានសិស្សតាមមុខងារ staff_student_list (គ្រូឃើញតែថ្នាក់ខ្លួន ក្នុងសាលាខ្លួន · Admin ឃើញទាំងអស់) */
+/* ⚡ ទាញម្ដង រួចចងចាំ ៣ នាទី — ប្តូរថ្នាក់មិនបាច់ទាញសិស្សម្ដងទៀត */
+var ST_TTL=3*60*1000,ST_MEM=null,ST_WAIT=null,ST_KEY='krou_group_students_v1';
 async function stRows(grades){
   var u=null,pw='';try{u=JSON.parse(localStorage.getItem('krou_supabase_user')||'null');pw=localStorage.getItem('krou_pw')||''}catch(e){}
   if(!u||!u.username||!pw)return{data:null,error:{message:'សូមចូលប្រព័ន្ធឡើងវិញ'}};
-  var c=(typeof sb!=='undefined')?sb:SB;
-  var r=await c.rpc('staff_student_list',{p_u:u.username,p_p:pw});
+  var pick=function(rows){return grades&&grades.length?rows.filter(function(s){return grades.indexOf(s.grade)>-1}):rows};
+  var fresh=function(c){return c&&c.u===u.username&&Date.now()-c.t<ST_TTL};
+  if(!fresh(ST_MEM)){try{var saved=JSON.parse(sessionStorage.getItem(ST_KEY)||'null');if(fresh(saved))ST_MEM=saved}catch(e){}}
+  if(fresh(ST_MEM))return{data:pick(ST_MEM.rows),error:null};
+  if(!ST_WAIT){
+    var c=(typeof sb!=='undefined')?sb:SB;
+    ST_WAIT=Promise.resolve(c.rpc('staff_student_list',{p_u:u.username,p_p:pw})).finally(function(){ST_WAIT=null});
+  }
+  var r=await ST_WAIT;
   if(r.error)return{data:null,error:r.error};
-  if(r.data&&r.data.error){if(r.data.error==='auth'){try{localStorage.removeItem('krou_pw')}catch(e){}}return{data:null,error:{message:String(r.data.error)}}}
-  var rows=(r.data&&r.data.rows)||[];
-  if(grades&&grades.length)rows=rows.filter(function(s){return grades.indexOf(s.grade)>-1});
-  return{data:rows,error:null};
+  if(r.data&&r.data.error){if(r.data.error==='auth'){try{localStorage.removeItem('krou_pw');sessionStorage.removeItem(ST_KEY)}catch(e){}}return{data:null,error:{message:String(r.data.error)}}}
+  var rows=((r.data&&r.data.rows)||[]).map(function(s){return{id:s.id,student_id:s.student_id,student_name:s.student_name,gender:s.gender,photo_url:s.photo_url,grade:s.grade,dropout_semester:s.dropout_semester}});
+  ST_MEM={u:u.username,t:Date.now(),rows:rows};
+  try{sessionStorage.setItem(ST_KEY,JSON.stringify(ST_MEM))}catch(e){}
+  return{data:pick(rows),error:null};
 }
 </script>
 <script>(function(){try{if(window.parent&&window.parent!==window&&window.parent.supabase&&window.parent.supabase.createClient){window.supabase=window.parent.supabase;return}}catch(e){}document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>')})();</script>
@@ -876,6 +886,7 @@ async function loadKit(done){
       document.getElementById('partBtn').style.display = tab === 'spin' ? 'inline-flex' : 'none';
       closePopups();
       updateSubline();
+      try { setTimeout(() => window.__autoSelectScan && window.__autoSelectScan(), 0); } catch (e) {}
       if (tab === 'spin') setTimeout(redrawStage, 30);
     }
 
@@ -884,6 +895,13 @@ async function loadKit(done){
       document.getElementById('subLine').textContent = currentTab === 'spin'
         ? cls + 'ឈ្មោះ និងលទ្ធផលត្រូវចងចាំលើម៉ាស៊ីននេះ។ Ctrl + Enter = បង្វិល'
         : cls + 'កំណត់តួនាទីថ្នាក់ និងបែងចែកវេនសម្អាត។';
+    }
+
+    /* តម្រៀបថ្នាក់៖ មត្តេយ្យ → ១ → ២ → … ហើយក្នុងកម្រិតដូចគ្នា ក → ខ → គ */
+    function compareClass(a, b) {
+      const latin = v => String(v).replace(/[០-៩]/g, d => '០១២៣៤៥៦៧៨៩'.indexOf(d));
+      const level = v => /មត្តេយ្យ/.test(v) ? 0 : parseInt((latin(v).match(/\d+/) || [99])[0], 10);
+      return level(a) - level(b) || latin(a).localeCompare(latin(b), 'km', { numeric: true });
     }
 
     async function initClasses() {
@@ -911,19 +929,26 @@ async function loadKit(done){
       select.style.display = 'inline-block';
       try {
         const { data, error } = await stRows();
-        let classes = [];
-        if (!error && data) classes = [...new Set(data.map(d => cleanGrade(d.grade)).filter(Boolean))];
-        if (!classes.length) classes = ['១', '២', '៣', '៤(ក)', '៤(ខ)', '៥', '៦'];
+        if (error) throw error;
+        const classes = [...new Set((data || []).map(d => cleanGrade(d.grade)).filter(Boolean))].sort(compareClass);
+        if (!classes.length) { select.innerHTML = '<option value="">មិនទាន់មានថ្នាក់</option>'; gStatus('⚠️ មិនទាន់មានទិន្នន័យសិស្សទេ', '#f59e0b'); return; }
         select.innerHTML = classes.map(c => `<option value="${c}">ថ្នាក់ទី ${c}</option>`).join('');
         if (cleanCls && classes.includes(cleanCls)) select.value = cleanCls;
         onClassChange();
       } catch (err) {
         select.innerHTML = '<option value="">កំហុសទាញយកថ្នាក់</option>';
+        gStatus('❌ ' + err.message, '#ef4444');
       }
     }
 
     /* ───────── 5. LOAD CLASS (សិស្ស + តួនាទី) ───────── */
+    let loadSeq = 0, classReady = false;   // ការពារទិន្នន័យថ្នាក់ចាស់ជាន់ថ្នាក់ថ្មី
+    function notReady() { if (classReady) return false; uiToast('ទិន្នន័យថ្នាក់មិនទាន់ទាញរួច សូមរង់ចាំ ឬបើកទំព័រឡើងវិញ'); return true; }
     async function onClassChange() {
+      if (spinning) { const cs = document.getElementById('classSelect'); if (cs && curClass) cs.value = curClass; return; }
+      const seq = ++loadSeq; classReady = false;
+      pendingRemoval = null; document.getElementById('winnerModal')?.classList.remove('active');
+      try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
       const c = document.getElementById('classSelect').value || cleanGrade(USER_CLASS);
       curClass = cleanGrade(c);
       updateSubline();
@@ -937,8 +962,8 @@ async function loadKit(done){
       selStu = null;
       clearRoles();
 
+      students = [];
       if (!curClass) {
-        students = [];
         loadSt(); rebuild(); renderSpinUI(); updateRoleSummary();
         return;
       }
@@ -946,8 +971,14 @@ async function loadKit(done){
       gStatus('⏳ កំពុងទាញយកសិស្ស និងតួនាទី', '#0284c7');
 
       try {
-        let { data: stList, error: stErr } = await stRows();
-        if (stErr) throw stErr; stList=(stList||[]).slice().sort((a,b)=>String(a.student_name||'').localeCompare(String(b.student_name||''),'km'));
+        const cls = curClass;
+        const [stRes, grpRes] = await Promise.all([
+          stRows(),
+          sb.from('class_groups').select('*').eq('assigned_class', cls).maybeSingle()
+        ]);
+        if (seq !== loadSeq) return;
+        const { data: stList, error: stErr } = stRes;
+        if (stErr) throw stErr;
 
         students = (stList || [])
           .filter(s => cleanGrade(s.grade) === curClass)
@@ -970,7 +1001,8 @@ async function loadKit(done){
 
         // 👥 តួនាទី
         populateRoles();
-        const { data: grpData } = await sb.from('class_groups').select('*').eq('assigned_class', curClass).maybeSingle();
+        const { data: grpData, error: grpErr } = grpRes;
+        if (grpErr) throw grpErr;
         if (grpData) {
           if (grpData.president) document.getElementById('presidentSelect').value = studentKey(grpData.president);
           if (grpData.deputy1) document.getElementById('deputy1Select').value = studentKey(grpData.deputy1);
@@ -984,7 +1016,11 @@ async function loadKit(done){
             renderGroups(currentGroups);
           }
         }
-        gStatus('✅ បានទាញយកទិន្នន័យរួចរាល់', '#10b981');
+        classReady = true;
+        const ids = new Set(students.map(s => s.id));
+        const gone = currentGroups.flat().filter(s => s && s.id && !ids.has(String(s.id)));
+        if (gone.length) gStatus('⚠️ វេនដែលបានរក្សាទុកមានសិស្ស ' + gone.length + ' នាក់ លែងនៅក្នុងថ្នាក់ — សូមបែងចែកវេនឡើងវិញ', '#f59e0b');
+        else gStatus('✅ បានទាញយកទិន្នន័យរួចរាល់', '#10b981');
         /* បើកពីរបាយការណ៍ («វេនសម្អាត» → បើក) → បង្ហាញទំព័រមើលមុនបោះពុម្ពភ្លាម */
         if (OPEN_ROTA && !rotaOpened) {
           rotaOpened = true;
@@ -993,7 +1029,9 @@ async function loadKit(done){
           else { try { hideSoloSplash(); window.parent.postMessage({ type: 'VIEW_READY' }, '*'); } catch (e) {} gStatus('⚠️ ថ្នាក់នេះមិនទាន់មានវេនសម្អាតទេ — សូមចុច «បែងចែកក្រុមស្វ័យប្រវត្តិ» រួចចុច «រក្សាទុក»', '#f59e0b'); }
         }
       } catch (e) {
+        if (seq !== loadSeq) return;
         gStatus('❌ ' + e.message, '#ef4444');
+        if (OPEN_ROTA) { try { hideSoloSplash(); window.parent.postMessage({ type: 'VIEW_READY' }, '*'); } catch (_) {} }
         const nl = document.getElementById('nameList');
         if (nl) nl.innerHTML = `<div class="empty-note" style="color:#ef4444;">❌ មិនអាចទាញទិន្នន័យបាន៖ ${escapeHtml(e.message)}</div>`;
       }
@@ -1028,7 +1066,7 @@ async function loadKit(done){
       const pos = k => { const i = st.order.indexOf(k); return i === -1 ? 1e6 : i; };
       return list.map((e, i) => ({ e, i })).sort((a, b) => (pos(a.e.key) - pos(b.e.key)) || (a.i - b.i)).map(x => x.e);
     }
-    function rebuild() { entries = candidates().filter(e => !st.removed.includes(e.key)); }
+    function rebuild() { entries = candidates().filter(e => !st.removed.includes(e.key)); try { initRace(); } catch (e) {} }
 
     function colorOf(i, n) {
       const L = PALETTE.length;
@@ -1186,7 +1224,7 @@ async function loadKit(done){
 
     function setBusy(b) {
       spinning = b;
-      ['spinBtn', 'restartBtn', 'hubBtn', 'segSpin', 'segGroup'].forEach(id => { const el = document.getElementById(id); if (el) el.disabled = b; });
+      ['spinBtn', 'restartBtn', 'hubBtn', 'segSpin', 'segGroup', 'classSelect'].forEach(id => { const el = document.getElementById(id); if (el) el.disabled = b; });
       document.querySelectorAll('.mini').forEach(x => x.disabled = b);
     }
 
@@ -1331,7 +1369,7 @@ async function loadKit(done){
       let lastIdx = -1;
 
       function frame(t) {
-        const pr = Math.min((t - t0) / dur, 1);
+        const pr = Math.max(0, Math.min((t - t0) / dur, 1));
         const ease = 1 - Math.pow(1 - pr, 4);
         angle = start + (target - start) * ease;
         const idx = pointerIndex();
@@ -1591,7 +1629,8 @@ async function loadKit(done){
 
     function randomLeadership() {
       if (students.length < 3) { uiToast('ថ្នាក់នេះត្រូវមានសិស្សយ៉ាងតិច ៣ នាក់!'); return; }
-      const a = students.slice().sort(() => Math.random() - .5);
+      const a = students.slice();
+      for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
       document.getElementById('presidentSelect').value = studentKey(a[0]);
       document.getElementById('deputy1Select').value = studentKey(a[1]);
       document.getElementById('deputy2Select').value = studentKey(a[2]);
@@ -1616,6 +1655,7 @@ async function loadKit(done){
     }
 
     async function saveLeadership() {
+      if (notReady()) return;
       if (!curClass) { uiToast('សូមជ្រើសរើសថ្នាក់សិន!'); return; }
       const p = findStudent(document.getElementById('presidentSelect').value);
       const d1 = findStudent(document.getElementById('deputy1Select').value);
@@ -1676,6 +1716,7 @@ async function loadKit(done){
     }
 
     function generateGroups() {
+      if (notReady()) return;
       const m = document.getElementById('splitMode').value;
       const n = parseInt(document.getElementById('splitValue').value, 10);
       if (!curClass) { uiToast('សូមជ្រើសរើសថ្នាក់រៀន!'); return; }
@@ -1788,7 +1829,8 @@ async function loadKit(done){
       gStatus('➡️ បានប្តូរទៅ ' + (daysOfWeek[ng] || ('ក្រុមទី ' + (ng + 1))) + ' — កុំភ្លេចចុច "រក្សាទុក"!', '#0284c7');
     }
     async function saveRota() {
-      if (currentGroups.length) { await saveGroupsToSupabase(); rgDirty(false); }
+      if (notReady()) return;
+      if (currentGroups.length) { if (await saveGroupsToSupabase()) rgDirty(false); }
       else { await saveLeadership(); }
     }
 
@@ -1833,6 +1875,7 @@ async function loadKit(done){
       uiToast('✅ បានចម្លងតារាងវេនរួចរាល់');
     }
     async function deleteSavedGroups() {
+      if (notReady()) return;
       if (!curClass) return;
       if (!await uiConfirm('លុបកាលវិភាគវេនសម្អាតដែលបានរក្សាទុករបស់ថ្នាក់ទី ' + curClass + '? (តួនាទីថ្នាក់នៅដដែល)', { danger: true, okText: 'លុប', title: 'លុបកាលវិភាគវេន' })) return;
       gStatus('⏳ កំពុងលុប...', '#0284c7');
@@ -1857,6 +1900,7 @@ async function loadKit(done){
       });
     }
     async function deleteLeadership() {
+      if (notReady()) return;
       if (!curClass) { uiToast('សូមជ្រើសរើសថ្នាក់សិន!'); return; }
       if (!await uiConfirm('លុបតួនាទីប្រធាន និងអនុប្រធានទាំង ៣ របស់ថ្នាក់ទី ' + curClass + '? (វេនសម្អាតដែលបានរក្សាទុកនៅដដែល)', { danger: true, okText: 'លុបតួនាទី', title: 'លុបតួនាទីថ្នាក់' })) return;
       gStatus('⏳ កំពុងលុបតួនាទី...', '#0284c7');
@@ -1895,7 +1939,8 @@ async function loadKit(done){
         const { error } = await stRpc('staff_class_row_save', { p_table: 'class_groups', p_records: payload });
         if (error) throw error;
         gStatus('✅ បានរក្សាទុកកាលវិភាគវេនសម្អាត រួចរាល់!', '#10b981');
-      } catch (e) { gStatus('❌ ' + e.message, '#ef4444'); }
+        return true;
+      } catch (e) { gStatus('❌ ' + e.message, '#ef4444'); return false; }
     }
   </script>
 <!-- 🔤 AUTO-SELECT : ប្តូរ <select> ធម្មតា ទៅជាបញ្ជីជ្រើសរើស font Battambang (បញ្ជីរបស់ browser មិនប្រើ font ទំព័រ) -->
@@ -2002,7 +2047,7 @@ async function loadKit(done){
   document.addEventListener('click',function(e){if(!e.target.closest||!e.target.closest('.as-pop'))closeAll()});
   window.addEventListener('resize',closeAll);window.addEventListener('scroll',function(e){if(openPop&&!(e.target&&e.target.closest&&e.target.closest('.as-pop')))closeAll()},true);
   document.addEventListener('keydown',function(e){if(e.key==='Escape')closeAll()});
-  function boot(){scan();setInterval(scan,1200)}
+  function boot(){scan();setInterval(function(){if(!document.hidden)scan()},2500)}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
   /* __asHook: ទំព័រដែលមាន enhanceSelect ផ្ទាល់ខ្លួន → ដកកំណែស្វ័យប្រវត្តិចេញ កុំឱ្យមានប្រអប់ស្ទួន */
   function unwrapAs(sel){try{var w=sel._asWrap;if(w&&w.parentNode){var par=w.parentNode;par.insertBefore(sel,w);var ref=w;Array.prototype.slice.call(w.children).forEach(function(c){if(c===sel||c.classList.contains('as-btn'))return;par.insertBefore(c,w)});w.remove()}if(sel._asPop){sel._asPop.remove();var i=pops.indexOf(sel._asPop);if(i>-1)pops.splice(i,1)}
