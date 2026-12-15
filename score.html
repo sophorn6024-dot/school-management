@@ -207,7 +207,8 @@ input,select,button{font-family:'Khmer OS Battambang','Battambang',sans-serif}
 .modern-score-table td.sc-td{position:relative;width:var(--col-w);min-width:var(--col-w);max-width:var(--col-w)}
 .modern-score-table td.sc-td.lk::before{content:"\f023";font-family:"Font Awesome 6 Free";font-weight:900;position:absolute;top:50%;left:50%;margin-left:calc(var(--bw) / -2 + 5px);transform:translateY(-50%);font-size:8px;color:#dc2626;pointer-events:none;z-index:2}
 .modern-score-table td.sc-td.lk .score-box{padding-left:11px}
-body.is-locked .score-box{opacity:.85;cursor:not-allowed}
+body.is-locked .score-box{opacity:.85;cursor:pointer;pointer-events:none}
+body.is-locked td.sc-td{cursor:pointer}
 @media (max-width:700px){
 :root{--w1:30px;--w2:120px;--w2b:0px;--w3:40px;--col-w:48px;--res-w:64px;--bw:40px}
 .stk-2b{display:none!important}
@@ -2763,7 +2764,50 @@ function showToast(msg,isError){
   toast.classList.add('show');
   setTimeout(()=>toast.classList.remove('show'),3200);
 }
+/* ===== 🔒 ចាក់សោស្វ័យប្រវត្តិ ពេលគ្មានសកម្មភាព ២ នាទី + ចុចលើពិន្ទុដើម្បីដោះសោ ===== */
+const IDLE_LOCK_MS=120000,IDLE_WARN_MS=105000;
+let lastActivityTs=Date.now(),idleWarned=false,unlockAsking=false;
+function markActivity(){lastActivityTs=Date.now();idleWarned=false}
+['keydown','input','pointerdown','touchstart','wheel','mousemove'].forEach(ev=>document.addEventListener(ev,markActivity,{passive:true,capture:true}));
+window.addEventListener('scroll',markActivity,{passive:true,capture:true});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)idleCheck()});
+function scoreTableActive(){return !!document.querySelector('#tableArea .score-box')}
+async function autoLockNow(){
+  if(isLocked)return;
+  try{clearTimeout(autoSaveTimer);await autoSaveNow()}catch(e){}
+  try{const a=document.activeElement;if(a&&a.classList&&a.classList.contains('score-box'))a.blur()}catch(e){}
+  isLocked=true;
+  localStorage.setItem('krou_score_locked','true');
+  updateLockUI();renderTable();
+  krouDialog({icon:'🔒',tone:'warn',title:'ចាក់សោស្វ័យប្រវត្តិ',msg:'តារាងពិន្ទុត្រូវបានចាក់សោ ព្រោះគ្មានសកម្មភាព ២ នាទី។ ពិន្ទុត្រូវបានរក្សាទុករួចហើយ។ ចុចលើពិន្ទុណាមួយ ដើម្បីដោះសោ។',auto:7000});
+}
+function idleCheck(){
+  if(isLocked||!scoreTableActive())return;
+  const idle=Date.now()-lastActivityTs;
+  if(idle>=IDLE_LOCK_MS){autoLockNow();return}
+  if(idle>=IDLE_WARN_MS&&!idleWarned){idleWarned=true;showToast('⏳ នឹងចាក់សោស្វ័យប្រវត្តិក្នុង ១៥ វិនាទី (គ្មានសកម្មភាព)')}
+}
+setInterval(idleCheck,5000);
+/* ចុចលើក្រឡាពិន្ទុពេលចាក់សោ → សួរដោះសោ ហើយបើកក្រឡានោះ */
+document.addEventListener('click',async function(e){
+  if(!isLocked||unlockAsking)return;
+  const td=e.target&&e.target.closest?e.target.closest('td.sc-td'):null;
+  if(!td)return;
+  const inp=td.querySelector('.score-box');
+  if(!inp)return;
+  const sid=inp.dataset.sid,key=inp.dataset.key;
+  unlockAsking=true;
+  const ok=await krouDialog({icon:'🔓',tone:'warn',title:'តារាងកំពុងចាក់សោ',msg:'តើអ្នកចង់ដោះសោ ដើម្បីកែពិន្ទុទេ?',confirmText:'ដោះសោ',cancelText:'បោះបង់'});
+  unlockAsking=false;
+  if(!ok)return;
+  isLocked=false;
+  localStorage.setItem('krou_score_locked','false');
+  markActivity();updateLockUI();renderTable();
+  showToast('🔓 បានដោះសោ អាចកែពិន្ទុបាន');
+  setTimeout(()=>{try{const n=document.querySelector('.score-box[data-sid="'+sid+'"][data-key="'+key+'"]');if(n){n.focus();n.select&&n.select()}}catch(x){}},60);
+},true);
 function toggleLock(){
+  markActivity();
   isLocked=!isLocked;
   localStorage.setItem('krou_score_locked',isLocked?'true':'false');
   updateLockUI();
