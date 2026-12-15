@@ -209,6 +209,12 @@ input,select,button{font-family:'Khmer OS Battambang','Battambang',sans-serif}
 .modern-score-table td.sc-td.lk .score-box{padding-left:11px}
 body.is-locked .score-box{opacity:.85;cursor:pointer;pointer-events:none}
 body.is-locked td.sc-td{cursor:pointer}
+body.is-locked .life-sel{pointer-events:none;opacity:.85}
+.th-group-life{background:#ccfbf1;color:#0f766e}
+.th-sub-life{background:#e6fffb;color:#0f766e;border-bottom:2px solid var(--grid)}
+.life-td{min-width:78px}
+.life-sel{width:100%;min-width:74px;height:34px;border:1.5px solid var(--border);border-radius:10px;background:var(--surface-card,#fff);color:var(--text,#0f172a);font-family:inherit;font-size:12.5px;font-weight:600;padding:0 4px;cursor:pointer}
+[data-theme="dark"] .th-group-life,[data-theme="dark"] .th-sub-life{background:#0f3d3a;color:#99f6e4}
 @media (max-width:700px){
 :root{--w1:30px;--w2:120px;--w2b:0px;--w3:40px;--col-w:48px;--res-w:64px;--bw:40px}
 .stk-2b{display:none!important}
@@ -2195,6 +2201,16 @@ const RES_COLS=[
   {key:'_abs',label:'អវត្តមាន',cls:'col-res-abs'}
 ];
 
+/* 🌿 ពិន្ទុការរស់នៅ (ប្រចាំខែ)៖ សីលធម៌ · សុខភាព · ពលកម្ម */
+const LIFE_COLS=[{key:'life_moral',label:'សីលធម៌'},{key:'life_health',label:'សុខភាព'},{key:'life_labor',label:'ពលកម្ម'}];
+const LIFE_OPTS=['ល្អណាស់','ល្អ','ល្អបង្គួរ','មធ្យម','ខ្សោយ'];
+function showLife(){return scoreType==='monthly'}
+function syncLife(sid,key,val){
+  touchedSids[sid]=1;
+  if(!savedScoresData[sid])savedScoresData[sid]={};
+  if(!val)delete savedScoresData[sid][key];else savedScoresData[sid][key]=val;
+  scheduleAutoSave();
+}
 let dynamicMonthlyGroups=[];
 let dynamicSemesterGroups=[];
 let scoreType='monthly';
@@ -2571,10 +2587,12 @@ function renderTable(){
     if(g.cols.length>1)h+=`<th class="th-group-${g.grp}" colspan="${g.cols.length}" style="font-weight:700;">${g.label}</th>`;
     else h+=`<th class="th-group-${g.grp} th-vertical-cell" rowspan="2"><div class="th-vertical-wrap">${g.cols[0].label}</div></th>`;
   });
+  if(showLife())h+=`<th class="th-group-life" colspan="${LIFE_COLS.length}" style="font-weight:700;">ពិន្ទុការរស់នៅ</th>`;
   h+=`<th class="th-group-res" colspan="${RES_COLS.length}" style="font-weight:700;">${scoreType==='semester'?'លទ្ធផលឆមាស':'លទ្ធផល'}</th></tr><tr>`;
   grps.forEach(g=>{
     if(g.cols.length>1)g.cols.forEach(c=>{h+=`<th class="th-sub-${g.grp} th-vertical-cell"><div class="th-vertical-wrap">${c.label}</div></th>`});
   });
+  if(showLife())LIFE_COLS.forEach(c=>{h+=`<th class="th-sub-life th-vertical-cell"><div class="th-vertical-wrap">${c.label}</div></th>`});
   RES_COLS.forEach(c=>{h+=`<th class="th-sub-res th-vertical-cell ${c.cls}"><div class="th-vertical-wrap">${c.label}</div></th>`});
   h+='</tr>';
 
@@ -2583,11 +2601,12 @@ function renderTable(){
     const coefVal=Number(c.coef)>0?Number(c.coef):1;
     h+=`<td class="sc-td"><span class="coef-tag coef-zero" id="ac-${c.key}">×${coefVal}</span></td>`;
   });
+  if(showLife())h+=`<td colspan="${LIFE_COLS.length}"></td>`;
   h+=`<td class="col-res-tot" style="color:#0284c7;font-weight:bold;" id="totalCoefCount">0</td><td colspan="${RES_COLS.length-1}"></td></tr>`;
   h+='</thead><tbody>';
 
   if(!list.length){
-    h+=`<tr><td colspan="${(isMobile?2:4)+cols.length+RES_COLS.length}" style="padding:35px;color:var(--text-muted);">⚠️ មិនមានទិន្នន័យឡើយ</td></tr>`;
+    h+=`<tr><td colspan="${(isMobile?2:4)+cols.length+(showLife()?LIFE_COLS.length:0)+RES_COLS.length}" style="padding:35px;color:var(--text-muted);">⚠️ មិនមានទិន្នន័យឡើយ</td></tr>`;
   }else{
     list.forEach((s,idx)=>{
       const sc=savedScoresData[s.id]||{};
@@ -2616,6 +2635,10 @@ function renderTable(){
         h+=` oninput="cleanScore(this); syncScore('${s.id}', '${c.key}', this.value)" onblur="validateScore(this)"></td>`;
       });
 
+      if(showLife())LIFE_COLS.forEach(c=>{
+        const v=sc[c.key]||'';
+        h+=`<td class="sc-td life-td"><select class="life-sel" data-sid="${s.id}" data-key="${c.key}" ${isLocked?'disabled':''} onchange="syncLife('${s.id}','${c.key}',this.value)"><option value=""></option>${LIFE_OPTS.map(o=>`<option value="${o}"${o===v?' selected':''}>${o}</option>`).join('')}</select></td>`;
+      });
       h+=`<td class="col-res-tot" id="rt-${s.id}">${tot>0?tot.toFixed(2):'—'}</td>`;
       h+=`<td class="col-res-avg" id="ra-${s.id}">${avg>0?avg.toFixed(2):'—'}</td>`;
       h+=`<td class="col-res-rank" id="rr-${s.id}">${avg>0?(ranks[s.id]||''):'—'}</td>`;
@@ -2793,7 +2816,7 @@ document.addEventListener('click',async function(e){
   if(!isLocked||unlockAsking)return;
   const td=e.target&&e.target.closest?e.target.closest('td.sc-td'):null;
   if(!td)return;
-  const inp=td.querySelector('.score-box');
+  const inp=td.querySelector('.score-box,.life-sel');
   if(!inp)return;
   const sid=inp.dataset.sid,key=inp.dataset.key;
   unlockAsking=true;
@@ -2804,7 +2827,7 @@ document.addEventListener('click',async function(e){
   localStorage.setItem('krou_score_locked','false');
   markActivity();updateLockUI();renderTable();
   showToast('🔓 បានដោះសោ អាចកែពិន្ទុបាន');
-  setTimeout(()=>{try{const n=document.querySelector('.score-box[data-sid="'+sid+'"][data-key="'+key+'"]');if(n){n.focus();n.select&&n.select()}}catch(x){}},60);
+  setTimeout(()=>{try{const n=document.querySelector('[data-sid="'+sid+'"][data-key="'+key+'"]');if(n){n.focus();n.select&&n.select()}}catch(x){}},60);
 },true);
 function toggleLock(){
   markActivity();
@@ -2958,19 +2981,99 @@ function setupArrowKeys(){
   });
 }
 
-function downloadExcelTemplate(){
+/* ===== 📥 គំរូ Excel ស្រង់ពិន្ទុ៖ ក្បាល ២ ជួរ តាមមុខវិជ្ជាដែលបានកំណត់ + ពិន្ទុការរស់នៅ ===== */
+function schoolYearLabel(){const d=new Date(),y=d.getFullYear(),m=d.getMonth()+1;const a=m>=11?y:y-1;return a+'-'+(a+1)}
+function xlColName(n){let s='';while(n>0){const r=(n-1)%26;s=String.fromCharCode(65+r)+s;n=Math.floor((n-1)/26)}return s}
+function normHdr(v){return String(v==null?'':v).replace(/\(\s*\/\s*[\d.]+\s*\)/g,'').replace(/\s+/g,' ').trim()}
+function loadExcelJS(){
+  return new Promise((res,rej)=>{
+    if(window.ExcelJS)return res(window.ExcelJS);
+    const sc=document.createElement('script');
+    sc.src='https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
+    sc.onload=()=>window.ExcelJS?res(window.ExcelJS):rej(new Error('ExcelJS'));
+    sc.onerror=()=>rej(new Error('ExcelJS'));
+    document.head.appendChild(sc);
+  });
+}
+function saveBlobFile(blob,name){
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
+}
+async function downloadExcelTemplate(){
   const cls=document.getElementById('classSelect').value||cleanGrade(USER_CLASS);
   const period=getSelectedPeriod();
+  const monthly=scoreType==='monthly';
+  const grps=groups();
   const cols=allCols();
-  const header=['អត្តលេខ','គោត្តនាម នាម','ភេទ',...cols.map(c=>c.label)];
-  const rows=displayedStudents.map(s=>{
-    const sc=savedScoresData[s.id]||{};
-    return [s.id,s.name,s.sex,...cols.map(c=>sc[c.key]||'')];
+  const life=showLife();
+  const yr=schoolYearLabel();
+  const tag=monthly?('MONTHLY-'+(CAL_MONTH[period]||period)):('SEMESTER-'+(period==='ឆមាសទី២'?2:1));
+  const fname=`ពិន្ទុ_ថ្នាក់ទី${cls}_${tag}_${yr}.xlsx`;
+  const title=`សន្លឹកពិន្ទុ · ថ្នាក់ទី${cls} · ${monthly?'ខែ '+(CAL_MONTH[period]||period):period} · ${yr}`;
+  const lbl=c=>`${c.label} (/${c.maxScore||10})`;
+  const FIX=4,total=FIX+cols.length+(life?LIFE_COLS.length:0);
+  /* ជួរក្បាល */
+  const r2=['ល.រ','លេខសម្គាល់សិស្ស (កុំកែ)','ឈ្មោះសិស្ស','ភេទ'],r3=['','','',''];
+  const merges=[[1,1,1,total],[2,1,3,1],[2,2,3,2],[2,3,3,3],[2,4,3,4]];
+  let ci=FIX;
+  grps.forEach(g=>{
+    if(g.cols.length>1){r2.push(g.label);for(let i=1;i<g.cols.length;i++)r2.push('');merges.push([2,ci+1,2,ci+g.cols.length]);g.cols.forEach(c=>r3.push(lbl(c)))}
+    else{r2.push('');r3.push(lbl(g.cols[0]))}
+    ci+=g.cols.length;
   });
-  const ws=XLSX.utils.aoa_to_sheet([header,...rows]);
-  const wb=XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb,ws,'ពិន្ទុ');
-  XLSX.writeFile(wb,`គំរូពិន្ទុ_ថ្នាក់ទី${cls}_${period}.xlsx`);
+  if(life){r2.push('ពិន្ទុការរស់នៅ');LIFE_COLS.forEach((c,i)=>{if(i)r2.push('');r3.push(c.label)});merges.push([2,ci+1,2,ci+LIFE_COLS.length])}
+  const rows=displayedStudents.map((s,i)=>{
+    const sc=savedScoresData[s.id]||{};
+    const nv=k=>{const v=parseFloat(sc[k]);return isNaN(v)?'':v};
+    return [i+1,/^\d+$/.test(String(s.id))?Number(s.id):String(s.id),s.name,s.sex,...cols.map(c=>nv(c.key)),...(life?LIFE_COLS.map(c=>sc[c.key]||''):[])];
+  });
+  const meta=[['version',2],['class',String(cls)],['period',String(period)],['periodType',monthly?'MONTHLY':'SEMESTER'],['academicYear',yr],
+    ['columns',JSON.stringify(cols.map(c=>c.key).concat(life?LIFE_COLS.map(c=>c.key):[]))],['max',JSON.stringify(cols.map(c=>Number(c.maxScore)||10))]];
+  try{
+    const EJ=await loadExcelJS();
+    const wb=new EJ.Workbook();
+    const ws=wb.addWorksheet('ពិន្ទុ',{views:[{state:'frozen',xSplit:3,ySplit:3}]});
+    ws.addRow([title]);ws.addRow(r2);ws.addRow(r3);rows.forEach(r=>ws.addRow(r));
+    merges.forEach(m=>ws.mergeCells(m[0],m[1],m[2],m[3]));
+    const thin={style:'thin',color:{argb:'FFBFC5CE'}},bd={top:thin,left:thin,bottom:thin,right:thin};
+    ws.getRow(1).height=26;ws.getRow(2).height=22;ws.getRow(3).height=32;
+    ws.getCell(1,1).font={bold:true,size:14,color:{argb:'FF111827'}};ws.getCell(1,1).alignment={vertical:'middle',horizontal:'center'};
+    for(let c=1;c<=total;c++){
+      const isLife=life&&c>FIX+cols.length;
+      for(const r of [2,3]){
+        const cell=ws.getCell(r,c);
+        cell.font={bold:true,size:11,color:{argb:'FFFFFFFF'}};
+        cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:isLife?'FF0F766E':'FF1D4ED8'}};
+        cell.alignment={horizontal:'center',vertical:'middle',wrapText:true};cell.border=bd;
+      }
+    }
+    const w=[6.8,18.8,28.8,8.8];cols.forEach(c=>w.push(Math.max(14,lbl(c).length*1.5+4)));if(life)LIFE_COLS.forEach(()=>w.push(13));
+    w.forEach((x,i)=>ws.getColumn(i+1).width=x);
+    rows.forEach((_,ri)=>{
+      const r=ri+4;
+      for(let c=1;c<=total;c++){
+        const cell=ws.getCell(r,c);cell.border=bd;cell.alignment={horizontal:'center',vertical:'middle'};
+        if(c===2){cell.font={color:{argb:'FF6B7280'}};cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFF3F4F6'}}}
+        else if(c===3){cell.font={bold:true,color:{argb:'FF111827'}};cell.alignment={vertical:'middle'}}
+        else if(c>FIX&&c<=FIX+cols.length){cell.numFmt='0.00';
+          cell.dataValidation={type:'decimal',operator:'between',allowBlank:true,formulae:[0,Number(cols[c-FIX-1].maxScore)||10],showErrorMessage:true,errorTitle:'ពិន្ទុមិនត្រឹមត្រូវ',error:'សូមបញ្ចូលពិន្ទុពី 0 ដល់ '+(Number(cols[c-FIX-1].maxScore)||10)};}
+        else if(c>FIX+cols.length){
+          cell.dataValidation={type:'list',allowBlank:true,formulae:['"'+LIFE_OPTS.join(',')+'"'],showErrorMessage:true,errorTitle:'តម្លៃមិនត្រឹមត្រូវ',error:'សូមជ្រើសរើសពីបញ្ជី'};}
+      }
+    });
+    const mw=wb.addWorksheet('_meta');meta.forEach(m=>mw.addRow(m));mw.state='hidden';
+    const buf=await wb.xlsx.writeBuffer();
+    saveBlobFile(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),fname);
+  }catch(err){
+    /* បើទាញបណ្ណាល័យមិនបាន (គ្មានអ៊ីនធឺណិត) → ប្រើទម្រង់ធម្មតា (គ្មានពណ៌) */
+    const aoa=[[title],r2,r3,...rows];
+    const ws=XLSX.utils.aoa_to_sheet(aoa);
+    ws['!merges']=merges.map(m=>({s:{r:m[0]-1,c:m[1]-1},e:{r:m[2]-1,c:m[3]-1}}));
+    ws['!cols']=[{wch:6},{wch:18},{wch:28},{wch:8}].concat(Array(total-FIX).fill({wch:16}));
+    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'ពិន្ទុ');
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(meta),'_meta');
+    XLSX.writeFile(wb,fname);
+  }
 }
 function handleExcelUpload(input){
   const file=input.files[0];
@@ -2980,19 +3083,48 @@ function handleExcelUpload(input){
     try{
       const data=new Uint8Array(e.target.result);
       const workbook=XLSX.read(data,{type:'array'});
-      const json=XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]],{header:1});
+      const first=workbook.SheetNames.find(n=>n!=='_meta')||workbook.SheetNames[0];
+      const json=XLSX.utils.sheet_to_json(workbook.Sheets[first],{header:1,defval:''});
       const cols=allCols();
       let count=0;
-      for(let i=1;i<json.length;i++){
-        const r=json[i];
-        if(!r||!r[0])continue;
-        const sid=String(r[0]).trim();
-        if(!savedScoresData[sid])savedScoresData[sid]={};
-        cols.forEach((c,idx)=>{
-          const val=r[3+idx];
-          if(val!==undefined&&val!==null&&val!=='')savedScoresData[sid][c.key]=String(val);
-        });
-        count++;
+      const isNew=json[1]&&String(json[1][1]||'').indexOf('លេខសម្គាល់')===0;
+      if(isNew){
+        /* ទម្រង់ថ្មី៖ ផ្គូរផ្គងតាមឈ្មោះក្បាលជួរទី ៣ (មិនអាស្រ័យលំដាប់) */
+        const h3=(json[2]||[]).map(normHdr);
+        const mapCol=[];
+        cols.forEach(c=>{const i=h3.indexOf(normHdr(c.label));if(i>-1)mapCol.push({i:i,key:c.key,max:Number(c.maxScore)||10})});
+        const mapLife=[];
+        if(showLife())LIFE_COLS.forEach(c=>{const i=h3.lastIndexOf(c.label);if(i>-1)mapLife.push({i:i,key:c.key})});
+        if(!mapCol.length&&!mapLife.length)throw new Error('រកមិនឃើញជួរមុខវិជ្ជាត្រូវគ្នាទេ');
+        const known=new Set(displayedStudents.map(s=>String(s.id)));
+        for(let i=3;i<json.length;i++){
+          const r=json[i];
+          if(!r||r[1]===''||r[1]==null)continue;
+          const sid=String(r[1]).trim();
+          if(!known.has(sid))continue;
+          if(!savedScoresData[sid])savedScoresData[sid]={};
+          mapCol.forEach(m=>{
+            const raw=r[m.i];
+            if(raw===''||raw==null)return;
+            const v=parseFloat(String(raw).replace(',','.'));
+            if(!isNaN(v)&&v>=0&&v<=m.max)savedScoresData[sid][m.key]=String(v);
+          });
+          mapLife.forEach(m=>{const v=String(r[m.i]||'').trim();if(LIFE_OPTS.indexOf(v)>-1)savedScoresData[sid][m.key]=v});
+          touchedSids[sid]=1;count++;
+        }
+      }else{
+        /* ទម្រង់ចាស់៖ អត្តលេខ | ឈ្មោះ | ភេទ | ពិន្ទុតាមលំដាប់ */
+        for(let i=1;i<json.length;i++){
+          const r=json[i];
+          if(!r||!r[0])continue;
+          const sid=String(r[0]).trim();
+          if(!savedScoresData[sid])savedScoresData[sid]={};
+          cols.forEach((c,idx)=>{
+            const val=r[3+idx];
+            if(val!==undefined&&val!==null&&val!=='')savedScoresData[sid][c.key]=String(val);
+          });
+          count++;
+        }
       }
       renderTable();scheduleAutoSave();
       showToast(`🎉 បានបញ្ចូលពិន្ទុ ${count} នាក់ជោគជ័យ!`);
