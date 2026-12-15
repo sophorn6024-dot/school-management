@@ -3314,12 +3314,20 @@ exports.default = {
       var yr = selectedDate.getFullYear();
 
       try {
+        // 🔁 លុបជួរចាស់នៃថ្ងៃ+ថ្នាក់នេះជាមុន (បើមាន) ទើបរក្សាទុកថ្មី → កុំឱ្យ duplicate key
+        await stRpc('staff_holiday_write', { p_op: 'delete', p_data: {
+          year: yr, month: mName, day: selectedHolidayDay, assigned_class: cls } });
         const { error } = await stRpc('staff_holiday_write', { p_op: 'set', p_data: {
           year: yr, month: mName, day: selectedHolidayDay, reason: reason,
           assigned_class: cls                                   // 🌟
         } });
 
-        if (error) throw error;
+        if (error) {
+          if (/unique_holiday_per_day|duplicate key/i.test(String(error.message || error))) {
+            throw new Error('ថ្ងៃនេះមានថ្នាក់ផ្សេងកំណត់ឈប់រួចហើយ ហើយ database មិនទាន់អនុញ្ញាតឱ្យថ្នាក់ច្រើនឈប់ថ្ងៃតែមួយ។ សូមរត់ឯកសារ holiday_per_class.sql ក្នុង Supabase ជាមុនសិន។');
+          }
+          throw error;
+        }
 
         if (!monthlyHolidaysMap[mName]) monthlyHolidaysMap[mName] = [];
         monthlyHolidaysMap[mName] = monthlyHolidaysMap[mName].filter(h => h.day !== selectedHolidayDay);
@@ -4098,6 +4106,11 @@ exports.default = {
             
             <div class="f-moul" style="font-size:14.5px; margin-top:6px; margin-bottom:2px;">តារាងសរុបអវត្តមានប្រចាំឆ្នាំ</div>
             <div style="font-size:12px; font-weight:bold;">ឆ្នាំសិក្សា ២០២៦-២០២៧</div>
+          </div>
+
+          <div style="text-align:left; font-weight:bold; font-size:11px; margin-bottom:4px; line-height: 1.3;">
+            <div>${kitHasProf() ? schoolHeadLines(PROF).map(escapeHtml).join('</div><div>') : 'សាលាបឋមសិក្សាកំពង់ល្ពៅ'}</div>
+            <div>ថ្នាក់ទី ${__kc(currentClassName)}</div>
           </div>
 
           <table class="print-table" data-leadw="7,11,n,8" data-tail="4" data-remark="28">
