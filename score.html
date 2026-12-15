@@ -212,11 +212,12 @@ body.is-locked td.sc-td{cursor:pointer}
 body.is-locked .life-sel{pointer-events:none;opacity:.85}
 .th-group-life{background:#ccfbf1;color:#0f766e}
 .th-sub-life{background:#e6fffb;color:#0f766e;border-bottom:2px solid var(--grid)}
-.life-td{min-width:150px;padding:4px 6px}
+.modern-score-table td.sc-td.life-td,.modern-score-table th.th-sub-life{width:70px;min-width:70px;max-width:70px}
+.life-td{padding:3px 3px}
 .life-count{font-size:11.5px;font-weight:600;opacity:.8;margin-left:6px}
-.th-sub-life{min-width:150px;padding:10px 8px;font-size:15px;font-weight:700;vertical-align:bottom!important;text-align:center;border-left:1px solid #14776f}
-.th-group-life{border-left:2px solid #14776f;font-size:15px}
-.life-sel{width:100%;min-width:130px;height:40px;text-align:center;text-align-last:center;border:1.5px solid var(--border);border-radius:12px;background:var(--surface-card,#fff);color:var(--text,#0f172a);font-family:inherit;font-size:15px;font-weight:600;padding:0 6px;cursor:pointer}
+.th-sub-life{border-left:1px solid #14776f}
+.th-group-life{border-left:2px solid #14776f}
+.life-sel{width:100%;min-width:0;height:34px;text-align:center;text-align-last:center;border:1.5px solid var(--border);border-radius:10px;background:var(--surface-card,#fff);color:var(--text,#0f172a);font-family:inherit;font-size:12px;font-weight:600;padding:0;cursor:pointer}
 [data-theme="dark"] .th-group-life,[data-theme="dark"] .th-sub-life{background:#0f3d3a;color:#99f6e4}
 @media (max-width:700px){
 :root{--w1:30px;--w2:120px;--w2b:0px;--w3:40px;--col-w:48px;--res-w:64px;--bw:40px}
@@ -2602,7 +2603,7 @@ function renderTable(){
     if(g.cols.length>1)g.cols.forEach(c=>{h+=`<th class="th-sub-${g.grp} th-vertical-cell"><div class="th-vertical-wrap">${c.label}</div></th>`});
   });
   RES_COLS.forEach(c=>{h+=`<th class="th-sub-res th-vertical-cell ${c.cls}"><div class="th-vertical-wrap">${c.label}</div></th>`});
-  if(showLife())LIFE_COLS.forEach(c=>{h+=`<th class="th-sub-life">${c.label}</th>`});
+  if(showLife())LIFE_COLS.forEach(c=>{h+=`<th class="th-sub-life th-vertical-cell"><div class="th-vertical-wrap">${c.label}</div></th>`});
   h+='</tr>';
 
   h+=`<tr class="coef-row"><td colspan="${isMobile?2:4}" class="stk" style="left:0;text-align:right;padding-right:6px;font-weight:700;">មេគុណ</td>`;
