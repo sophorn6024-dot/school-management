@@ -212,8 +212,11 @@ body.is-locked td.sc-td{cursor:pointer}
 body.is-locked .life-sel{pointer-events:none;opacity:.85}
 .th-group-life{background:#ccfbf1;color:#0f766e}
 .th-sub-life{background:#e6fffb;color:#0f766e;border-bottom:2px solid var(--grid)}
-.life-td{min-width:78px}
-.life-sel{width:100%;min-width:74px;height:34px;border:1.5px solid var(--border);border-radius:10px;background:var(--surface-card,#fff);color:var(--text,#0f172a);font-family:inherit;font-size:12.5px;font-weight:600;padding:0 4px;cursor:pointer}
+.life-td{min-width:150px;padding:4px 6px}
+.life-count{font-size:11.5px;font-weight:600;opacity:.8;margin-left:6px}
+.th-sub-life{min-width:150px;padding:10px 8px;font-size:15px;font-weight:700;vertical-align:bottom!important;text-align:center;border-left:1px solid #14776f}
+.th-group-life{border-left:2px solid #14776f;font-size:15px}
+.life-sel{width:100%;min-width:130px;height:40px;text-align:center;text-align-last:center;border:1.5px solid var(--border);border-radius:12px;background:var(--surface-card,#fff);color:var(--text,#0f172a);font-family:inherit;font-size:15px;font-weight:600;padding:0 6px;cursor:pointer}
 [data-theme="dark"] .th-group-life,[data-theme="dark"] .th-sub-life{background:#0f3d3a;color:#99f6e4}
 @media (max-width:700px){
 :root{--w1:30px;--w2:120px;--w2b:0px;--w3:40px;--col-w:48px;--res-w:64px;--bw:40px}
@@ -2205,11 +2208,16 @@ const RES_COLS=[
 const LIFE_COLS=[{key:'life_moral',label:'សីលធម៌'},{key:'life_health',label:'សុខភាព'},{key:'life_labor',label:'ពលកម្ម'}];
 const LIFE_OPTS=['ល្អណាស់','ល្អ','ល្អបង្គួរ','មធ្យម','ខ្សោយ'];
 function showLife(){return scoreType==='monthly'}
+function updateLifeCount(){
+  const el=document.getElementById('lifeCount');if(!el)return;
+  const n=displayedStudents.filter(s=>LIFE_COLS.every(c=>(savedScoresData[s.id]||{})[c.key])).length;
+  el.textContent=n+'/'+displayedStudents.length;
+}
 function syncLife(sid,key,val){
   touchedSids[sid]=1;
   if(!savedScoresData[sid])savedScoresData[sid]={};
   if(!val)delete savedScoresData[sid][key];else savedScoresData[sid][key]=val;
-  scheduleAutoSave();
+  updateLifeCount();scheduleAutoSave();
 }
 let dynamicMonthlyGroups=[];
 let dynamicSemesterGroups=[];
@@ -2587,13 +2595,14 @@ function renderTable(){
     if(g.cols.length>1)h+=`<th class="th-group-${g.grp}" colspan="${g.cols.length}" style="font-weight:700;">${g.label}</th>`;
     else h+=`<th class="th-group-${g.grp} th-vertical-cell" rowspan="2"><div class="th-vertical-wrap">${g.cols[0].label}</div></th>`;
   });
-  if(showLife())h+=`<th class="th-group-life" colspan="${LIFE_COLS.length}" style="font-weight:700;">ពិន្ទុការរស់នៅ</th>`;
-  h+=`<th class="th-group-res" colspan="${RES_COLS.length}" style="font-weight:700;">${scoreType==='semester'?'លទ្ធផលឆមាស':'លទ្ធផល'}</th></tr><tr>`;
+  h+=`<th class="th-group-res" colspan="${RES_COLS.length}" style="font-weight:700;">${scoreType==='semester'?'លទ្ធផលឆមាស':'លទ្ធផល'}</th>`;
+  if(showLife())h+=`<th class="th-group-life" colspan="${LIFE_COLS.length}" style="font-weight:700;">ពិន្ទុការរស់នៅ <span id="lifeCount" class="life-count"></span></th>`;
+  h+='</tr><tr>';
   grps.forEach(g=>{
     if(g.cols.length>1)g.cols.forEach(c=>{h+=`<th class="th-sub-${g.grp} th-vertical-cell"><div class="th-vertical-wrap">${c.label}</div></th>`});
   });
-  if(showLife())LIFE_COLS.forEach(c=>{h+=`<th class="th-sub-life th-vertical-cell"><div class="th-vertical-wrap">${c.label}</div></th>`});
   RES_COLS.forEach(c=>{h+=`<th class="th-sub-res th-vertical-cell ${c.cls}"><div class="th-vertical-wrap">${c.label}</div></th>`});
+  if(showLife())LIFE_COLS.forEach(c=>{h+=`<th class="th-sub-life">${c.label}</th>`});
   h+='</tr>';
 
   h+=`<tr class="coef-row"><td colspan="${isMobile?2:4}" class="stk" style="left:0;text-align:right;padding-right:6px;font-weight:700;">មេគុណ</td>`;
@@ -2601,8 +2610,7 @@ function renderTable(){
     const coefVal=Number(c.coef)>0?Number(c.coef):1;
     h+=`<td class="sc-td"><span class="coef-tag coef-zero" id="ac-${c.key}">×${coefVal}</span></td>`;
   });
-  if(showLife())h+=`<td colspan="${LIFE_COLS.length}"></td>`;
-  h+=`<td class="col-res-tot" style="color:#0284c7;font-weight:bold;" id="totalCoefCount">0</td><td colspan="${RES_COLS.length-1}"></td></tr>`;
+  h+=`<td class="col-res-tot" style="color:#0284c7;font-weight:bold;" id="totalCoefCount">0</td><td colspan="${RES_COLS.length-1}"></td>${showLife()?`<td colspan="${LIFE_COLS.length}"></td>`:''}</tr>`;
   h+='</thead><tbody>';
 
   if(!list.length){
@@ -2635,9 +2643,10 @@ function renderTable(){
         h+=` oninput="cleanScore(this); syncScore('${s.id}', '${c.key}', this.value)" onblur="validateScore(this)"></td>`;
       });
 
+      let lifeH='';
       if(showLife())LIFE_COLS.forEach(c=>{
         const v=sc[c.key]||'';
-        h+=`<td class="sc-td life-td"><select class="life-sel" data-sid="${s.id}" data-key="${c.key}" ${isLocked?'disabled':''} onchange="syncLife('${s.id}','${c.key}',this.value)"><option value=""></option>${LIFE_OPTS.map(o=>`<option value="${o}"${o===v?' selected':''}>${o}</option>`).join('')}</select></td>`;
+        lifeH+=`<td class="sc-td life-td"><select class="life-sel" data-sid="${s.id}" data-key="${c.key}" ${isLocked?'disabled':''} onchange="syncLife('${s.id}','${c.key}',this.value)"><option value="" label="—">មិនទាន់វាយតម្លៃ</option>${LIFE_OPTS.map(o=>`<option value="${o}"${o===v?' selected':''}>${o}</option>`).join('')}</select></td>`;
       });
       h+=`<td class="col-res-tot" id="rt-${s.id}">${tot>0?tot.toFixed(2):'—'}</td>`;
       h+=`<td class="col-res-avg" id="ra-${s.id}">${avg>0?avg.toFixed(2):'—'}</td>`;
@@ -2645,13 +2654,13 @@ function renderTable(){
       const okR=avg>0&&isComplete(s.id);
       h+=`<td class="col-res-grade" id="rg-${s.id}">${okR?`<span class="badge-grade ${gr.c}">${gr.label}</span>`:'—'}</td>`;
       h+=`<td class="col-res-note" id="rn-${s.id}">${okR?(avg>=5?'<span class="status-pass">ជាប់</span>':'<span class="status-fail">ធ្លាក់</span>'):'—'}</td>`;
-      h+=`<td class="col-res-abs">${studentAbsenceData[s.id]||'—'}</td></tr>`;
+      h+=`<td class="col-res-abs">${studentAbsenceData[s.id]||'—'}</td>${lifeH}</tr>`;
     });
   }
   h+='</tbody></table>';
   area.innerHTML=h;
   pinHead();requestAnimationFrame(pinHead);setTimeout(pinHead,300);
-  updateAutoCoef();
+  updateAutoCoef();updateLifeCount();
   watchNameColumns();
   updateLockUI();
 }
