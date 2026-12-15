@@ -2454,13 +2454,19 @@ async function loadAttendanceData(cls,period){
 
     /* ត្រងតាមខែដែលបានជ្រើស (ប្រសិនបើជាពិន្ទុខែ) — យកឆ្នាំចុងក្រោយបំផុតដែលមានទិន្នន័យក្នុងខែនោះ */
     const MK={'មករា':1,'កុម្ភៈ':2,'មីនា':3,'មេសា':4,'ឧសភា':5,'មិថុនា':6,'កក្កដា':7,'សីហា':8,'កញ្ញា':9,'តុលា':10,'វិច្ឆិកា':11,'ធ្នូ':12};
-    const mn=(scoreType==='monthly')?MK[String(period||'').trim()]:0;
-    if(mn){
-      const inM=list.filter(r=>{const d=String(r.attendance_date||'');return parseInt(d.slice(5,7),10)===mn});
-      const yrs=inM.map(r=>parseInt(String(r.attendance_date).slice(0,4),10)).filter(y=>y>0);
-      const yr=yrs.length?Math.max.apply(null,yrs):0;
-      list=inM.filter(r=>parseInt(String(r.attendance_date).slice(0,4),10)===yr);
+    /* ត្រងតាមឆ្នាំសិក្សា (ចាប់ពីខែវិច្ឆិកា) ដើម្បីកុំឱ្យច្រឡំជាមួយឆ្នាំចាស់ រួចត្រងតាមខែ ឬឆមាសដែលបានជ្រើស */
+    const dMY=r=>{const d=String(r.attendance_date||'');return {y:parseInt(d.slice(0,4),10)||0,m:parseInt(d.slice(5,7),10)||0}};
+    const dsy=r=>{const o=dMY(r);return (o.y&&o.m)?(o.m>=11?o.y:o.y-1):0};
+    const sy=list.reduce((a,r)=>Math.max(a,dsy(r)),0);
+    if(sy)list=list.filter(r=>dsy(r)===sy);
+    let months=null;
+    if(scoreType==='monthly'){const n=MK[String(period||'').trim()];if(n)months=[n]}
+    else if(scoreType==='semester'&&!window.__attYear){
+      const p=String(period||'').trim();
+      if(p==='ឆមាសទី១')months=[11,12,1,2,3,4];
+      else if(p==='ឆមាសទី២')months=[5,6,7,8,9,10];
     }
+    if(months)list=list.filter(r=>months.indexOf(dMY(r).m)>-1);
     list.forEach(r=>{
       const st=String(r.status||'').trim().toUpperCase();
       /* A = អវត្តមាន(គ្មានច្បាប់)  C = មានច្បាប់  (L = យឺត មិនរាប់) */
@@ -3873,8 +3879,8 @@ function addMonthPick(){try{var bar=document.querySelector('#scoreReportModal .v
  sel.innerHTML='<optgroup label="ពិន្ទុប្រចាំខែ">'+months.map(function(m){return '<option value="M:'+m+'">ខែ '+m+'</option>'}).join('')+'</optgroup><optgroup label="ពិន្ទុប្រចាំឆមាស"><option value="S:ឆមាសទី១">ឆមាសទី ១</option><option value="S:ឆមាសទី២">ឆមាសទី ២</option><option value="A:annual">ប្រចាំឆ្នាំ</option></optgroup>';
  sel.value=cur;
  sel.onchange=function(){var k=sel.value.charAt(0),v=sel.value.slice(2);
-  if(k==='A'){scoreType='semester';Promise.resolve(loadStudents()).then(function(){return loadAnnualScoreData()}).then(function(d){window.RPT_ANNUAL_DATA=d;window.RPT_ANNUAL=true;renderScorePrintReport()});return}
-  window.RPT_ANNUAL=false;
+  if(k==='A'){scoreType='semester';window.__attYear=true;Promise.resolve(loadStudents()).then(function(){return loadAnnualScoreData()}).then(function(d){window.RPT_ANNUAL_DATA=d;window.RPT_ANNUAL=true;renderScorePrintReport()});return}
+  window.RPT_ANNUAL=false;window.__attYear=false;
   if(k==='M'){scoreType='monthly';var sem=SEMESTER_1_MONTHS.indexOf(v)>-1?'1':'2';
    document.getElementById('semesterFilterSelect').value=sem;updateMonthOptionsBySemester(sem,v)}
   else{scoreType='semester';document.getElementById('semesterExamSelect').value=v}
