@@ -209,7 +209,8 @@ input,select,button{font-family:'Khmer OS Battambang','Battambang',sans-serif}
 .modern-score-table td.sc-td.lk .score-box{padding-left:11px}
 body.is-locked .score-box{opacity:.85;cursor:pointer;pointer-events:none}
 body.is-locked td.sc-td{cursor:pointer}
-body.is-locked .life-sel{pointer-events:none;opacity:.85}
+body.is-locked .life-sel,body.is-locked .life-td .as-btn{pointer-events:none;opacity:.85}
+.life-td .as-btn{justify-content:center;padding:0 2px}.life-td .as-btn .as-lb{text-align:center;font-size:12px}.life-td .as-btn .as-ch{display:none}
 .th-group-life{background:#ccfbf1;color:#0f766e}
 .th-sub-life{background:#e6fffb;color:#0f766e;border-bottom:2px solid var(--grid)}
 .modern-score-table td.sc-td.life-td,.modern-score-table th.th-sub-life{width:70px;min-width:70px;max-width:70px}
@@ -4138,7 +4139,7 @@ var started=false,n=0,t=setInterval(function(){n++;try{
     var lb=btn.querySelector('.as-lb');
     var pop=document.createElement('div');pop.className='as-pop';document.body.appendChild(pop);pops.push(pop);sel._asWrap=wrap;sel._asPop=pop;
     var dV=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value'),dI=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'selectedIndex');
-    function sync(){var o=sel.options[sel.selectedIndex];lb.textContent=o?o.textContent:'';btn.disabled=!!sel.disabled;
+    function sync(){var o=sel.options[sel.selectedIndex];lb.textContent=o?(o.getAttribute('label')||o.textContent):'';btn.disabled=!!sel.disabled;
       wrap.style.display=wrap.style.display; }
     try{
       Object.defineProperty(sel,'value',{configurable:true,get:function(){return dV.get.call(sel)},set:function(v){dV.set.call(sel,v);sync()}});
