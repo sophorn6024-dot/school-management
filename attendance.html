@@ -549,6 +549,7 @@
     .report-summary-footer:not(.att-sum) .footer-row-1, .report-summary-footer:not(.att-sum) .footer-row-1 span, .report-summary-footer:not(.att-sum) .footer-row-1 strong { font-size: calc(12px * var(--attfs, 1)) !important; }
     .is-portrait .footer-row-1 { flex-wrap: wrap !important; row-gap: 2px; }
     .holiday-cell .vertical-sun-box, .weekend-merged-cell .vertical-sun-box { width: 100% !important; min-width: 0; }
+    .holiday-cell .vertical-sun-text, .weekend-merged-cell .vertical-sun-text, .print-table.att-split .holiday-cell .vertical-sun-text, .print-table.att-split .weekend-merged-cell .vertical-sun-text { font-size: calc(12px * var(--attfs, 1)) !important; }
     .print-table th, .print-table td, .print-table.att-split th, .print-table.att-split td { font-size: calc(12px * var(--attfs, 1)) !important; }
     .print-table.att-split .vertical-sun-text { font-size: calc(12px * var(--attfs, 1)) !important; }
     .report-summary-footer, .rpt-sign, .rpt-header-banner { break-inside: avoid; page-break-inside: avoid; }
@@ -4539,11 +4540,14 @@ exports.default = {
         PS._pages2 = Math.max(1, Math.ceil((s2.offsetHeight - 2) / pgPx));
       } else {
         table.classList.remove('rh-custom');
+        var frowsN = table.querySelectorAll('tr.frow');
         srows.forEach(function(r) { r.style.height = ''; });
+        frowsN.forEach(function(r) { r.style.height = ''; });
         PSAUTO.rowH = srows.length ? srows[0].offsetHeight / PX : 0;
         if (PS.rowH != null) {
           table.classList.add('rh-custom');
           srows.forEach(function(r) { r.style.height = PS.rowH + 'mm'; });
+          frowsN.forEach(function(r) { r.style.height = PS.rowH + 'mm'; });   /* ជួរសរុប/ស្រី ប្ដូរតាមដែរ */
         }
       }
 
