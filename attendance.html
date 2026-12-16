@@ -542,7 +542,8 @@
     .print-table.att-split th, .print-table.att-split td { font-size: calc(16px * var(--attfs, 1)) !important; }
     .print-table.att-split .vertical-sun-text { font-size: calc(14px * var(--attfs, 1)) !important; }
     .att-sheet .att-sum, .att-sheet .att-sum span, .att-sheet .att-sum strong, .att-top > div:nth-child(2) { font-size: calc(16px * var(--attfs, 1)) !important; }
-    .footer-row-1 { flex-wrap: wrap !important; row-gap: 2px; }
+    .footer-row-1 { flex-wrap: nowrap !important; gap: 6px !important; }
+    .footer-row-1 > span { white-space: nowrap; }
     .report-summary-footer, .rpt-sign, .rpt-header-banner { break-inside: avoid; page-break-inside: avoid; }
     .print-table td.unmerged { overflow: visible; }
     .print-table td.unmerged:not(.um-first) { border-top: none !important; }
@@ -3939,7 +3940,7 @@ exports.default = {
               <span>ចំនួនពេលដែលសិស្សត្រូវមករៀន &nbsp;<strong>${totalSlots}</strong> ពេល</span>
               <span>ចំនួនពេលអវត្តមាន &nbsp;<strong>${totalAbsenceTimes}</strong> ពេល</span>
               <span>ចំនួនពេលដែលសិស្សត្រូវមករៀនពិតប្រាកដ &nbsp;<strong>${actualPresentTimes}</strong> ពេល</span>
-              <span>ភាគរយអវត្តមាន = (អវត្តមាន ÷ ត្រូវមករៀន) × ១០០ = (${totalAbsenceTimes} ÷ ${totalSlots}) × ១០០ = <strong>${percentAbsentComma}%</strong></span>
+              <span style="white-space:nowrap;">ភាគរយអវត្តមាន &nbsp;<strong>(${totalAbsenceTimes}/${totalSlots})×100=${percentAbsentComma}%</strong></span>
             </div>
             <div class="footer-row-2">
               បញ្ឈប់បញ្ជីក្នុងខែនេះនូវ ចំនួន &nbsp;<strong>${actualSchoolDays} ពេល</strong>
@@ -3985,7 +3986,7 @@ exports.default = {
             <div class="footer-row-1" style="justify-content:flex-end; gap:8mm;">
               <span>ចំនួនពេលអវត្តមាន &nbsp;<strong>${totalAbsenceTimes}</strong></span>
               <span>ចំនួនពេលដែលសិស្សត្រូវមករៀនពិតប្រាកដ &nbsp;<strong>${actualPresentTimes}</strong></span>
-              <span>ភាគរយអវត្តមាន = (អវត្តមាន ÷ ត្រូវមករៀន) × ១០០ = (${totalAbsenceTimes} ÷ ${totalSlots}) × ១០០ = <strong>${percentAbsentComma}%</strong></span>
+              <span style="white-space:nowrap;">ភាគរយអវត្តមាន &nbsp;<strong>(${totalAbsenceTimes}/${totalSlots})×100=${percentAbsentComma}%</strong></span>
             </div>
           </div>`;
           html = `
