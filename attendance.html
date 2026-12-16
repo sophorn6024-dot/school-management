@@ -3548,9 +3548,9 @@ exports.default = {
       signDefault = dateObj || new Date();   // ថ្ងៃលំនាំដើម = ចុងខែ/ចុងឆ្នាំ បើមិនទាន់ជ្រើសរើស
       var t = signBlock('teacher'), p = signBlock('principal');
       return {
-        lunarInputHtml: '<div class="f-moul" style="font-size:12px;color:#1e3a8a;">' + t.l + '</div>',
+        lunarInputHtml: '<div style="font-size:12px;font-weight:bold;color:#1e3a8a;">' + t.l + '</div>',
         solarLine: t.s,
-        principalHtml: '<div style="line-height:1.7;">' + (p.l ? '<div class="f-moul" style="font-size:12px;color:#1e3a8a;">' + p.l + '</div><div class="f-moul" style="font-size:12px;color:#1e3a8a;">' + p.s + '</div>' : '') + '</div>'
+        principalHtml: '<div style="line-height:1.7;">' + (p.l ? '<div style="font-size:12px;font-weight:bold;color:#1e3a8a;">' + p.l + '</div><div style="font-size:12px;font-weight:bold;color:#1e3a8a;">' + p.s + '</div>' : '') + '</div>'
       };
     }
 
@@ -3970,7 +3970,7 @@ exports.default = {
         var teacherDiv = `
             <div style="text-align:center; min-width:370px;">
               ${khDate.lunarInputHtml}
-              <div class="f-moul" style="font-size:12px; color:#1e3a8a; margin-top:3px;">${khDate.solarLine}</div>
+              <div style="font-size:12px; font-weight:bold; color:#1e3a8a; margin-top:3px;">${khDate.solarLine}</div>
               <div class="f-moul" style="font-size:12px; color:#1e3a8a; margin-top:4px;">គ្រូទទួលបន្ទុកថ្នាក់</div>
               <div style="height:15mm; display:flex; align-items:center; justify-content:center;">${kitSig()}</div>
               <div class="f-moul" style="font-size:12px; color:#1e3a8a; margin-top:2px; text-align:center; padding-left:70px;">${TEACHER_NAME || ''}</div>
@@ -4174,7 +4174,7 @@ exports.default = {
 
             <div style="text-align:center; min-width:370px;">
               ${khDate.lunarInputHtml}
-              <div class="f-moul" style="font-size:12px; color:#1e3a8a; margin-top:3px;">${khDate.solarLine}</div>
+              <div style="font-size:12px; font-weight:bold; color:#1e3a8a; margin-top:3px;">${khDate.solarLine}</div>
               <div class="f-moul" style="font-size:12px; color:#1e3a8a; margin-top:4px;">គ្រូទទួលបន្ទុកថ្នាក់</div>
               <div style="height:15mm; display:flex; align-items:center; justify-content:center;">${kitSig()}</div>
               <div class="f-moul" style="font-size:12px; color:#1e3a8a; margin-top:2px; text-align:center; padding-left:70px;">${TEACHER_NAME || ''}</div>
