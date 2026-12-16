@@ -1249,6 +1249,7 @@
           <b id="psSheets">១ សន្លឹក</b>
           <span id="psRows">១ ជួរ/សន្លឹកទី១</span>
         </div>
+        <div class="ps-hint" id="psEta" style="text-align:center;margin-top:6px"></div>
       </div>
     </div>
 
@@ -3696,7 +3697,54 @@ exports.default = {
        ថតជារូបភាពគុណភាពខ្ពស់ ~៤០០dpi (PNG) ដើម្បីឱ្យអក្សរច្បាស់ទោះពង្រីកខ្លាំង */
     function downloadPDF() { downloadPDFRaster(); }
 
+    /* ⏱ ប៉ាន់ស្មានពេលបង្កើត PDF (វិនាទី) — រៀនកែតម្រូវតាមម៉ាស៊ីនពិតក្រោយទាញយកម្ដងៗ */
+    function pdfIsMobile() { return /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent); }
+    function pdfRateGet() { var k = 'att_pdf_rate_' + (pdfIsMobile() ? 'm' : 'd'), v = NaN; try { v = parseFloat(localStorage.getItem(k)); } catch (e) {} return (v > 0.02 && v < 8) ? v : (pdfIsMobile() ? 0.8 : 0.35); }
+    function pdfRateSet(r) { if (!(r > 0.02 && r < 8)) return; var k = 'att_pdf_rate_' + (pdfIsMobile() ? 'm' : 'd'); try { localStorage.setItem(k, String(Math.round((pdfRateGet() * 0.4 + r * 0.6) * 1000) / 1000)); } catch (e) {} }
+    function pdfPlan() {
+      var d = paperDims(), m = PS.margin, pxW = (d[0] - 2 * m) * 96 / 25.4, pxH = (d[1] - 2 * m) * 96 / 25.4;
+      var maxPx = pdfIsMobile() ? 14e6 : 30e6, scale = Math.max(2, Math.min(5, Math.sqrt(maxPx / (pxW * pxH))));
+      var sheets = Math.max(1, PS._sheets || 1), mp = sheets * pxW * pxH * scale * scale / 1e6;
+      var sec = Math.max(4, Math.round(3 + mp * pdfRateGet()));
+      return { sec: sec, sheets: sheets, mp: mp, scale: scale, paper: PS.paper, orient: PS.orient };
+    }
+    function pdfWaitStart(plan) {
+      var old = document.getElementById('pdfWait'); if (old) old.remove();
+      var kh = function(n) { return toKhmerNum(n); };
+      var o = document.createElement('div'); o.id = 'pdfWait';
+      o.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(10,15,30,.62);display:flex;align-items:center;justify-content:center;padding:16px';
+      o.innerHTML = '<div style="background:#fff;color:#0f172a;border-radius:18px;padding:22px 24px;width:min(340px,92vw);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4);font-family:inherit">'
+        + '<div style="font-size:34px;line-height:1">📄</div>'
+        + '<div style="font-weight:800;font-size:16px;margin:8px 0 2px">កំពុងបង្កើត PDF</div>'
+        + '<div id="pdfWaitInfo" style="font-size:12px;color:#64748b"></div>'
+        + '<div id="pdfWaitSec" style="font-size:40px;font-weight:900;color:#0369a1;margin:10px 0 2px;font-variant-numeric:tabular-nums"></div>'
+        + '<div id="pdfWaitLbl" style="font-size:13px;color:#334155"></div>'
+        + '<div style="height:8px;border-radius:99px;background:#e2e8f0;margin-top:12px;overflow:hidden"><div id="pdfWaitBar" style="height:100%;width:0;background:linear-gradient(90deg,#0ea5e9,#6366f1);transition:width .3s"></div></div>'
+        + '<div style="font-size:11px;color:#94a3b8;margin-top:10px">សូមកុំបិទ ឬចាកចេញពីទំព័រនេះ</div></div>';
+      document.body.appendChild(o);
+      var info = document.getElementById('pdfWaitInfo'), sec = document.getElementById('pdfWaitSec'), lbl = document.getElementById('pdfWaitLbl'), bar = document.getElementById('pdfWaitBar');
+      info.textContent = 'ក្រដាស ' + plan.paper + ' ' + (plan.orient === 'landscape' ? 'ផ្ដេក' : 'បញ្ឈរ') + ' · ' + kh(plan.sheets) + ' សន្លឹក';
+      var t0 = Date.now();
+      function tick() {
+        var el = (Date.now() - t0) / 1000, left = Math.ceil(plan.sec - el);
+        if (left > 0) { sec.textContent = kh(left) + ' វិនាទី'; lbl.textContent = 'ពេលប្រហែលដែលនៅសល់'; bar.style.width = Math.min(95, el / plan.sec * 100) + '%'; }
+        else { sec.textContent = kh(Math.floor(el)) + ' វិនាទី'; lbl.textContent = 'ជិតរួចហើយ… សូមរង់ចាំបន្តិចទៀត'; bar.style.width = '96%'; }
+      }
+      tick(); var iv = setInterval(tick, 250);
+      return function(ok) {
+        clearInterval(iv); var el = (Date.now() - t0) / 1000;
+        if (ok) { bar.style.width = '100%'; sec.textContent = '✅'; lbl.textContent = 'រួចរាល់ — ចំណាយ ' + kh(Math.round(el)) + ' វិនាទី'; }
+        setTimeout(function() { var x = document.getElementById('pdfWait'); if (x) x.remove(); }, ok ? 900 : 0);
+        return el;
+      };
+    }
+    window.__pdfBusy = false;
+
     function downloadPDFRaster() {
+      if (window.__pdfBusy) return;
+      if (typeof html2pdf === 'undefined') { alert('មិនទាន់ទាញបណ្ណាល័យ PDF បាន — សូមពិនិត្យអ៊ីនធឺណិត ហើយព្យាយាមម្ដងទៀត'); return; }
+      window.__pdfBusy = true;
+      var plan = pdfPlan(), stopWait = pdfWaitStart(plan);
       var element = document.getElementById('printableReportPaper');
       var scaler = document.getElementById('paperScaler');
       var mName = document.getElementById('rptMonthSelect').value;
@@ -3713,11 +3761,8 @@ exports.default = {
       document.body.classList.add('pdf-mode');
       document.querySelectorAll('.page-guide').forEach(function(g) { g.style.display = 'none'; });
 
-      var isMob = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
-      var pxW = (d[0] - 2 * m) * 96 / 25.4, pxH = Math.max(element.scrollHeight, 10);
-      var pdfScale = Math.max(2, Math.min(4.2, Math.sqrt((isMob ? 14e6 : 120e6) / (pxW * pxH))));
-      var tt = document.getElementById('saveToast');
-      if (tt) { tt.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> កំពុងបង្កើត PDF...'; tt.classList.add('show'); }
+      var pdfScale = plan.scale;
+      var tt = null;
 
       var opt = {
         margin: [m, m, m, m],
@@ -3733,7 +3778,11 @@ exports.default = {
         applyPageSetup();
         if (tt) { tt.innerHTML = ok === true ? '<i class="fa-solid fa-circle-check"></i> បានទាញយក PDF រួចរាល់' : '<i class="fa-solid fa-triangle-exclamation"></i> បង្កើត PDF មិនបាន សូមសាកល្បងម្តងទៀត'; setTimeout(function() { tt.classList.remove('show'); }, 2500); }
       }
-      html2pdf().from(element).set(opt).save().then(function() { restore(true); }).catch(function() { restore(false); });
+      try {
+        html2pdf().from(element).set(opt).save()
+          .then(function() { window.__pdfBusy = false; var el = stopWait(true); try { pdfRateSet((el - 3) / plan.mp); } catch (e) {} restore(true); })
+          .catch(function() { window.__pdfBusy = false; stopWait(false); restore(false); alert('បង្កើត PDF មិនបាន សូមសាកល្បងម្តងទៀត'); });
+      } catch (err) { window.__pdfBusy = false; stopWait(false); restore(false); alert('បង្កើត PDF មិនបាន សូមសាកល្បងម្តងទៀត'); }
     }
 
     /* 9. របាយការណ៍ប្រចាំខែ (កាត់សិស្សបោះបង់ឆមាសទី១ ចេញពីខែនៃឆមាសទី២) */
@@ -4622,6 +4671,7 @@ exports.default = {
       var sh = PS._sheets || 1, rf = PS._rowsFirst || 0;
       byId('psSheets').textContent = toKhmerNum(sh) + ' សន្លឹក';
       byId('psRows').textContent = toKhmerNum(rf) + ' ជួរ/សន្លឹកទី១';
+      try { var pl = pdfPlan(); byId('psEta').textContent = '⏱ ទាញយក PDF ប្រហែល ' + toKhmerNum(pl.sec) + ' វិនាទី (ក្រដាស ' + PS.paper + ' ' + (PS.orient === 'landscape' ? 'ផ្ដេក' : 'បញ្ឈរ') + ')'; } catch (e) {}
     }
 
     function psChanged() { savePS(); applyPageSetup(); }
