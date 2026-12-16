@@ -546,6 +546,8 @@
     .footer-row-1 > span { white-space: nowrap; }
     .report-summary-footer .footer-row-2, .report-summary-footer .footer-row-2 strong { font-size: calc(12px * var(--attfs, 1)) !important; }
     .print-table td.att-nm { font-size: calc(12px * var(--attfs, 1)) !important; }
+    .print-table th, .print-table td, .print-table.att-split th, .print-table.att-split td { font-size: calc(12px * var(--attfs, 1)) !important; }
+    .print-table.att-split .vertical-sun-text { font-size: calc(12px * var(--attfs, 1)) !important; }
     .report-summary-footer, .rpt-sign, .rpt-header-banner { break-inside: avoid; page-break-inside: avoid; }
     .print-table td.unmerged { overflow: visible; }
     .print-table td.unmerged:not(.um-first) { border-top: none !important; }
@@ -3845,7 +3847,7 @@ exports.default = {
           srowData.push({
             lead: `<td>${toKhmerNum(idx + 1)}</td>
               <td class="att-nm" style="text-align:left; padding-left:4px; font-weight:bold;">${s.name}${dropTag}</td>
-              <td>${s.sex || 'ប្រុស'}</td>`,
+              <td${['ស្រី','f','female'].indexOf(String(s.sex || '').trim().toLowerCase()) > -1 ? ' style="color:#dc2626; font-weight:bold;"' : ''}>${s.sex || 'ប្រុស'}</td>`,
             days: dArr,
             tail: `<td style="font-weight:bold;">${studentPermCount > 0 ? studentPermCount : ''}</td>
               <td style="font-weight:bold; color:#dc2626;">${studentAbsCount > 0 ? studentAbsCount : ''}</td>
@@ -4101,7 +4103,7 @@ exports.default = {
               <td>${toKhmerNum(idx + 1)}</td>
               <td>${s.id}</td>
               <td class="att-nm" style="text-align:left; padding-left:4px; font-weight:bold; white-space:nowrap;">${s.name}${dropNote}</td>
-              <td>${s.sex || 'ប្រុស'}</td>
+              <td${['ស្រី','f','female'].indexOf(String(s.sex || '').trim().toLowerCase()) > -1 ? ' style="color:#dc2626; font-weight:bold;"' : ''}>${s.sex || 'ប្រុស'}</td>
               ${s1Cells}
               ${s2Cells}
               <td style="font-weight:bold;">${totC}</td>
