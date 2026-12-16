@@ -544,7 +544,8 @@
     .att-sheet .att-sum, .att-sheet .att-sum span, .att-sheet .att-sum strong, .att-top > div:nth-child(2) { font-size: calc(16px * var(--attfs, 1)) !important; }
     .footer-row-1 { flex-wrap: nowrap !important; gap: 6px !important; }
     .footer-row-1 > span { white-space: nowrap; }
-    .report-summary-footer .footer-row-2, .report-summary-footer .footer-row-2 strong { font-size: 12px !important; }
+    .report-summary-footer .footer-row-2, .report-summary-footer .footer-row-2 strong { font-size: calc(12px * var(--attfs, 1)) !important; }
+    .print-table td.att-nm { font-size: calc(12px * var(--attfs, 1)) !important; }
     .report-summary-footer, .rpt-sign, .rpt-header-banner { break-inside: avoid; page-break-inside: avoid; }
     .print-table td.unmerged { overflow: visible; }
     .print-table td.unmerged:not(.um-first) { border-top: none !important; }
@@ -3843,7 +3844,7 @@ exports.default = {
 
           srowData.push({
             lead: `<td>${toKhmerNum(idx + 1)}</td>
-              <td style="text-align:left; padding-left:4px; font-weight:bold;">${s.name}${dropTag}</td>
+              <td class="att-nm" style="text-align:left; padding-left:4px; font-weight:bold;">${s.name}${dropTag}</td>
               <td>${s.sex || 'ប្រុស'}</td>`,
             days: dArr,
             tail: `<td style="font-weight:bold;">${studentPermCount > 0 ? studentPermCount : ''}</td>
@@ -4099,7 +4100,7 @@ exports.default = {
             <tr class="srow">
               <td>${toKhmerNum(idx + 1)}</td>
               <td>${s.id}</td>
-              <td style="text-align:left; padding-left:4px; font-weight:bold; white-space:nowrap;">${s.name}${dropNote}</td>
+              <td class="att-nm" style="text-align:left; padding-left:4px; font-weight:bold; white-space:nowrap;">${s.name}${dropNote}</td>
               <td>${s.sex || 'ប្រុស'}</td>
               ${s1Cells}
               ${s2Cells}
