@@ -3853,7 +3853,7 @@ exports.default = {
               <td class="att-nm" style="text-align:left; padding-left:4px; font-weight:bold;">${s.name}${dropTag}</td>
               <td${['ស្រី','f','female'].indexOf(String(s.sex || '').trim().toLowerCase()) > -1 ? ' style="color:#dc2626; font-weight:bold;"' : ''}>${s.sex || 'ប្រុស'}</td>`,
             days: dArr,
-            tail: `<td style="font-weight:bold;">${studentPermCount > 0 ? studentPermCount : ''}</td>
+            tail: `<td style="font-weight:bold; color:#2563eb;">${studentPermCount > 0 ? studentPermCount : ''}</td>
               <td style="font-weight:bold; color:#dc2626;">${studentAbsCount > 0 ? studentAbsCount : ''}</td>
               <td style="font-weight:bold;">${(studentPermCount + studentAbsCount) > 0 ? (studentPermCount + studentAbsCount) : ''}</td>`
           });
@@ -3897,8 +3897,8 @@ exports.default = {
             for (var d = from; d <= to; d++) dc += r.days[d];
             body += '<tr class="srow">' + (lead ? r.lead : '') + dc + (tail ? r.tail : '') + (rem ? '<td class="att-remark"></td>' : '') + '</tr>';
           });
-          var tTot = `<td>${totalAllPerm}</td><td>${totalAllAbs}</td><td>${totalAllPerm + totalAllAbs}</td>`;
-          var tFem = `<td>${totalFemalePerm}</td><td>${totalFemaleAbs}</td><td>${totalFemalePerm + totalFemaleAbs}</td>`;
+          var tTot = `<td style="color:#2563eb; font-weight:bold;">${totalAllPerm}</td><td>${totalAllAbs}</td><td>${totalAllPerm + totalAllAbs}</td>`;
+          var tFem = `<td style="color:#2563eb; font-weight:bold;">${totalFemalePerm}</td><td>${totalFemaleAbs}</td><td>${totalFemalePerm + totalFemaleAbs}</td>`;
           return `
           <table class="print-table${cls ? ' ' + cls : ''}" data-leadw="${lead ? '7,n,8' : ''}" data-tail="${tail ? (rem ? 4 : 3) : 0}"${rem ? (cls === 'att-split' ? ' data-remark="1"' : ' data-remark="30"') : ''}>
             <thead>
@@ -4084,9 +4084,9 @@ exports.default = {
           sem1Months.forEach(function(m) {
             var rec = (mData[m] && mData[m][s.id]) ? mData[m][s.id] : { c: 0, a: 0 };
             s1C += (rec.c || 0); s1A += (rec.a || 0);
-            s1Cells += `<td>${rec.c || ''}</td><td>${rec.a || ''}</td>`;
+            s1Cells += `<td style="color:#2563eb;">${rec.c || ''}</td><td>${rec.a || ''}</td>`;
           });
-          s1Cells += `<td style="font-weight:bold;">${s1C}</td><td style="font-weight:bold; color:var(--danger);">${s1A}</td>`;
+          s1Cells += `<td style="font-weight:bold; color:#2563eb;">${s1C}</td><td style="font-weight:bold; color:var(--danger);">${s1A}</td>`;
 
           sem2Months.forEach(function(m) {
             var rec = (mData[m] && mData[m][s.id]) ? mData[m][s.id] : { c: 0, a: 0 };
@@ -4095,9 +4095,9 @@ exports.default = {
               rec = { c: 0, a: 0 };
             }
             s2C += (rec.c || 0); s2A += (rec.a || 0);
-            s2Cells += `<td>${rec.c || ''}</td><td>${rec.a || ''}</td>`;
+            s2Cells += `<td style="color:#2563eb;">${rec.c || ''}</td><td>${rec.a || ''}</td>`;
           });
-          s2Cells += `<td style="font-weight:bold;">${s2C}</td><td style="font-weight:bold; color:var(--danger);">${s2A}</td>`;
+          s2Cells += `<td style="font-weight:bold; color:#2563eb;">${s2C}</td><td style="font-weight:bold; color:var(--danger);">${s2A}</td>`;
 
           var totC = s1C + s2C, totA = s1A + s2A;
           var dropNote = drop.isDropped ? ` <span style="font-size:8px; color:#dc2626; font-weight:normal;">(${drop.semester})</span>` : '';
@@ -4110,7 +4110,7 @@ exports.default = {
               <td${['ស្រី','f','female'].indexOf(String(s.sex || '').trim().toLowerCase()) > -1 ? ' style="color:#dc2626; font-weight:bold;"' : ''}>${s.sex || 'ប្រុស'}</td>
               ${s1Cells}
               ${s2Cells}
-              <td style="font-weight:bold;">${totC}</td>
+              <td style="font-weight:bold; color:#2563eb;">${totC}</td>
               <td style="font-weight:bold; color:var(--danger);">${totA}</td>
               <td style="font-weight:bold;">${totC + totA}</td>
               <td class="att-remark"></td>
