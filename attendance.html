@@ -3766,7 +3766,12 @@ exports.default = {
 
       var opt = {
         margin: [m, m, m, m],
-        filename: 'Attendance_Report_' + (currentClassName || 'Class') + '_' + mName + '.pdf',
+        filename: (function() {
+          var cls = String(currentClassName || 'Class').replace(/[\\/:*?"<>|\s]+/g, '');
+          var y0 = parseInt(getSchoolYearRange(selectedDate).from, 10);
+          if (lastReportType === 'monthly') return 'Attendance_Monthly_' + cls + '_' + mName + '_' + yearForSchoolMonth(Math.max(0, KHMER_MONTHS.indexOf(mName))) + '.pdf';
+          return 'Attendance_Annual_' + cls + '_' + y0 + '-' + (y0 + 1) + '.pdf';
+        })(),
         image: { type: 'png' },
         html2canvas: { scale: pdfScale, useCORS: true, letterRendering: false, scrollX: 0, scrollY: 0 },
         jsPDF: { unit: 'mm', format: [Math.min(d[0], d[1]), Math.max(d[0], d[1])], orientation: PS.orient, compress: true },
