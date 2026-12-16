@@ -546,6 +546,9 @@
     .footer-row-1 > span { white-space: nowrap; }
     .report-summary-footer .footer-row-2, .report-summary-footer .footer-row-2 strong { font-size: calc(12px * var(--attfs, 1)) !important; }
     .print-table td.att-nm { font-size: calc(12px * var(--attfs, 1)) !important; }
+    .report-summary-footer:not(.att-sum) .footer-row-1, .report-summary-footer:not(.att-sum) .footer-row-1 span, .report-summary-footer:not(.att-sum) .footer-row-1 strong { font-size: calc(12px * var(--attfs, 1)) !important; }
+    .is-portrait .footer-row-1 { flex-wrap: wrap !important; row-gap: 2px; }
+    .holiday-cell .vertical-sun-box, .weekend-merged-cell .vertical-sun-box { width: 100% !important; min-width: 0; }
     .print-table th, .print-table td, .print-table.att-split th, .print-table.att-split td { font-size: calc(12px * var(--attfs, 1)) !important; }
     .print-table.att-split .vertical-sun-text { font-size: calc(12px * var(--attfs, 1)) !important; }
     .report-summary-footer, .rpt-sign, .rpt-header-banner { break-inside: avoid; page-break-inside: avoid; }
@@ -4481,6 +4484,7 @@ exports.default = {
       var usable = W - 2 * m, printableH = H - 2 * m;
 
       paper.style.setProperty('--attfs', PS.font / 100);
+      paper.classList.toggle('is-portrait', PS.orient === 'portrait');
       /* ១. ទំហំអក្សរ (អានទំហំដើមមុន រួចសរសេរម្តង — ជៀសវាងគណនាជាន់គ្នា) */
       var els = paper.querySelectorAll('*');
       var scale = PS.font / 100;
