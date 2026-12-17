@@ -479,7 +479,7 @@ select{font-family:'Battambang',sans-serif!important}
 .ccvh{text-align:center}
 .ccsubs{display:grid;gap:.35em;padding:0 .1em}
 .cc2 .cct{border:1px solid var(--b);font-size:1em;line-height:1.4}.cc2 .cct th{background:#fff;color:var(--b);border:0;border-bottom:1px solid var(--b);text-align:center;font-size:1em;padding:.05em .3em}.cc2 .cct td{border:0;border-bottom:1px solid #cbd5e1;padding:0 .3em;white-space:nowrap}.cc2 .cct td.rr{text-align:right}
-.cc2 .sig{margin-top:.2em}.cc2 .cck .kh1{font-size:1.3em;line-height:1.5}.cc2 .cck .kh2{font-size:1em;line-height:1.5}.cc2 .cck .orn{margin:.05em 0 .1em}.cc2 .ccfr{padding:.3em .6em .4em}
+.cc2 .sig{margin-top:.2em}.cc2 .cck .kh1{font-size:1.3em;line-height:1.5}.cc2 .cck .kh2{font-size:1em;line-height:1.5}.cc2 .cck .orn{margin:.05em 0 .1em}.cc2 .ccfr{padding:.3em .6em .4em;margin:3px}
 .phb{width:34px;height:34px;border:1.5px solid var(--inl);border-radius:9px;background:var(--in);color:var(--muted);cursor:pointer;padding:0;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;flex:none}.phb img{width:100%;height:100%;object-fit:cover}
 .ava{width:28px;height:28px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px;background:var(--in);border:1px solid var(--line);flex:none}
 </style>
@@ -1450,7 +1450,9 @@ function teacherOf(cls,d){
 const PAPERS={A4:[210,297],F4:[216,330]};
 const invPaper=()=>'A4';
 function pgDim(p){p=p||GL.page;const d=PAPERS[p.paper]||PAPERS.A4;return (PV.type==='chart'&&$('pv')&&$('pv').style.display==='block'?'L':p.or)==='L'?[d[1],d[0]]:[d[0],d[1]]}
-function pgVars(){const p=GL.page,d=pgDim();return `--mt:${p.mt}mm;--mb:${p.mb}mm;--ms:${p.ms}mm;--fz:${(p.fz/100).toFixed(3)};--pw:${d[0]}mm;--ph:${d[1]}mm;--lh:${p.lh?(p.lh/100).toFixed(2):'1.75'}`}
+const isChartPv=()=>PV.type==='chart'&&$('pv')&&$('pv').style.display==='block';
+const PGE=()=>isChartPv()?Object.assign({},GL.page,{mt:2,mb:2,ms:2}):GL.page;
+function pgVars(){const p=PGE(),d=pgDim();return `--mt:${p.mt}mm;--mb:${p.mb}mm;--ms:${p.ms}mm;--fz:${(p.fz/100).toFixed(3)};--pw:${d[0]}mm;--ph:${d[1]}mm;--lh:${p.lh?(p.lh/100).toFixed(2):'1.75'}`}
 function sheet(inner,cls){return `<div class="sheet ${cls||''}" style="${pgVars()}"><div class="inner">${inner}</div></div>`}
 function head(title,sub,sub2){
   return `<div class="kh1 moul">ព្រះរាជាណាចក្រកម្ពុជា</div><div class="kh2 moul">ជាតិ សាសនា ព្រះមហាក្សត្រ</div><div class="orn">❖</div>
@@ -1541,7 +1543,7 @@ function pickPd(){openCal('✍ ថ្ងៃខែហត្ថលេខា · ន
 
 function setPgStyle(){
   let s=$('pgStyle');if(!s){s=document.createElement('style');s.id='pgStyle';document.head.appendChild(s)}
-  const p=GL.page;const d=pgDim();s.textContent=`@media print{@page{size:${d[0]}mm ${d[1]}mm;margin:${p.mt}mm ${p.ms}mm ${p.mb}mm}}`;
+  const p=PGE();const d=pgDim();s.textContent=`@media print{@page{size:${d[0]}mm ${d[1]}mm;margin:${p.mt}mm ${p.ms}mm ${p.mb}mm}}`;
 }
 function fitScreen(){
   const z=$('pvz');if(!z)return;z.style.zoom='';
@@ -1600,7 +1602,7 @@ function resetSet(){const k={office:GL.page.office,school:GL.page.school,place:G
 
 /* ===== print / pdf / excel ===== */
 function fitAll(){
-  const p=GL.page,mm=96/25.4,dm=pgDim(p),wmm=dm[0]-2*p.ms,target=(dm[1]-p.mt-p.mb-2)*mm;
+  const p=PGE(),mm=96/25.4,dm=pgDim(p),wmm=dm[0]-2*p.ms,target=(dm[1]-p.mt-p.mb-2)*mm;
   document.querySelectorAll('.sheet.one .inner').forEach(inn=>{
     inn.style.zoom='';inn.style.width='';inn.style.removeProperty('--z');let z=1;
     for(let i=0;i<8;i++){inn.style.zoom=z;inn.style.setProperty('--z',z);inn.style.width=(wmm/z)+'mm';const h=inn.scrollHeight*z;if(h<=target)break;z*=target/h*.985}
@@ -1647,7 +1649,7 @@ async function doPdf(){
       /* ថតពីច្បាប់ចម្លងក្រៅអេក្រង់ ទំហំពិត គ្មាន zoom/scroll/ស្រមោល → ហត្ថលេខា និងត្រា នៅត្រង់កន្លែងដូចក្នុងទំព័រមើលមុន */
       const host=document.createElement('div');host.style.cssText='position:fixed;left:-20000px;top:0;margin:0;padding:0;background:#fff;pointer-events:none';
       const cl=sh.cloneNode(true);cl.style.boxShadow='none';cl.style.margin='0';cl.style.zoom='';host.appendChild(cl);document.body.appendChild(host);
-      if(sh.classList.contains('one')){const inn=cl.querySelector('.inner');if(inn){const _p=GL.page,_mm=96/25.4,_t=(PH-_p.mt-_p.mb-2)*_mm,_w=PW-2*_p.ms;inn.style.zoom='';let _z=1;for(let i=0;i<8;i++){inn.style.transformOrigin='0 0';inn.style.transform=_z<1?'scale('+_z+')':'';inn.style.setProperty('--z',_z);inn.style.width=(_w/_z)+'mm';const _h=inn.scrollHeight*_z;if(_h<=_t)break;_z*=_t/_h*.985}cl.style.height=PH+'mm';cl.style.minHeight='0';cl.style.overflow='hidden'}}
+      if(sh.classList.contains('one')){const inn=cl.querySelector('.inner');if(inn){const _p=PGE(),_mm=96/25.4,_t=(PH-_p.mt-_p.mb-2)*_mm,_w=PW-2*_p.ms;inn.style.zoom='';let _z=1;for(let i=0;i<8;i++){inn.style.transformOrigin='0 0';inn.style.transform=_z<1?'scale('+_z+')':'';inn.style.setProperty('--z',_z);inn.style.width=(_w/_z)+'mm';const _h=inn.scrollHeight*_z;if(_h<=_t)break;_z*=_t/_h*.985}cl.style.height=PH+'mm';cl.style.minHeight='0';cl.style.overflow='hidden'}}
       let c;try{c=await html2canvas(cl,{scale:2.4,backgroundColor:'#fff',useCORS:true,scrollX:0,scrollY:0,x:0,y:0,width:cl.offsetWidth,height:cl.offsetHeight,windowWidth:Math.max(cl.offsetWidth,document.documentElement.clientWidth),windowHeight:Math.max(cl.offsetHeight,document.documentElement.clientHeight),onclone:fixModernColors})}finally{host.remove()}
       const pageH=c.width*PH/PW,one=sh.classList.contains('one');
       const n=one?1:Math.max(1,Math.ceil(c.height/pageH-0.02));
