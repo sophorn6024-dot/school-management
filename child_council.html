@@ -1139,7 +1139,6 @@ async function syncDown(){
     ((data&&data.rows)||[]).forEach(r=>{if(r.data&&Object.keys(r.data).length){have.add(r.class);try{localStorage.setItem(keyOf(r.class),JSON.stringify(r.data))}catch(e){}}});
     /* ទិន្នន័យមានតែក្នុងឧបករណ៍ → ផ្ញើឡើង Database */
     if(!have.has(CUR.cls)&&localStorage.getItem(keyOf(CUR.cls)))dbPush(CUR.cls,CUR.year,JSON.parse(localStorage.getItem(keyOf(CUR.cls))));
-    $('dbs').textContent='✔ ទាញពី Database រួច';
   }catch(err){const m=String(err.message||err);$('dbs').textContent='⚠ មិនទាន់ភ្ជាប់ Database';
     if(/function|schema cache|does not exist/i.test(m))toast('⚠️ មិនទាន់ Run child_council.sql ក្នុង Supabase')}
 }
