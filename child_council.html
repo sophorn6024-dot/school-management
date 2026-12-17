@@ -472,7 +472,7 @@ select{font-family:'Battambang',sans-serif!important}
 <style id="cc2Css">
 .f-nm{font-family:'Moul',serif;font-size:12px;margin-top:2px}
 .sheet.cc2{--b:#1e40af}
-.cc2 .ccfr{border:1.5px solid var(--b);outline:1.5px solid var(--b);outline-offset:3px;padding:.5em .7em .6em;margin:4px}
+.cc2 .ccfr{border:5px double var(--b);padding:.5em .7em .6em;margin:4px}
 .cc2 .cchd{display:grid;grid-template-columns:1fr auto 1fr;align-items:start}
 .cc2 .cco{color:var(--b);font-size:.95em;line-height:1.7;margin-top:2.3em}
 .cc2 .cck{text-align:center;color:var(--b)}.cc2 .cck .orn{color:var(--b)}.cc2 .cck .orn:before,.cc2 .cck .orn:after{border-color:var(--b)}
@@ -500,6 +500,7 @@ select{font-family:'Battambang',sans-serif!important}
 .ava{width:28px;height:28px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px;background:var(--in);border:1px solid var(--line);flex:none}
 .ccpick{flex:1;display:flex;align-items:center;gap:6px;height:38px;cursor:pointer;text-align:left;min-width:0}.ccpick .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ccpick .chv{width:0;height:0;border-left:4.5px solid transparent;border-right:4.5px solid transparent;border-top:6px solid currentColor;opacity:.6}
 .spi{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:12px;cursor:pointer;border-bottom:1px solid var(--line)}.spi:hover{background:var(--acs)}.spi .nm{flex:1;display:flex;flex-direction:column;font-size:14px}.spi small{font-size:11.5px;color:var(--muted)}.spi.dis{opacity:.45;cursor:default}.spi.dis:hover{background:transparent}.spi.on{background:var(--acs);color:var(--ac)}
+.cc2.ccp .sig{display:grid;grid-template-columns:1fr 1.7fr 1fr;align-items:end}
 </style>
 </head>
 <body>
@@ -1139,6 +1140,7 @@ async function syncDown(){
     ((data&&data.rows)||[]).forEach(r=>{if(r.data&&Object.keys(r.data).length){have.add(r.class);try{localStorage.setItem(keyOf(r.class),JSON.stringify(r.data))}catch(e){}}});
     /* ទិន្នន័យមានតែក្នុងឧបករណ៍ → ផ្ញើឡើង Database */
     if(!have.has(CUR.cls)&&localStorage.getItem(keyOf(CUR.cls)))dbPush(CUR.cls,CUR.year,JSON.parse(localStorage.getItem(keyOf(CUR.cls))));
+    $('dbs').textContent='✔ ទាញពី Database រួច';
   }catch(err){const m=String(err.message||err);$('dbs').textContent='⚠ មិនទាន់ភ្ជាប់ Database';
     if(/function|schema cache|does not exist/i.test(m))toast('⚠️ មិនទាន់ Run child_council.sql ក្នុង Supabase')}
 }
@@ -1554,11 +1556,11 @@ function ccHead(title,lines,annex){
 }
 function docPlan(){
   const d=D;
-  const rows=d.acts.map((a,i)=>`<tr><td class="c">${toKh(i+1)}</td><td>${esc(a.t)}</td>${a.p.map(p=>`<td class="c">${p==null?'':toKh(p+1)}</td>`).join('')}</tr>`).join('');
+  const rows=d.acts.map((a,i)=>`<tr><td class="c">${toKh(i+1)}</td><td>${esc(a.t)}</td>${a.p.map(p=>`<td class="c">${p==null?'':'អនុសាខាទី'+toKh(p+1)}</td>`).join('')}</tr>`).join('');
   const html=ccHead('តារាងផែនការសកម្មភាពប្រចាំសប្ដាហ៍របស់សាខា','សាខា'+clsT()+'<br>ឆ្នាំសិក្សា '+yrTxt(),'ឧបសម្ព័ន្ធទី៥')+
   `<table class="dt"><thead><tr><th rowspan="2" style="width:7%">ល.រ</th><th rowspan="2">ឈ្មោះសកម្មភាពប្រចាំថ្ងៃ សម្រាប់អនុវត្ត</th><th colspan="6">ថ្ងៃដែលអនុសាខាទទួលខុសត្រូវ</th></tr><tr>${WD.map(w=>`<th style="width:9%">${w}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`+
   sigRow([{k:'dir',title:'បានឃើញ និងឯកភាព<br>'+dirTitleTxt()},{k:'tch',title:'គ្រូទទួលបន្ទុកថ្នាក់'},{k:'chair',title:'ប្រធានសាខា',name:d.chair}],d);
-  return [sheet(html,'one cc2')];
+  return [sheet(html,'one cc2 ccp')];
 }
 const FACE=(c,m)=>`<svg viewBox="0 0 24 24" width="1.5em" height="1.5em" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><circle cx="8.8" cy="10" r=".6" fill="${c}"/><circle cx="15.2" cy="10" r=".6" fill="${c}"/><path d="${m}"/></svg>`;
 function docDaily(){
@@ -1570,7 +1572,7 @@ function docDaily(){
     <table class="dt"><thead><tr><th rowspan="2" style="width:15%">ឈ្មោះអនុសាខា</th><th rowspan="2">សកម្មភាពដែលត្រូវធ្វើ</th><th colspan="3">ការចូលរួមធ្វើសកម្មភាព ☑</th><th rowspan="2" style="width:20%">យោបល់របស់អ្នកត្រួតពិនិត្យ</th></tr>
     <tr><th style="width:8%">ខ្សោយ<br>${FACE('#dc2626','M8 16c1-1.4 2.2-2 4-2s3 .6 4 2')}</th><th style="width:8%">មធ្យម<br>${FACE('#d97706','M8.5 15h7')}</th><th style="width:8%">ល្អ<br>${FACE('#16a34a','M8 14c1 1.6 2.2 2.3 4 2.3s3-.7 4-2.3')}</th></tr></thead><tbody>${rows}</tbody></table>`+
     sigRow([{k:'tch2',title:'បានឃើញ និងឯកភាព<br>គ្រូប្រចាំថ្នាក់ និងជាទីប្រឹក្សា'},{k:'dots',title:'អ្នកត្រួតពិនិត្យ<br>ប្រធានសាខា',name:d.chair}],d);
-    return sheet(html,'one cc2');
+    return sheet(html,'one cc2 ccp');
   });
 }
 const DOCS={chart:docChart,plan:docPlan,daily:docDaily};
@@ -1719,6 +1721,8 @@ async function doPdf(){
       const host=document.createElement('div');host.style.cssText='position:fixed;left:-20000px;top:0;margin:0;padding:0;background:#fff;pointer-events:none';
       const cl=sh.cloneNode(true);cl.style.boxShadow='none';cl.style.margin='0';cl.style.zoom='';host.appendChild(cl);document.body.appendChild(host);
       if(sh.classList.contains('one')){const inn=cl.querySelector('.inner');if(inn){const _p=PGE(),_mm=96/25.4,_t=(PH-_p.mt-_p.mb-2)*_mm,_w=PW-2*_p.ms;inn.style.zoom='';if(inn.querySelector('.cct1')){chartBest(inn,_w,_t,k=>{inn.style.transformOrigin='0 0';inn.style.transform=k!==1?'scale('+k+')':'';inn.style.setProperty('--z',k)})}else{let _z=1;for(let i=0;i<8;i++){inn.style.transformOrigin='0 0';inn.style.transform=_z<1?'scale('+_z+')':'';inn.style.setProperty('--z',_z);inn.style.width=(_w/_z)+'mm';const _h=inn.scrollHeight*_z;if(_h<=_t)break;_z*=_t/_h*.985}}cl.style.height=PH+'mm';cl.style.minHeight='0';cl.style.overflow='hidden'}}
+      /* html2canvas មិនគាំទ្រ object-fit ត្រឹមត្រូវ → ហត្ថលេខា/រូបត្រូវលាតខុស · ប្តូរ <img> ទៅជា background (contain/cover) មុនថត */
+      cl.querySelectorAll('img').forEach(im=>{const cs=getComputedStyle(im),of=cs.objectFit;if(of!=='cover'&&of!=='contain')return;const d=document.createElement('div');d.className=im.className;d.style.cssText='box-sizing:'+cs.boxSizing+';width:'+cs.width+';height:'+cs.height+';border-radius:'+cs.borderRadius+';border:'+cs.borderTopWidth+' '+cs.borderTopStyle+' '+cs.borderTopColor+';margin:'+cs.margin+';flex:none;display:'+(cs.display==='inline'?'inline-block':cs.display)+';vertical-align:'+cs.verticalAlign+';background:url("'+im.src+'") center/'+of+' no-repeat';im.replaceWith(d)});
       let c;try{c=await html2canvas(cl,{scale:2.4,backgroundColor:'#fff',useCORS:true,scrollX:0,scrollY:0,x:0,y:0,width:cl.offsetWidth,height:cl.offsetHeight,windowWidth:Math.max(cl.offsetWidth,document.documentElement.clientWidth),windowHeight:Math.max(cl.offsetHeight,document.documentElement.clientHeight),onclone:fixModernColors})}finally{host.remove()}
       const pageH=c.width*PH/PW,one=sh.classList.contains('one');
       const n=one?1:Math.max(1,Math.ceil(c.height/pageH-0.02));
