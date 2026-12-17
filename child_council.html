@@ -493,6 +493,7 @@ select{font-family:'Battambang',sans-serif!important}
 .ccvs2{display:grid;grid-template-columns:1fr 1fr;gap:0 .4em}
 .ccvh{text-align:center}
 .ccsubs{display:grid;gap:.35em;padding:0 .1em}
+.cc-stk .ccsubs{grid-template-columns:1fr!important}.cc-stk .ccvh .ccon{display:none}.cc-stk .ccvh .ccsubs{margin-top:.4em}
 .cc2 .cct{border:1px solid var(--b);font-size:1em;line-height:1.4}.cc2 .cct th{background:#fff;color:var(--b);border:0;border-bottom:1px solid var(--b);text-align:center;font-size:1em;padding:.05em .3em}.cc2 .cct td{border:0;border-bottom:1px solid #cbd5e1;padding:0 .3em;white-space:nowrap}.cc2 .cct td.rr{text-align:right}.cc2 .cct td.pc{width:1%;padding:.1em .2em .1em .3em}.cc2 .cct td.pc img{width:.8cm;height:.8cm;border-radius:50%;object-fit:cover;display:block;border:1px solid #94a3b8}
 .cc2 .sig{margin-top:.2em;gap:6px}.cc2 .sig .sg{flex:1;min-width:0!important}.cc2 .ccan2{text-align:right;font-weight:700;color:var(--b)}.cc2 .ccsb{text-align:center;line-height:1.7;margin-bottom:.4em}.cc2 table.dt th,.cc2 table.dt td{border-color:var(--b)}.cc2 table.dt th{font-family:'Moul',serif;font-weight:400;color:var(--b);background:#fff}.cc2 .cck .kh1{font-size:1.3em;line-height:1.5}.cc2 .cck .kh2{font-size:1em;line-height:1.5}.cc2 .cck .orn{margin:.05em 0 .1em}.cc2 .ccfr{padding:.3em .6em .4em;margin:3px}
 .phb{width:34px;height:34px;border:1.5px solid var(--inl);border-radius:9px;background:var(--in);color:var(--muted);cursor:pointer;padding:0;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;flex:none}.phb img{width:100%;height:100%;object-fit:cover}
@@ -1654,10 +1655,26 @@ function applySet(){
 function resetSet(){if(isChartPv()){delete GL.page.ch;saveG();renderPv();openSet();return}const k={office:GL.page.office,school:GL.page.school,place:GL.page.place,principal:GL.page.principal};GL.page=Object.assign({},PAGE0,k);saveG();saveNow();renderPv();openSet()}
 
 /* ===== print / pdf / excel ===== */
+/* រចនាសម្ព័ន្ធ៖ រកទំហំអក្សរធំបំផុតដែលសមទាំងទទឹង និងកម្ពស់ក្រដាស (ប្តូរក្រដាស/ទិស → អក្សរសមស្វ័យប្រវត្តិ) */
+function chartFit(inn,wmm,target,apply){
+  const fits=z=>{apply(z);inn.style.width=(wmm/z)+'mm';return inn.scrollHeight*z<=target&&inn.scrollWidth<=inn.clientWidth+1};
+  let lo=.3,hi=1.9,best=lo;
+  if(fits(hi))return hi;
+  for(let i=0;i<14;i++){const m=(lo+hi)/2;if(fits(m)){lo=m;best=m}else hi=m}
+  apply(best);inn.style.width=(wmm/best)+'mm';return best;
+}
+/* ជ្រើសប្លង់ដែលអក្សរធំជាងគេ៖ អនុសាខាតម្រៀបផ្ដេក (៣ ក្នុងមួយអនុប្រធាន) ឬជង់បញ្ឈរ (សមក្រដាសបញ្ឈរ) */
+function chartBest(inn,wmm,target,apply){
+  inn.classList.remove('cc-stk');const z1=chartFit(inn,wmm,target,apply);
+  inn.classList.add('cc-stk');const z2=chartFit(inn,wmm,target,apply);
+  if(z2>z1*1.08)return z2;
+  inn.classList.remove('cc-stk');return chartFit(inn,wmm,target,apply);
+}
 function fitAll(){
   const p=PGE(),mm=96/25.4,dm=pgDim(p),wmm=dm[0]-2*p.ms,target=(dm[1]-p.mt-p.mb-2)*mm;
   document.querySelectorAll('.sheet.one .inner').forEach(inn=>{
     inn.style.zoom='';inn.style.width='';inn.style.removeProperty('--z');let z=1;
+    if(inn.querySelector('.cct1')){chartBest(inn,wmm,target,k=>{inn.style.zoom=k;inn.style.setProperty('--z',k)});return}
     for(let i=0;i<8;i++){inn.style.zoom=z;inn.style.setProperty('--z',z);inn.style.width=(wmm/z)+'mm';const h=inn.scrollHeight*z;if(h<=target)break;z*=target/h*.985}
   });
 }
@@ -1702,7 +1719,7 @@ async function doPdf(){
       /* ថតពីច្បាប់ចម្លងក្រៅអេក្រង់ ទំហំពិត គ្មាន zoom/scroll/ស្រមោល → ហត្ថលេខា និងត្រា នៅត្រង់កន្លែងដូចក្នុងទំព័រមើលមុន */
       const host=document.createElement('div');host.style.cssText='position:fixed;left:-20000px;top:0;margin:0;padding:0;background:#fff;pointer-events:none';
       const cl=sh.cloneNode(true);cl.style.boxShadow='none';cl.style.margin='0';cl.style.zoom='';host.appendChild(cl);document.body.appendChild(host);
-      if(sh.classList.contains('one')){const inn=cl.querySelector('.inner');if(inn){const _p=PGE(),_mm=96/25.4,_t=(PH-_p.mt-_p.mb-2)*_mm,_w=PW-2*_p.ms;inn.style.zoom='';let _z=1;for(let i=0;i<8;i++){inn.style.transformOrigin='0 0';inn.style.transform=_z<1?'scale('+_z+')':'';inn.style.setProperty('--z',_z);inn.style.width=(_w/_z)+'mm';const _h=inn.scrollHeight*_z;if(_h<=_t)break;_z*=_t/_h*.985}cl.style.height=PH+'mm';cl.style.minHeight='0';cl.style.overflow='hidden'}}
+      if(sh.classList.contains('one')){const inn=cl.querySelector('.inner');if(inn){const _p=PGE(),_mm=96/25.4,_t=(PH-_p.mt-_p.mb-2)*_mm,_w=PW-2*_p.ms;inn.style.zoom='';if(inn.querySelector('.cct1')){chartBest(inn,_w,_t,k=>{inn.style.transformOrigin='0 0';inn.style.transform=k!==1?'scale('+k+')':'';inn.style.setProperty('--z',k)})}else{let _z=1;for(let i=0;i<8;i++){inn.style.transformOrigin='0 0';inn.style.transform=_z<1?'scale('+_z+')':'';inn.style.setProperty('--z',_z);inn.style.width=(_w/_z)+'mm';const _h=inn.scrollHeight*_z;if(_h<=_t)break;_z*=_t/_h*.985}}cl.style.height=PH+'mm';cl.style.minHeight='0';cl.style.overflow='hidden'}}
       let c;try{c=await html2canvas(cl,{scale:2.4,backgroundColor:'#fff',useCORS:true,scrollX:0,scrollY:0,x:0,y:0,width:cl.offsetWidth,height:cl.offsetHeight,windowWidth:Math.max(cl.offsetWidth,document.documentElement.clientWidth),windowHeight:Math.max(cl.offsetHeight,document.documentElement.clientHeight),onclone:fixModernColors})}finally{host.remove()}
       const pageH=c.width*PH/PW,one=sh.classList.contains('one');
       const n=one?1:Math.max(1,Math.ceil(c.height/pageH-0.02));
