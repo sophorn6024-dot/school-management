@@ -452,7 +452,7 @@ select{font-family:'Battambang',sans-serif!important}
 .ccdu{font-size:11.5px;color:var(--muted);line-height:1.6;margin-bottom:6px}
 .ccmr{display:flex;align-items:center;gap:6px;margin-top:4px}.ccmr .nm{flex:1;min-width:0;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ccmr .fc{width:96px;flex:none}
 .del{border:0;background:transparent;color:var(--bad);cursor:pointer;padding:4px;border-radius:8px}
-.ccpl{overflow:auto}.ccpl table{border-collapse:collapse;width:100%;min-width:620px}.ccpl th,.ccpl td{border:1px solid var(--line);padding:4px 6px;font-size:12.5px}.ccpl th{background:var(--thead)}.ccpl .fc{width:100%}
+.ccpl{overflow:auto}.ccpl table{border-collapse:collapse;width:100%;min-width:1000px}.ccpl th,.ccpl td{border:1px solid var(--line);padding:4px 6px;font-size:12.5px}.ccpl th{background:var(--thead)}.ccpl .fc{width:100%}
 @media(max-width:820px){.ccg3,.ccgrid3{grid-template-columns:1fr}}
 /* ===== print docs ===== */
 .ccan{text-align:right;font-weight:700;font-size:.95em}
@@ -1417,14 +1417,14 @@ function renderEd(){
     <label>អនុប្រធានទី២<span class="ccrow">${pickBtn('v2')}</span></label></div>`);
   h+=sec('អនុសាខា',`<div class="ccgrid3">${d.subs.map((s,i)=>subCard(s,i)).join('')}</div>`,
     `<span class="cch"><button class="btn sm" onclick="autoDist()">ចែកសិស្សស្វ័យប្រវត្តិ</button> <b>${toKh(inSub)}</b> / ${toKh(total-[d.chair,d.v1,d.v2].filter(Boolean).length)} នាក់</span>`);
-  h+=sec('ផែនការសកម្មភាពប្រចាំសប្ដាហ៍',`<div class="ccpl"><table><thead><tr><th>សកម្មភាព</th>${WD.map(w=>`<th>${w}</th>`).join('')}<th></th></tr></thead><tbody>${d.acts.map((a,i)=>`<tr><td><input class="fc" value="${esc(a.t)}" onchange="D.acts[${i}].t=this.value.trim();saveNow();renderEd()"></td>${a.p.map((p,k)=>`<td><select class="fc" onchange="D.acts[${i}].p[${k}]=this.value===''?null:+this.value;saveNow();renderEd()"><option value="" ${p==null?'selected':''}>—</option>${d.subs.map((_,j)=>`<option value="${j}" ${j===p?'selected':''}>${toKh(j+1)}</option>`).join('')}</select></td>`).join('')}<td><button class="del" onclick="delAct(${i})">${IC.trash}</button></td></tr>`).join('')}</tbody></table></div>
+  h+=sec('ផែនការសកម្មភាពប្រចាំសប្ដាហ៍',`<div class="ccpl"><table><thead><tr><th>សកម្មភាព</th>${WD.map(w=>`<th>${w}</th>`).join('')}<th></th></tr></thead><tbody>${d.acts.map((a,i)=>`<tr><td><input class="fc" value="${esc(a.t)}" onchange="D.acts[${i}].t=this.value.trim();saveNow();renderEd()"></td>${a.p.map((p,k)=>`<td><select class="fc" onchange="D.acts[${i}].p[${k}]=this.value===''?null:+this.value;saveNow();renderEd()"><option value="" ${p==null?'selected':''}>—</option>${d.subs.map((_,j)=>`<option value="${j}" ${j===p?'selected':''}>អនុសាខាទី${toKh(j+1)}</option>`).join('')}</select></td>`).join('')}<td><button class="del" onclick="delAct(${i})">${IC.trash}</button></td></tr>`).join('')}</tbody></table></div>
     ${d.acts.every(a=>a.p.every(x=>x==null))?'<div style="color:var(--muted);font-size:12.5px;margin-top:8px">ℹ️ មិនទាន់រៀបវេនទេ — ចុច «រៀបវេនស្វ័យប្រវត្តិ» ឬជ្រើសអនុសាខាដោយដៃ</div>':''}<div class="ccrow" style="margin-top:8px"><button class="btn sm" onclick="addAct()">${IC.plus}បន្ថែមសកម្មភាព</button><button class="btn sm" onclick="autoPlan()">រៀបវេនស្វ័យប្រវត្តិ</button></div>`);
   h+=sec('ពិន្ទុចលនាកុមារ ៣ ល្អ',scoreHtml());
   const sy=window.scrollY;$('edBody').innerHTML=h;enhanceAll($('ed'));window.scrollTo(0,sy);
 }
 function subCard(s,i){
   const d=D;
-  const duty=WD.map((w,k)=>{const as=d.acts.filter(a=>a.p[k]===i).map(a=>a.t).filter(Boolean);return as.length?`<div><b>${w}៖</b> ${esc(as.join(' · '))}</div>`:''}).join('');
+  const duty=WD.map((w,k)=>{if(k!==i%6)return '';const as=d.acts.filter(a=>a.p[k]===i).map(a=>a.t).filter(Boolean);return as.length?`<div><b>${w}៖</b> ${esc(as.join(' · '))}</div>`:''}).join('');
   const free=STU.filter(z=>!usedSet().has(z.n));
   return `<div class="ccsc"><div class="ccsh"><span class="nb">${toKh(i+1)}</span><b>អនុសាខាទី${toKh(i+1)}</b><span class="ct">${toKh(s.m.length)} នាក់</span></div>
    <div class="ccdu">${duty||'<i>មិនទាន់មានភារកិច្ច</i>'}</div>
@@ -1520,12 +1520,12 @@ function sgCol(c,d){
   const sd=d.signDate||todayIso(),sp=isoParts(sd),pp=isoParts(GL.pDate);
   const ttl=`<div class="tt" style="color:#1d4ed8">${c.title}</div>`;
   const tn=teacherOf(CUR.cls,d);
-  if(c.k==='dir')return `<div class="sg"><div style="visibility:hidden">${esc(lunarOf(sd))}</div><div>${pp?esc(solarTxt(pp)):'&nbsp;'}</div>${ttl}${gapP('4.4em')}<div class="f-nm">${dirNameHtml()}</div></div>`;
-  if(c.k==='mid')return `<div class="sg"><div style="visibility:hidden">${esc(lunarOf(sd))}</div><div style="visibility:hidden">x</div>${ttl}<div class="gap" style="height:4.4em"></div><div class="f-nm">${c.name?esc(c.name):'&nbsp;'}</div></div>`;
-  if(c.k==='tch')return `<div class="sg" style="min-width:300px"><div>${esc(lunarOf(sd))}</div><div>${esc(solarTxt(sp))}</div>${ttl}${gapT('4.4em')}<div class="f-nm">${nmH(tn)}</div></div>`;
-  if(c.k==='tch2')return `<div class="sg" style="min-width:300px"><div style="visibility:hidden">${esc(lunarOf(sd))}</div><div style="visibility:hidden">x</div>${ttl}${gapT('4.4em')}<div class="f-nm">${nmH(tn)}</div></div>`;
-  if(c.k==='dots')return `<div class="sg" style="min-width:300px"><div>${esc(lunarOf(sd))}</div><div>${esc(solarTxt(sp))}</div>${ttl}<div class="gap" style="height:4.4em"></div><div class="f-nm">${nmH(c.name)}</div></div>`;
-  return `<div class="sg"><div style="visibility:hidden">x</div><div style="visibility:hidden">x</div>${ttl}<div class="gap" style="height:4.4em"></div><div class="f-nm">${nmH(c.name)}</div></div>`;
+  if(c.k==='dir')return `<div class="sg"><div style="visibility:hidden">${esc(lunarOf(sd))}</div><div>${pp?esc(solarTxt(pp)):'&nbsp;'}</div>${ttl}${gapP()}<div class="f-nm">${dirNameHtml()}</div></div>`;
+  if(c.k==='mid')return `<div class="sg"><div style="visibility:hidden">${esc(lunarOf(sd))}</div><div style="visibility:hidden">x</div>${ttl}<div class="gap"></div><div class="f-nm">${c.name?esc(c.name):'&nbsp;'}</div></div>`;
+  if(c.k==='tch')return `<div class="sg" style="min-width:300px"><div>${esc(lunarOf(sd))}</div><div>${esc(solarTxt(sp))}</div>${ttl}${gapT()}<div class="f-nm">${nmH(tn)}</div></div>`;
+  if(c.k==='tch2')return `<div class="sg" style="min-width:300px"><div style="visibility:hidden">${esc(lunarOf(sd))}</div><div style="visibility:hidden">x</div>${ttl}${gapT()}<div class="f-nm">${nmH(tn)}</div></div>`;
+  if(c.k==='dots')return `<div class="sg" style="min-width:300px"><div>${esc(lunarOf(sd))}</div><div>${esc(solarTxt(sp))}</div>${ttl}<div class="gap"></div><div class="f-nm">${nmH(c.name)}</div></div>`;
+  return `<div class="sg"><div style="visibility:hidden">x</div><div style="visibility:hidden">x</div>${ttl}<div class="gap"></div><div class="f-nm">${nmH(c.name)}</div></div>`;
 }
 const sigRow=(cols,d)=>`<div class="sig">${cols.map(c=>sgCol(c,d)).join('')}</div>`;
 function subTable(s,i){
