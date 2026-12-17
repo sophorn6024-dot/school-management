@@ -482,6 +482,8 @@ select{font-family:'Battambang',sans-serif!important}
 .cc2 .sig{margin-top:.2em;gap:6px}.cc2 .sig .sg{flex:1;min-width:0!important}.cc2 .ccan2{text-align:right;font-weight:700;color:var(--b)}.cc2 .ccsb{text-align:center;line-height:1.7;margin-bottom:.4em}.cc2 table.dt th,.cc2 table.dt td{border-color:var(--b)}.cc2 table.dt th{font-family:'Moul',serif;font-weight:400;color:var(--b);background:#fff}.cc2 .cck .kh1{font-size:1.3em;line-height:1.5}.cc2 .cck .kh2{font-size:1em;line-height:1.5}.cc2 .cck .orn{margin:.05em 0 .1em}.cc2 .ccfr{padding:.3em .6em .4em;margin:3px}
 .phb{width:34px;height:34px;border:1.5px solid var(--inl);border-radius:9px;background:var(--in);color:var(--muted);cursor:pointer;padding:0;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;flex:none}.phb img{width:100%;height:100%;object-fit:cover}
 .ava{width:28px;height:28px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px;background:var(--in);border:1px solid var(--line);flex:none}
+.ccpick{flex:1;display:flex;align-items:center;gap:6px;height:38px;cursor:pointer;text-align:left;min-width:0}.ccpick .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ccpick .chv{width:0;height:0;border-left:4.5px solid transparent;border-right:4.5px solid transparent;border-top:6px solid currentColor;opacity:.6}
+.spi{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:12px;cursor:pointer;border-bottom:1px solid var(--line)}.spi:hover{background:var(--acs)}.spi .nm{flex:1;display:flex;flex-direction:column;font-size:14px}.spi small{font-size:11.5px;color:var(--muted)}.spi.dis{opacity:.45;cursor:default}.spi.dis:hover{background:transparent}.spi.on{background:var(--acs);color:var(--ac)}
 </style>
 </head>
 <body>
@@ -1391,9 +1393,9 @@ function renderEd(){
     <label>ទីប្រឹក្សា (គ្រូ)<span class="ccrow"><input class="fc" style="flex:1" value="${esc(d.advisor||teacherOf(CUR.cls,d))}" onchange="D.advisor=this.value.trim();saveNow()">${phBtn('t')}</span></label>
     <label>ថ្ងៃប្រជុំ<span class="ccrow"><select class="fc" onchange="D.mDay=this.value;saveNow()">${['ចន្ទ','អង្គារ','ពុធ','ព្រហស្បតិ៍','សុក្រ','សៅរ៍','អាទិត្យ'].map(x=>`<option ${x===d.mDay?'selected':''}>${x}</option>`).join('')}</select><select class="fc" onchange="D.mWeek=this.value;saveNow()">${['១','២','៣','៤'].map(x=>`<option value="${x}" ${x===d.mWeek?'selected':''}>សប្ដាហ៍ទី${x}</option>`).join('')}</select></span></label></div>`);
   h+=sec('គណៈកម្មាធិការសាខា',`<div class="ccg3">
-    <label>ប្រធាន<span class="ccrow"><select class="fc" style="flex:1" onchange="setCm('chair',this.value)">${optStu(d.chair)}</select>${phBtn('c')}</span></label>
-    <label>អនុប្រធានទី១<span class="ccrow"><select class="fc" style="flex:1" onchange="setCm('v1',this.value)">${optStu(d.v1)}</select>${phBtn('v1')}</span></label>
-    <label>អនុប្រធានទី២<span class="ccrow"><select class="fc" style="flex:1" onchange="setCm('v2',this.value)">${optStu(d.v2)}</select>${phBtn('v2')}</span></label></div>`);
+    <label>ប្រធាន<span class="ccrow">${pickBtn('chair')}${phBtn('c')}</span></label>
+    <label>អនុប្រធានទី១<span class="ccrow">${pickBtn('v1')}${phBtn('v1')}</span></label>
+    <label>អនុប្រធានទី២<span class="ccrow">${pickBtn('v2')}${phBtn('v2')}</span></label></div>`);
   h+=sec('អនុសាខា',`<div class="ccgrid3">${d.subs.map((s,i)=>subCard(s,i)).join('')}</div>`,
     `<span class="cch"><button class="btn sm" onclick="autoDist()">ចែកសិស្សស្វ័យប្រវត្តិ</button> <b>${toKh(inSub)}</b> / ${toKh(total-[d.chair,d.v1,d.v2].filter(Boolean).length)} នាក់</span>`);
   h+=sec('ផែនការសកម្មភាពប្រចាំសប្ដាហ៍',`<div class="ccpl"><table><thead><tr><th>សកម្មភាព</th>${WD.map(w=>`<th>${w}</th>`).join('')}<th></th></tr></thead><tbody>${d.acts.map((a,i)=>`<tr><td><input class="fc" value="${esc(a.t)}" onchange="D.acts[${i}].t=this.value.trim();saveNow();renderEd()"></td>${a.p.map((p,k)=>`<td><select class="fc" onchange="D.acts[${i}].p[${k}]=this.value===''?null:+this.value;saveNow();renderEd()"><option value="" ${p==null?'selected':''}>—</option>${d.subs.map((_,j)=>`<option value="${j}" ${j===p?'selected':''}>${toKh(j+1)}</option>`).join('')}</select></td>`).join('')}<td><button class="del" onclick="delAct(${i})">${IC.trash}</button></td></tr>`).join('')}</tbody></table></div>
@@ -1411,6 +1413,29 @@ function subCard(s,i){
    <select class="fc" style="width:100%;margin-top:6px" onchange="addSm(${i},this.value)"><option value="">+ បន្ថែមសិស្ស...</option>${free.map(z=>`<option value="${esc(z.n)}">${esc(z.n)}</option>`).join('')}</select></div>`;
 }
 function setN(v){D.n=+v;D=norm(D);saveNow();renderEd()}
+const SLOTL={chair:'ប្រធាន',v1:'អនុប្រធានទី១',v2:'អនុប្រធានទី២'};
+function pickBtn(slot){const n=D[slot];return `<button type="button" class="fc ccpick" onclick="openStuPick('${slot}')">${n?avaOf(n)+'<span class="nm">'+esc(n)+'</span>':'<span class="nm" style="color:var(--muted)">— ជ្រើសសិស្ស —</span>'}<i class="chv"></i></button>`}
+function spWhere(slot,n){for(const k of ['chair','v1','v2'])if(k!==slot&&D[k]===n)return {cm:1,t:'មានតួនាទីរួចហើយ'};const i=D.subs.findIndex(s=>s.m.some(x=>x.n===n));return i>=0?{cm:0,t:'នៅអនុសាខាទី'+toKh(i+1)}:{cm:0,t:''}}
+function openStuPick(slot){
+  $('md').className='md';
+  $('md').innerHTML=`<header><h4>ជ្រើស${SLOTL[slot]}</h4><button class="x" onclick="closeMd()">✕</button></header><div class="bd2"><input class="fc" id="spQ" placeholder="ស្វែងរក..." autocomplete="off" oninput="spRender('${slot}')"><div id="spL" style="max-height:52vh;overflow:auto"></div></div>`;
+  $('ov').classList.add('show');spRender(slot);
+}
+function spRender(slot){
+  const q=($('spQ').value||'').trim().toLowerCase(),cur=D[slot];
+  let h=cur?`<div class="spi" onclick="spPick('${slot}',-1)"><span class="nm" style="color:var(--bad)">✕ ដកចេញ (គ្មាន${SLOTL[slot]})</span></div>`:'';
+  STU.forEach((z,i)=>{
+    if(q&&z.n.toLowerCase().indexOf(q)<0)return;
+    const w=spWhere(slot,z.n);
+    h+=`<div class="spi${w.cm?' dis':''}${z.n===cur?' on':''}" ${w.cm?'':`onclick="spPick('${slot}',${i})"`}>${avaOf(z.n)}<span class="nm">${esc(z.n)}${w.t?`<small>${w.t}</small>`:''}</span>${z.n===cur?'<b>✓</b>':''}</div>`;
+  });
+  $('spL').innerHTML=h||'<div style="padding:14px;color:var(--muted)">រកមិនឃើញ</div>';
+}
+function spPick(slot,i){
+  const n=i<0?'':STU[i].n;
+  if(n)D.subs.forEach(s=>{s.m=s.m.filter(x=>x.n!==n)});
+  D[slot]=n;saveNow();closeMd();renderEd();
+}
 function setCm(k,v){D[k]=v;saveNow();renderEd()}
 function addSm(i,n){if(!n)return;const s=D.subs[i];s.m.push({n:n,r:s.m.length===0?'ប្រធាន':s.m.length===1?'អនុប្រធាន':'សមាជិក'});saveNow();renderEd()}
 function delSm(i,j){D.subs[i].m.splice(j,1);saveNow();renderEd()}
@@ -1426,7 +1451,7 @@ async function autoDist(){
 }
 function addAct(){D.acts.push({t:'',p:[null,null,null,null,null,null]});saveNow();renderEd()}
 async function delAct(i){if(!(await ask('លុបសកម្មភាពនេះ ?')))return;D.acts.splice(i,1);saveNow();renderEd()}
-function autoPlan(){D.acts.forEach((a,i)=>{a.p=[0,1,2,3,4,5].map(k=>(i+k)%D.n)});saveNow();renderEd();toast('បានរៀបវេនស្វ័យប្រវត្តិ')}
+function autoPlan(){const n=Math.max(1,D.subs.length||D.n||1);D.acts.forEach((a,i)=>{a.p=[0,1,2,3,4,5].map(k=>(i+k)%n)});saveNow();renderEd();toast('✔ បានរៀបវេនស្វ័យប្រវត្តិ '+toKh(D.acts.length)+' សកម្មភាព')}
 /* ===== ៣ ល្អ ===== */
 function scoreHtml(){
   const d=D;if(SCSUB>=d.n)SCSUB=0;const s=d.subs[SCSUB];
