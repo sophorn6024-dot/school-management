@@ -1836,6 +1836,9 @@ function renderPv(){
   const sheets=DOCS[PV.type]();
   $('pvz').innerHTML=sheets.join('<div style="height:18px"></div>');
   setPgStyle();fitScreen();if(PV.type==='invite')fitInv();
+  /* 🖨 ឃើញបែបណា បោះពុម្ពចេញបែបនោះ — បង្រួមទំព័រ ១ សន្លឹកឱ្យសមក្រដាសតាំងពី preview */
+  try{fitAll()}catch(e){}
+  try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if($('pv').style.display==='block'){try{fitAll()}catch(e){}}})}catch(e){}
 }
 function renderMtgOpts(){
   const mt=$('pvMtg');
@@ -1946,7 +1949,7 @@ function fitInv(){
 }
 function unfit(){document.querySelectorAll('.sheet .inner').forEach(i=>{i.style.zoom='';i.style.width='';i.style.removeProperty('--z')})}
 window.addEventListener('beforeprint',()=>{if($('pv').style.display==='block'){fitAll();fitInv()}});
-window.addEventListener('afterprint',unfit);
+window.addEventListener('afterprint',()=>{unfit();if($('pv').style.display==='block'){try{fitAll()}catch(e){}}});
 function doPrint(){window.focus();setTimeout(()=>{try{window.print()}catch(e){window.parent.print()}},100)}
 /* html2canvas 1.4.1 មិនស្គាល់ color(...)/color-mix() — បម្លែងជា rgba() មុនគូរ */
 function fixModernColors(doc){
