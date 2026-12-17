@@ -1400,7 +1400,7 @@ function renderEd(){
     `<span class="cch"><button class="btn sm" onclick="autoDist()">ចែកសិស្សស្វ័យប្រវត្តិ</button> <b>${toKh(inSub)}</b> / ${toKh(total-[d.chair,d.v1,d.v2].filter(Boolean).length)} នាក់</span>`);
   h+=sec('ផែនការសកម្មភាពប្រចាំសប្ដាហ៍',`<div class="ccpl"><table><thead><tr><th>សកម្មភាព</th>${WD.map(w=>`<th>${w}</th>`).join('')}<th></th></tr></thead><tbody>${d.acts.map((a,i)=>`<tr><td><input class="fc" value="${esc(a.t)}" onchange="D.acts[${i}].t=this.value.trim();saveNow();renderEd()"></td>${a.p.map((p,k)=>`<td><select class="fc" onchange="D.acts[${i}].p[${k}]=this.value===''?null:+this.value;saveNow();renderEd()"><option value="" ${p==null?'selected':''}>—</option>${d.subs.map((_,j)=>`<option value="${j}" ${j===p?'selected':''}>${toKh(j+1)}</option>`).join('')}</select></td>`).join('')}<td><button class="del" onclick="delAct(${i})">${IC.trash}</button></td></tr>`).join('')}</tbody></table></div>
     ${d.acts.every(a=>a.p.every(x=>x==null))?'<div style="color:var(--muted);font-size:12.5px;margin-top:8px">ℹ️ មិនទាន់រៀបវេនទេ — ចុច «រៀបវេនស្វ័យប្រវត្តិ» ឬជ្រើសអនុសាខាដោយដៃ</div>':''}<div class="ccrow" style="margin-top:8px"><button class="btn sm" onclick="addAct()">${IC.plus}បន្ថែមសកម្មភាព</button><button class="btn sm" onclick="autoPlan()">រៀបវេនស្វ័យប្រវត្តិ</button></div>`);
-  h+=sec('កិច្ចចូលនាកុមារ ៣ ល្អ',scoreHtml());
+  h+=sec('ពិន្ទុចលនាកុមារ ៣ ល្អ',scoreHtml());
   const sy=window.scrollY;$('edBody').innerHTML=h;enhanceAll($('ed'));window.scrollTo(0,sy);
 }
 function subCard(s,i){
