@@ -454,6 +454,34 @@ select{font-family:'Battambang',sans-serif!important}
 .sheet table.dt{border-collapse:collapse;width:100%}.sheet table.dt th,.sheet table.dt td{border:1px solid #111;padding:.3em .5em;vertical-align:middle}.sheet table.dt th{text-align:center;background:#f1f5f9}.sheet table.dt td.c{text-align:center}
 .pvbar .fc{min-width:140px}
 </style>
+<style id="cc2Css">
+.f-nm{font-family:'Moul',serif;font-size:12px;margin-top:2px}
+.sheet.cc2{--b:#1e40af}
+.cc2 .ccfr{border:1.5px solid var(--b);outline:1.5px solid var(--b);outline-offset:3px;padding:.5em .7em .6em;margin:4px}
+.cc2 .cchd{display:grid;grid-template-columns:1fr auto 1fr;align-items:start}
+.cc2 .cco{color:var(--b);font-size:.82em;line-height:1.8}
+.cc2 .cck{text-align:center;color:var(--b)}.cc2 .cck .orn{color:var(--b)}.cc2 .cck .orn:before,.cc2 .cck .orn:after{border-color:var(--b)}
+.cc2 .ccti{text-align:center;color:var(--b);font-size:1.3em;margin:.1em 0 .4em}
+.cc2 .n{font-family:'Moul',serif;color:var(--b);font-size:.95em;margin-top:.15em}.cc2 .r{font-family:'Moul',serif;color:var(--b);font-size:.85em}.cc2 .r b{color:#dc2626}
+.ccpx{width:2.3cm;height:3cm;border:3px double var(--b);margin:0 auto;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:.8em;overflow:hidden;background:#fff}.ccpx img{width:100%;height:100%;object-fit:cover;display:block}
+.cct1{display:grid;grid-template-columns:1fr auto 1fr;align-items:start}
+.cct1>.ccte{display:flex;flex-direction:column;align-items:center;width:fit-content;justify-self:start}
+.cct1 .ccte .ccpx{border:0;width:2.3cm;height:3cm}
+.cct1>.cch1{position:absolute}
+.cct1{position:relative}
+.cct1 .cch1{position:absolute;left:calc(2.3cm + 1.4cm);right:calc(50% + 1.3cm);top:1.5cm;height:0;border-top:2px solid #dc2626}
+.ccar2{position:absolute;right:-1px;top:-6px;border-left:9px solid #dc2626;border-top:5px solid transparent;border-bottom:5px solid transparent}
+.ccch{text-align:center}
+.ccon{position:relative;height:.6cm}.ccon i{position:absolute;display:block}
+.ccon .cv{border-left:2px solid #dc2626}.ccon .chz{top:50%;border-top:2px solid #dc2626}.ccon .cdn{top:50%;bottom:0;border-left:2px solid #dc2626}
+.ccon .cdn:after{content:'';position:absolute;bottom:-1px;left:-6px;border-top:9px solid #dc2626;border-left:5px solid transparent;border-right:5px solid transparent}
+.ccvs2{display:grid;grid-template-columns:1fr 1fr;gap:0 .4em}
+.ccvh{text-align:center}
+.ccsubs{display:grid;gap:.35em;padding:0 .1em}
+.cc2 .cct{border:1px solid var(--b);font-size:.82em}.cc2 .cct th{background:#fff;color:var(--b);border:0;border-bottom:1px solid var(--b);text-align:center}.cc2 .cct td{border:0;border-bottom:1px solid #cbd5e1;padding:.05em .3em;white-space:nowrap}.cc2 .cct td.rr{text-align:right}
+.cc2 .sig{margin-top:.5em}
+.phb{width:34px;height:34px;border:1.5px solid var(--inl);border-radius:9px;background:var(--in);color:var(--muted);cursor:pointer;padding:0;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;flex:none}.phb img{width:100%;height:100%;object-fit:cover}
+</style>
 </head>
 <body>
 <div class="auth" id="auth"><div><h2 style="color:#e11d48;font-size:18px;margin-bottom:8px">សូមចូលប្រើប្រព័ន្ធជាមុន</h2><p style="color:var(--muted);line-height:1.7;margin-bottom:18px">ទំព័រនេះត្រូវការចូលគណនីជាមុនសិន។</p><button class="btn pri" onclick="goIndex()">ទៅទំព័រចូល</button></div></div>
@@ -478,6 +506,7 @@ select{font-family:'Battambang',sans-serif!important}
       </div>
     </div>
     <div id="edBody"></div>
+<input type="file" id="phIn" accept="image/*" style="display:none" onchange="phChosen(this)">
   </div>
 </div>
 <div id="pv">
@@ -1056,7 +1085,7 @@ const ROLES=['ប្រធាន','អនុប្រធាន','សមាជិ
 const ACT0=['បោសសម្អាតក្នុង-ក្រៅថ្នាក់','ស្រោចសួនផ្កាមុខថ្នាក់','ដងទឹកដាក់ធុងចម្រោះ','រៀបចំតុរដ្ឋបាលគ្រូ និងលុបក្តារខៀន','រៀបចំបណ្ណាល័យ','សម្អាត និងដងទឹកដាក់បន្ទប់ទឹក'];
 let CUR={year:'',cls:''},D=null,GL={page:{...PAGE0},pDate:''},CLASSES=[],USERS=[],STU=[],SCSUB=0;
 const uid=()=>Math.random().toString(36).slice(2,9);
-function newData(){return {n:6,advisor:'',mDay:'សៅរ៍',mWeek:'៤',chair:'',v1:'',v2:'',subs:[],acts:ACT0.map((t,i)=>({t:t,p:[0,1,2,3,4,5].map(d=>(i+d)%6)})),scores:{},signDate:''}}
+function newData(){return {ph:{},n:6,advisor:'',mDay:'សៅរ៍',mWeek:'៤',chair:'',v1:'',v2:'',subs:[],acts:ACT0.map((t,i)=>({t:t,p:[0,1,2,3,4,5].map(d=>(i+d)%6)})),scores:{},signDate:''}}
 function norm(d){
   d=Object.assign(newData(),d||{});d.n=Math.min(10,Math.max(1,+d.n||6));
   while(d.subs.length<d.n)d.subs.push({m:[]});d.subs.length=d.n;
@@ -1318,6 +1347,20 @@ function optStu(sel){
   const u=usedSet();
   return '<option value="">— ជ្រើសសិស្ស —</option>'+STU.filter(s=>s.n===sel||!u.has(s.n)).map(s=>`<option value="${esc(s.n)}" ${s.n===sel?'selected':''}>${esc(s.n)}</option>`).join('');
 }
+
+/* ===== រូបថត ===== */
+function phBtn(k){const u=(D.ph||{})[k];return `<button type="button" class="phb" title="រូបថត" onclick="pickPh('${k}')">${u?`<img src="${u}" alt="">`:IC.cam}</button>${u?`<button type="button" class="del" onclick="delPh('${k}')">${IC.trash}</button>`:''}`}
+let _phK='';
+function pickPh(k){_phK=k;const f=$('phIn');f.value='';f.click()}
+function delPh(k){if(D.ph)delete D.ph[k];saveNow();renderEd()}
+function phChosen(f){
+  if(!f||!f.files||!f.files[0])return;const fr=new FileReader();
+  fr.onload=()=>{const im=new Image();im.onload=()=>{
+    const W=300,H=390,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);
+    const sc=Math.max(W/im.width,H/im.height),w=im.width*sc,h=im.height*sc;x.drawImage(im,(W-w)/2,(H-h)/3,w,h);
+    D.ph=D.ph||{};D.ph[_phK]=cv.toDataURL('image/jpeg',.85);saveNow();renderEd()};im.src=fr.result};
+  fr.readAsDataURL(f.files[0]);
+}
 /* ===== editor ===== */
 function renderEd(){
   const d=D,total=STU.length,inSub=d.subs.reduce((a,s)=>a+s.m.length,0);
@@ -1326,12 +1369,12 @@ function renderEd(){
   let h='';
   h+=sec('ព័ត៌មានសាខា',`<div class="ccg3">
     <label>ចំនួនអនុសាខា<select class="fc" onchange="setN(this.value)">${[2,3,4,5,6,7,8,9,10].map(n=>`<option value="${n}" ${n===d.n?'selected':''}>${toKh(n)}</option>`).join('')}</select></label>
-    <label>ទីប្រឹក្សា (គ្រូ)<input class="fc" value="${esc(d.advisor||teacherOf(CUR.cls,d))}" onchange="D.advisor=this.value.trim();saveNow()"></label>
+    <label>ទីប្រឹក្សា (គ្រូ)<span class="ccrow"><input class="fc" style="flex:1" value="${esc(d.advisor||teacherOf(CUR.cls,d))}" onchange="D.advisor=this.value.trim();saveNow()">${phBtn('t')}</span></label>
     <label>ថ្ងៃប្រជុំ<span class="ccrow"><select class="fc" onchange="D.mDay=this.value;saveNow()">${['ចន្ទ','អង្គារ','ពុធ','ព្រហស្បតិ៍','សុក្រ','សៅរ៍','អាទិត្យ'].map(x=>`<option ${x===d.mDay?'selected':''}>${x}</option>`).join('')}</select><select class="fc" onchange="D.mWeek=this.value;saveNow()">${['១','២','៣','៤'].map(x=>`<option value="${x}" ${x===d.mWeek?'selected':''}>សប្ដាហ៍ទី${x}</option>`).join('')}</select></span></label></div>`);
   h+=sec('គណៈកម្មាធិការសាខា',`<div class="ccg3">
-    <label>ប្រធាន<select class="fc" onchange="setCm('chair',this.value)">${optStu(d.chair)}</select></label>
-    <label>អនុប្រធានទី១<select class="fc" onchange="setCm('v1',this.value)">${optStu(d.v1)}</select></label>
-    <label>អនុប្រធានទី២<select class="fc" onchange="setCm('v2',this.value)">${optStu(d.v2)}</select></label></div>`);
+    <label>ប្រធាន<span class="ccrow"><select class="fc" style="flex:1" onchange="setCm('chair',this.value)">${optStu(d.chair)}</select>${phBtn('c')}</span></label>
+    <label>អនុប្រធានទី១<span class="ccrow"><select class="fc" style="flex:1" onchange="setCm('v1',this.value)">${optStu(d.v1)}</select>${phBtn('v1')}</span></label>
+    <label>អនុប្រធានទី២<span class="ccrow"><select class="fc" style="flex:1" onchange="setCm('v2',this.value)">${optStu(d.v2)}</select>${phBtn('v2')}</span></label></div>`);
   h+=sec('អនុសាខា',`<div class="ccgrid3">${d.subs.map((s,i)=>subCard(s,i)).join('')}</div>`,
     `<span class="cch"><button class="btn sm" onclick="autoDist()">ចែកសិស្សស្វ័យប្រវត្តិ</button> <b>${toKh(inSub)}</b> / ${toKh(total-[d.chair,d.v1,d.v2].filter(Boolean).length)} នាក់</span>`);
   h+=sec('ផែនការសកម្មភាពប្រចាំសប្ដាហ៍',`<div class="ccpl"><table><thead><tr><th>សកម្មភាព</th>${WD.map(w=>`<th>${w}</th>`).join('')}<th></th></tr></thead><tbody>${d.acts.map((a,i)=>`<tr><td><input class="fc" value="${esc(a.t)}" onchange="D.acts[${i}].t=this.value.trim();saveNow();renderEd()"></td>${a.p.map((p,k)=>`<td><select class="fc" onchange="D.acts[${i}].p[${k}]=+this.value;saveNow();renderEd()">${d.subs.map((_,j)=>`<option value="${j}" ${j===p?'selected':''}>${toKh(j+1)}</option>`).join('')}</select></td>`).join('')}<td><button class="del" onclick="delAct(${i})">${IC.trash}</button></td></tr>`).join('')}</tbody></table></div>
@@ -1387,7 +1430,7 @@ function teacherOf(cls,d){
 }
 const PAPERS={A4:[210,297],F4:[216,330]};
 const invPaper=()=>'A4';
-function pgDim(p){p=p||GL.page;const d=PAPERS[p.paper]||PAPERS.A4;return p.or==='L'?[d[1],d[0]]:[d[0],d[1]]}
+function pgDim(p){p=p||GL.page;const d=PAPERS[p.paper]||PAPERS.A4;return (PV.type==='chart'&&$('pv')&&$('pv').style.display==='block'?'L':p.or)==='L'?[d[1],d[0]]:[d[0],d[1]]}
 function pgVars(){const p=GL.page,d=pgDim();return `--mt:${p.mt}mm;--mb:${p.mb}mm;--ms:${p.ms}mm;--fz:${(p.fz/100).toFixed(3)};--pw:${d[0]}mm;--ph:${d[1]}mm;--lh:${p.lh?(p.lh/100).toFixed(2):'1.75'}`}
 function sheet(inner,cls){return `<div class="sheet ${cls||''}" style="${pgVars()}"><div class="inner">${inner}</div></div>`}
 function head(title,sub,sub2){
@@ -1403,30 +1446,36 @@ function sgCol(c,d){
   const sd=d.signDate||todayIso(),sp=isoParts(sd),pp=isoParts(GL.pDate);
   const ttl=`<div class="tt" style="color:#1d4ed8">${c.title}</div>`;
   const tn=teacherOf(CUR.cls,d);
-  if(c.k==='dir')return `<div class="sg"><div style="visibility:hidden">${esc(lunarOf(sd))}</div><div>${pp?esc(solarTxt(pp)):'&nbsp;'}</div>${ttl}${gapP('4.4em')}<div style="font-weight:700">${dirNameHtml()}</div></div>`;
-  if(c.k==='mid')return `<div class="sg"><div style="visibility:hidden">${esc(lunarOf(sd))}</div><div style="visibility:hidden">x</div>${ttl}<div class="gap" style="height:4.4em"></div><div style="font-weight:700">${c.name?esc(c.name):'&nbsp;'}</div></div>`;
-  if(c.k==='tch')return `<div class="sg" style="min-width:300px"><div>${esc(lunarOf(sd))}</div><div>${esc(solarTxt(sp))}</div>${ttl}${gapT('4.4em')}<div style="font-weight:700">${nmH(tn)}</div></div>`;
-  if(c.k==='tch2')return `<div class="sg" style="min-width:300px"><div style="visibility:hidden">${esc(lunarOf(sd))}</div><div style="visibility:hidden">x</div>${ttl}${gapT('4.4em')}<div style="font-weight:700">${nmH(tn)}</div></div>`;
-  if(c.k==='dots')return `<div class="sg" style="min-width:300px"><div>${esc(lunarOf(sd))}</div><div>${esc(solarTxt(sp))}</div>${ttl}<div class="gap" style="height:4.4em"></div><div style="font-weight:700">${nmH(c.name)}</div></div>`;
-  return `<div class="sg"><div style="visibility:hidden">x</div><div style="visibility:hidden">x</div>${ttl}<div class="gap" style="height:4.4em"></div><div style="font-weight:700">${nmH(c.name)}</div></div>`;
+  if(c.k==='dir')return `<div class="sg"><div style="visibility:hidden">${esc(lunarOf(sd))}</div><div>${pp?esc(solarTxt(pp)):'&nbsp;'}</div>${ttl}${gapP('4.4em')}<div class="f-nm">${dirNameHtml()}</div></div>`;
+  if(c.k==='mid')return `<div class="sg"><div style="visibility:hidden">${esc(lunarOf(sd))}</div><div style="visibility:hidden">x</div>${ttl}<div class="gap" style="height:4.4em"></div><div class="f-nm">${c.name?esc(c.name):'&nbsp;'}</div></div>`;
+  if(c.k==='tch')return `<div class="sg" style="min-width:300px"><div>${esc(lunarOf(sd))}</div><div>${esc(solarTxt(sp))}</div>${ttl}${gapT('4.4em')}<div class="f-nm">${nmH(tn)}</div></div>`;
+  if(c.k==='tch2')return `<div class="sg" style="min-width:300px"><div style="visibility:hidden">${esc(lunarOf(sd))}</div><div style="visibility:hidden">x</div>${ttl}${gapT('4.4em')}<div class="f-nm">${nmH(tn)}</div></div>`;
+  if(c.k==='dots')return `<div class="sg" style="min-width:300px"><div>${esc(lunarOf(sd))}</div><div>${esc(solarTxt(sp))}</div>${ttl}<div class="gap" style="height:4.4em"></div><div class="f-nm">${nmH(c.name)}</div></div>`;
+  return `<div class="sg"><div style="visibility:hidden">x</div><div style="visibility:hidden">x</div>${ttl}<div class="gap" style="height:4.4em"></div><div class="f-nm">${nmH(c.name)}</div></div>`;
 }
 const sigRow=(cols,d)=>`<div class="sig">${cols.map(c=>sgCol(c,d)).join('')}</div>`;
 function subTable(s,i){
-  const rows=s.m.slice().sort((a,b)=>ROLES.indexOf(a.r)-ROLES.indexOf(b.r)).map(x=>`<tr><td>${esc(x.n)}</td><td class="c">${esc(x.r)}</td></tr>`).join('')||'<tr><td colspan="2" class="c">&nbsp;</td></tr>';
-  return `<table class="cct"><thead><tr><th colspan="2">អនុសាខាទី${toKh(i+1)} (${toKh(s.m.length)} នាក់)</th></tr></thead><tbody>${rows}</tbody></table>`;
+  const rows=s.m.slice().sort((a,b)=>ROLES.indexOf(a.r)-ROLES.indexOf(b.r)).map(x=>`<tr><td>${esc(x.n)}</td><td class="rr">${esc(x.r)}</td></tr>`).join('')||'<tr><td colspan="2">&nbsp;</td></tr>';
+  return `<table class="cct"><thead><tr><th colspan="2">អនុសាខាទី${toKh(i+1)}</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+function ccPh(k,cls){const u=(D.ph||{})[k];return `<div class="ccpx ${cls||''}">${u?`<img alt="" src="${u}">`:'<span>រូបថត</span>'}</div>`}
+function ccCon(kids,topStem){
+  if(!kids)return '';
+  const pos=Array.from({length:kids},(_,i)=>((i+.5)/kids*100));
+  return `<div class="ccon">${topStem?'<i class="cv" style="left:50%;top:0;height:50%"></i>':''}<i class="chz" style="left:${pos[0]}%;right:${100-pos[kids-1]}%"></i>${pos.map(x=>`<i class="cdn" style="left:${x}%"></i>`).join('')}</div>`;
 }
 function docChart(){
-  const d=D,adv=teacherOf(CUR.cls,d);
-  const box=(n,r,c)=>`<div class="ccbx ${c||''}"><div class="n">${nmH(n)}</div><div class="r">${r}</div></div>`;
-  const html=head('រចនាសម្ព័ន្ធគណៈកម្មាធិការសាខា'+clsT(),'ឆ្នាំសិក្សា '+yrTxt())+
-  `<div class="ccf"><div class="cctop">
-    <div class="ccph"><div class="ccphb">រូបថត</div><div class="n">${nmH(adv)}</div><div class="r">ទីប្រឹក្សា</div></div>
-    <i class="ccar"></i>
-    <div class="ccmid">${box(d.chair,'ប្រធានសាខា','ch')}</div>
-    <div class="ccvs"><div class="vr"><i class="ccar"></i>${box(d.v1,'អនុប្រធានទី១')}</div><div class="vr"><i class="ccar"></i>${box(d.v2,'អនុប្រធានទី២')}</div></div>
-   </div><div class="ccgd">${d.subs.map(subTable).join('')}</div></div>`+
-  sigRow([{k:'dir',title:'បានឃើញ និងឯកភាព<br>'+dirTitleTxt()},{k:'mid',title:'បានពិនិត្យត្រឹមត្រូវ<br>គ្រូទទួលបន្ទុកការងារយុវជន/កុមារ'},{k:'tch',title:'(ទីប្រឹក្សា)<br>គ្រូទទួលបន្ទុកថ្នាក់'}],d);
-  return [sheet(html,'one')];
+  const d=D,adv=teacherOf(CUR.cls,d),n=d.subs.length,h1=Math.ceil(n/2);
+  const groups=[d.subs.slice(0,h1).map((s,i)=>[s,i]),d.subs.slice(h1).map((s,i)=>[s,i+h1])];
+  const vice=(k,n2,r,g)=>`<div class="ccvh">${ccPh(k)}<div class="n">${nmH(n2)}</div><div class="r">${r}</div>${ccCon(g.length,true).replace('<i class="cv" style="left:50%;top:0;height:50%"></i>','<i class="cv" style="left:50%;top:0;height:50%"></i>')}<div class="ccsubs" style="grid-template-columns:repeat(${Math.max(1,g.length)},1fr)">${g.map(([s,i])=>subTable(s,i)).join('')}</div></div>`;
+  const html=`<div class="ccfr"><div class="cchd"><div class="cco moul">${orgHtml()}</div><div class="cck"><div class="kh1 moul">ព្រះរាជាណាចក្រកម្ពុជា</div><div class="kh2 moul">ជាតិ សាសនា ព្រះមហាក្សត្រ</div><div class="orn">❖</div></div><div></div></div>
+   <div class="ccti moul">រចនាសម្ព័ន្ធគណៈកម្មាធិការសាខា${clsT()}</div>
+   <div class="cct1"><div class="ccte">${ccPh('t')}<div class="n">${nmH(adv)}</div><div class="r">ទីប្រឹក្សា (គ្រូទទួលបន្ទុកថ្នាក់)</div></div><div class="cch1"><i class="ccar2"></i></div>
+     <div class="ccch">${ccPh('c')}<div class="n">${nmH(d.chair)}</div><div class="r">ប្រធានសាខា</div></div><div></div></div>
+   <div class="ccon c1"><i class="cv" style="left:50%;top:0;height:50%"></i><i class="chz" style="left:25%;right:25%"></i><i class="cdn" style="left:25%"></i><i class="cdn" style="left:75%"></i></div>
+   <div class="ccvs2">${vice('v1',d.v1,'អនុប្រធានទី<b>១</b>',groups[0])}${vice('v2',d.v2,'អនុប្រធានទី<b>២</b>',groups[1])}</div></div>`+
+   sigRow([{k:'dir',title:'បានឃើញ និងឯកភាព<br>'+dirTitleTxt()},{k:'mid',title:'បានពិនិត្យត្រឹមត្រូវ<br>គ្រូទទួលបន្ទុកការងារយុវជន/កុមារ'},{k:'tch',title:'(ទីប្រឹក្សា)<br>គ្រូទទួលបន្ទុកថ្នាក់'}],d);
+  return [sheet(html,'one cc2')];
 }
 function docPlan(){
   const d=D;
