@@ -1134,7 +1134,7 @@ const isoParts=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'')?v.split('-').map(Number):nul
 const todayIso=()=>isoOf(calToday.y,calToday.m,calToday.d);
 function dLabel(v,blank){const p=isoParts(v);return p?kn(p[2])+' '+GM[p[1]-1]+' '+kn(p[0]):(blank||'ជ្រើសថ្ងៃ')}
 /* ===== ព័ត៌មានសាលា/ហត្ថលេខា/ត្រា ពីគណនី (ប្រវត្តិរូបរបស់ខ្ញុំ) ===== */
-let PROF=null,PROFILE_SIG='',STAMP_META=null;
+let PROF=null,PROFILE_SIG='',STAMP_META=null,PROFILE_PH='',USERPH={};
     /* 🔍 ស្កេនរូបត្រា៖ កាត់គែមទទេ រួចរកខ្សែបន្ទាត់រង្វង់ត្រា (ក្រហម) → {url,x,y,d,w,h}  (ហត្ថលេខា/ឈ្មោះដែលលើសរង្វង់ មិនគិតក្នុងទំហំត្រា) */
     function analyzeStamp(src) {
       return new Promise(res => {
@@ -1235,7 +1235,7 @@ async function loadSignAssets(){
     if(!sb||!USER||!USER.username||!pw)return;
     const a={p_u:USER.username,p_p:pw};
     const [pr,sc]=await Promise.all([sb.rpc('staff_my_profile_get',a),sb.rpc('staff_school_get',a)]);
-    PROFILE_SIG=(pr.data&&pr.data.signature_url)||'';
+    PROFILE_SIG=(pr.data&&pr.data.signature_url)||'';PROFILE_PH=(pr.data&&(pr.data.photo_url||(pr.data.row&&pr.data.row.photo_url)||(pr.data.user&&pr.data.user.photo_url)))||'';
     const sd=sc.data;
     if(sd&&sd.ok){
       PROF=sd.data||{};
@@ -1341,7 +1341,7 @@ function ask(q,okLbl){
 async function loadStudents(){
   STU=[];
   try{const {data}=await stRows();
-    (data||[]).filter(s=>cleanGrade(s.grade)===CUR.cls).forEach(s=>{const n=String(s.student_name||'').trim();if(n)STU.push({n:n,sex:s.gender||''})});
+    (data||[]).filter(s=>cleanGrade(s.grade)===CUR.cls).forEach(s=>{const n=String(s.student_name||'').trim();if(n)STU.push({n:n,sex:s.gender||'',ph:s.photo_url||''})});
   }catch(e){}
   const known=new Set(STU.map(s=>s.n));
   const all=[D.chair,D.v1,D.v2].concat(...D.subs.map(s=>s.m.map(x=>x.n))).filter(Boolean);
@@ -1354,7 +1354,18 @@ function optStu(sel){
 }
 
 /* ===== រូបថត ===== */
-function phBtn(k){const u=(D.ph||{})[k];return `<button type="button" class="phb" title="រូបថត" onclick="pickPh('${k}')">${u?`<img src="${u}" alt="">`:IC.cam}</button>${u?`<button type="button" class="del" onclick="delPh('${k}')">${IC.trash}</button>`:''}`}
+function phOf(k){
+  const m=D.ph&&D.ph[k];if(m)return m;
+  if(k==='t'){const tu=teacherUser();if(!tu)return '';return (tu.username===USER.username?PROFILE_PH:'')||USERPH[tu.username]||''}
+  const n={c:D.chair,v1:D.v1,v2:D.v2}[k],st=STU.find(x=>x.n===n);return (st&&st.ph)||'';
+}
+function teacherUser(){
+  const nz=v=>String(v||'').split(/[,;،\/]+/).map(cleanGrade).filter(Boolean);
+  let u=USERS.find(x=>String(x.role||'').toLowerCase().trim()!=='admin'&&nz(x.assigned_classes).includes(CUR.cls));
+  if(!u&&!IS_ADMIN)u=USERS.find(x=>x.username===USER.username)||{username:USER.username};
+  return u||null;
+}
+function phBtn(k){const u=phOf(k),man=D.ph&&D.ph[k];return `<button type="button" class="phb" title="${man?'រូបដែលបានដាក់ដោយដៃ':'រូបដោយស្វ័យប្រវត្តិ · ចុចដើម្បីដាក់រូបផ្សេង'}" onclick="pickPh('${k}')">${u?`<img src="${u}" alt="">`:IC.cam}</button>${man?`<button type="button" class="del" title="ត្រឡប់ទៅរូបស្វ័យប្រវត្តិ" onclick="delPh('${k}')">${IC.trash}</button>`:''}`}
 let _phK='';
 function pickPh(k){_phK=k;const f=$('phIn');f.value='';f.click()}
 function delPh(k){if(D.ph)delete D.ph[k];saveNow();renderEd()}
@@ -1463,7 +1474,7 @@ function subTable(s,i){
   const rows=s.m.slice().sort((a,b)=>ROLES.indexOf(a.r)-ROLES.indexOf(b.r)).map(x=>`<tr><td>${esc(x.n)}</td><td class="rr">${esc(x.r)}</td></tr>`).join('')||'<tr><td colspan="2">&nbsp;</td></tr>';
   return `<table class="cct"><thead><tr><th colspan="2">អនុសាខាទី${toKh(i+1)}</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
-function ccPh(k,cls){const u=(D.ph||{})[k];return `<div class="ccpx ${cls||''}">${u?`<img alt="" src="${u}">`:'<span>រូបថត</span>'}</div>`}
+function ccPh(k,cls){const u=phOf(k);return `<div class="ccpx ${cls||''}">${u?`<img alt="" src="${u}">`:'<span>រូបថត</span>'}</div>`}
 function ccCon(kids,topStem){
   if(!kids)return '';
   const pos=Array.from({length:kids},(_,i)=>((i+.5)/kids*100));
@@ -1668,6 +1679,9 @@ async function initClasses(){
   cs.innerHTML=list.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
   const last=localStorage.getItem('cc_lastClass');if(last&&list.includes(last))cs.value=last;
 }
+async function loadUserPh(){
+  try{const {data}=await sb.from('users').select('username,photo_url');(data||[]).forEach(u=>{if(u.photo_url)USERPH[u.username]=u.photo_url});try{if($('pv').style.display==='block')renderPv();else renderEd()}catch(e){}}catch(e){}
+}
 async function reload(){
   CUR.year=$('selYear').value;CUR.cls=$('selClass').value;await syncDown();
   try{localStorage.setItem('cc_lastClass',CUR.cls)}catch(e){}
@@ -1679,7 +1693,7 @@ async function reload(){
   if(!IS_ADMIN)$('clsPill').style.display='none';
   loadG();initSelectors();await initClasses();enhanceAll($('ed'));
   if(!CLASSES.length){CLASSES=['—'];$('selClass').innerHTML='<option value="—">—</option>'}
-  await reload();loadUsers();loadSignAssets();
+  await reload();loadUsers().then(loadUserPh);loadSignAssets();
 })();
 </script>
 <!-- 🔤 AUTO-SELECT : ប្តូរ <select> ធម្មតា ទៅជាបញ្ជីជ្រើសរើស font Battambang (បញ្ជីរបស់ browser មិនប្រើ font ទំព័រ) -->
