@@ -1095,28 +1095,33 @@ function norm(d){
 const keyOf=cls=>'cc_v1:'+(USER.username||'')+':'+CUR.year+':'+cls;
 const gkey=()=>'cc_g_v1:'+(USER.username||'');
 function loadOf(cls){try{return norm(JSON.parse(localStorage.getItem(keyOf(cls))||'null'))}catch(e){return norm(null)}}
-/* ===== Supabase sync — ប្រើតារាង/មុខងារ គ.គ.ថ. ដដែល (class = 'cc|ថ្នាក់') ===== */
-const TBL='class_committees',RK=c=>'cc|'+c;
+/* ===== Supabase sync — តារាង child_councils តាមមុខងារ staff_council_save / staff_council_get (child_council.sql) ===== */
 let _dbT=null,_warned=false;
+const pwOf=()=>{try{return localStorage.getItem('krou_pw')||''}catch(e){return ''}};
 function dbPush(cls,year,payload){
   if(!sb)return;clearTimeout(_dbT);
   _dbT=setTimeout(async()=>{
-    try{let pw='';try{pw=localStorage.getItem('krou_pw')||''}catch(e){}
-      let {data:r,error}=await sb.rpc('staff_committee_save',{p_u:USER.username||'',p_p:pw,p_year:String(year),p_class:RK(cls),p_data:payload});
-      if(!error&&r&&r.error)error={message:r.error==='forbidden'?'គ្មានសិទ្ធិរក្សាទុកក្នុងថ្នាក់នេះ':'សូមចូលប្រព័ន្ធឡើងវិញ'};
-      if(error)throw error;$('dbs').textContent='✔ រក្សាទុកក្នុង Database';
-    }catch(err){$('dbs').textContent='⚠ រក្សាក្នុងឧបករណ៍ប៉ុណ្ណោះ';if(!_warned){_warned=true;toast('⚠ Database៖ '+String(err.message||err).slice(0,80)+' (បានរក្សាទុកក្នុងឧបករណ៍)')}}
-  },600);
+    try{
+      const {data:r,error}=await sb.rpc('staff_council_save',{p_u:USER.username||'',p_p:pwOf(),p_year:String(year),p_class:String(cls),p_data:payload});
+      let e=error;if(!e&&r&&r.error)e={message:r.error==='forbidden'?'គ្មានសិទ្ធិរក្សាទុកក្នុងថ្នាក់នេះ':r.error==='auth'?'សូមចូលប្រព័ន្ធឡើងវិញ':r.error};
+      if(e)throw e;$('dbs').textContent='✔ រក្សាទុកក្នុង Database';
+    }catch(err){const m=String(err.message||err);$('dbs').textContent='⚠ រក្សាក្នុងឧបករណ៍ប៉ុណ្ណោះ';
+      if(!_warned){_warned=true;toast(/function|schema cache|does not exist/i.test(m)?'⚠️ មិនទាន់ Run child_council.sql ក្នុង Supabase':'❌ '+m.slice(0,90))}}
+  },500);
 }
 function saveNow(){try{localStorage.setItem(keyOf(CUR.cls),JSON.stringify(D));dbPush(CUR.cls,CUR.year,D);return true}catch(e){toast('⚠️ ទំហំផ្ទុកពេញ');return false}}
 async function syncDown(){
   if(!sb)return;
   try{
-    const {data,error}=await sb.from(TBL).select('school_year,class,data').eq('school_year',CUR.year);
-    if(error)throw error;
-    (data||[]).forEach(r=>{if(String(r.class).indexOf('cc|')===0&&r.data&&Object.keys(r.data).length){try{localStorage.setItem(keyOf(String(r.class).slice(3)),JSON.stringify(r.data))}catch(e){}}});
+    const {data,error}=await sb.rpc('staff_council_get',{p_u:USER.username||'',p_p:pwOf(),p_year:String(CUR.year)});
+    if(error)throw error;if(data&&data.error)throw {message:data.error};
+    const have=new Set();
+    ((data&&data.rows)||[]).forEach(r=>{if(r.data&&Object.keys(r.data).length){have.add(r.class);try{localStorage.setItem(keyOf(r.class),JSON.stringify(r.data))}catch(e){}}});
+    /* ទិន្នន័យមានតែក្នុងឧបករណ៍ → ផ្ញើឡើង Database */
+    if(!have.has(CUR.cls)&&localStorage.getItem(keyOf(CUR.cls)))dbPush(CUR.cls,CUR.year,JSON.parse(localStorage.getItem(keyOf(CUR.cls))));
     $('dbs').textContent='✔ ទាញពី Database រួច';
-  }catch(err){$('dbs').textContent='⚠ មិនទាន់ភ្ជាប់ Database'}
+  }catch(err){const m=String(err.message||err);$('dbs').textContent='⚠ មិនទាន់ភ្ជាប់ Database';
+    if(/function|schema cache|does not exist/i.test(m))toast('⚠️ មិនទាន់ Run child_council.sql ក្នុង Supabase')}
 }
 function loadG(){try{const g=JSON.parse(localStorage.getItem(gkey())||'null');if(g){GL.pDate=g.pDate||'';GL.page=Object.assign({},PAGE0,g.page||{})}}catch(e){}}
 function saveG(){try{localStorage.setItem(gkey(),JSON.stringify(GL))}catch(e){}}
