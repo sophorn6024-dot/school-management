@@ -605,7 +605,7 @@ async function stRows(grades){
 
     .cert-body {
       font-family: 'Siemreap', sans-serif;
-      font-size: 14px;
+      font-size: calc(14px * var(--cbs, 1));
       color: #222;
       line-height: 1.8;
     }
@@ -615,7 +615,7 @@ async function stRows(grades){
     .field-highlight {
       font-family: 'Moul', serif;
       font-weight: 400;
-      font-size: 15.5px;
+      font-size: calc(15.5px * var(--cbs, 1));
       color: #800000;
       padding: 0 3px;
       line-height: 1.6;
@@ -624,7 +624,7 @@ async function stRows(grades){
     .student-name {
       font-family: 'Moul', serif;
       font-weight: 400;
-      font-size: 17px;
+      font-size: calc(17px * var(--cbs, 1));
       color: #800000;
       display: inline-block;
       padding: 4px 10px 2px 10px;
@@ -2871,6 +2871,32 @@ function kitStampAbs(){
       try { if (window.__lastCert) renderAllCertificates(window.__lastCert[0], window.__lastCert[1]); } catch (e) {}
     }
     setTimeout(syncModeSeg, 0);
+
+    /* 📐 ស៊ុមខ្លះមានទំហំអត្ថបទតូច → អត្ថបទធ្លាក់ជួរច្រើន។ បន្ថយទំហំអក្សរក្នុងតួបណ្ណដោយស្វ័យប្រវត្តិ
+       រហូតដល់ចំនួនជួរស្មើនឹងចំនួនជួរដែលបានរចនា (តាមចំនួន <br> + 1) */
+    function certRowCount(b) {
+      var r = document.createRange(); r.selectNodeContents(b);
+      var bb = b.getBoundingClientRect(), k = b.offsetWidth ? bb.width / b.offsetWidth : 1, tol = 9 * (k || 1), tops = [];
+      Array.prototype.forEach.call(r.getClientRects(), function (q) {
+        if (q.width < 1 || q.height < 4) return;
+        if (!tops.some(function (x) { return Math.abs(x - q.top) < tol; })) tops.push(q.top);
+      });
+      return tops.length;
+    }
+    function fitCertBody(c) {
+      var b = c.querySelector('.cert-body'); if (!b) return;
+      b.style.setProperty('--cbs', '1');
+      if (!b.offsetWidth) return;                                   // លាក់នៅឡើយ
+      var want = b.querySelectorAll('br').length + 1, s = 1;
+      while (certRowCount(b) > want && s > 0.65) { s = Math.round((s - 0.02) * 100) / 100; b.style.setProperty('--cbs', String(s)); }
+    }
+    function fitAllCertBodies() { try { document.querySelectorAll('.certificate-container').forEach(fitCertBody); } catch (e) {} }
+    var __uafOrig = updateAllFrames;
+    updateAllFrames = function () { var r = __uafOrig.apply(this, arguments); setTimeout(fitAllCertBodies, 0); return r; };
+    var __racOrig = renderAllCertificates;
+    renderAllCertificates = function () { var r = __racOrig.apply(this, arguments); setTimeout(fitAllCertBodies, 0); return r; };
+    try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(fitAllCertBodies, 50); }); } catch (e) {}
+    window.addEventListener('load', function () { setTimeout(fitAllCertBodies, 200); });
 
     /* 📄 ទាញយក PDF កម្រិតច្បាស់ (ថតជារូប JPEG គុណភាពខ្ពស់ ~៣០០dpi ក្រដាសតាមការរៀបចំទំព័រ) */
     var __certPdfBusy = false;
