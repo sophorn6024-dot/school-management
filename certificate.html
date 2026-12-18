@@ -2720,6 +2720,9 @@ function kitStampAbs(){
         let classes = [];
         if (!error && data) {
           classes = [...new Set(data.map(d => cleanGrade(d.grade)).filter(Boolean))];
+          /* 🔢 តម្រៀបតាមលំដាប់៖ ១ក, ១ខ, ២ក, … ៦ក (លេខមុន រួចអក្សរសាខា) */
+          const _kd = c => { const m = String(c).replace(/[០-៩]/g, x => '០១២៣៤៥៦៧៨៩'.indexOf(x)).match(/\d+/); return m ? parseInt(m[0], 10) : 999; };
+          classes.sort((a, b) => (_kd(a) - _kd(b)) || String(a).replace(/[\d០-៩]/g, '').localeCompare(String(b).replace(/[\d០-៩]/g, ''), 'km'));
         }
         if (!classes.length) classes = ['១', '២', '៣', '៤(ក)', '៤(ខ)', '៥', '៦'];
 
