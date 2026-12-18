@@ -60,6 +60,8 @@ async function stRows(grades){
 }
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 
   <style>
     @font-face {
@@ -603,9 +605,9 @@ async function stRows(grades){
 
     .cert-body {
       font-family: 'Siemreap', sans-serif;
-      font-size: 15px;
+      font-size: 14px;
       color: #222;
-      line-height: 1.85;
+      line-height: 1.8;
     }
 
     .nowrap-group { white-space: nowrap; display: inline-block; margin: 0 1px; }
@@ -613,7 +615,7 @@ async function stRows(grades){
     .field-highlight {
       font-family: 'Moul', serif;
       font-weight: 400;
-      font-size: 16.5px;
+      font-size: 15.5px;
       color: #800000;
       padding: 0 3px;
       line-height: 1.6;
@@ -622,7 +624,7 @@ async function stRows(grades){
     .student-name {
       font-family: 'Moul', serif;
       font-weight: 400;
-      font-size: 18.5px;
+      font-size: 17px;
       color: #800000;
       display: inline-block;
       padding: 4px 10px 2px 10px;
@@ -769,54 +771,70 @@ async function stRows(grades){
   #controlToolbar .btn{flex:0 0 auto !important;width:auto !important;padding:0 12px;min-height:36px;border-radius:14px}
 }
 </style>
+<style id="dirMoul">
+/* ✍️ ប្លុកនាយកសាលា៖ ថ្ងៃខែ + បានឃើញ និងឯកភាព + មុខតំណែង + ឈ្មោះ ប្រើ Moul ទាំងអស់ */
+.dir-moul, .dir-moul * { font-family: 'Moul', serif !important; font-weight: 400 !important; }
+.dir-moul .sd-l { font-size: 8.6px; line-height: 1.7; }
+.dir-moul .sd-s { font-size: 9px; line-height: 1.7; }
+.dir-moul > span { font-size: 9.5px; line-height: 1.8; }
+.dir-moul .signature-title, .dir-moul .signature-name { font-size: 11px; }
+</style>
 <style id="certGrade">
 /* 🏅 និទ្ទេស៖ អក្សរអង់គ្លេសធំ ស្អាត */
 .cert-grade{font-family:'Playfair Display',Georgia,'Times New Roman',serif;font-weight:800;font-size:1.35em;letter-spacing:.06em;display:inline-block;line-height:1;padding:0 .12em}
 </style>
 <style id="tbModern">
-/* ✨ Toolbar ទំនើប៖ កាតកញ្ចក់ អាសយដ្ឋានជាក្រុម ប៊ូតុងទន់ រាងមូល */
+/* 🎛️ Toolbar តាមគំរូទំព័រស្រង់វត្តមាន៖ របារ១ ប៊ូតុងរាងមូលស្មើគ្នា ប៊ូតុងសកម្មភាពមានពណ៌ */
 @media screen{
-  #controlToolbar{top:8px;width:auto;margin:10px 14px 16px;padding:8px 10px;gap:8px 8px;align-items:center;justify-content:flex-start;
-    background:var(--tb-bg);border:1px solid var(--tb-border);border-radius:20px;
-    box-shadow:0 12px 32px rgba(15,23,42,.12),0 1px 0 rgba(255,255,255,.55) inset;
-    -webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4)}
-  #controlToolbar .tb-group{display:flex !important;align-items:center;flex-wrap:wrap;gap:8px}
-  #controlToolbar .tb-filters{flex:1 1 auto;min-width:0}
-  #controlToolbar .tb-actions{flex:0 0 auto;margin-left:auto;padding-left:0;border-left:none;gap:8px}
-  #controlToolbar .tb-sep{width:1px;height:26px;background:var(--tb-border);margin:0 2px;flex:0 0 auto}
-  #controlToolbar .btn{height:40px;min-height:40px;padding:0 14px;border-radius:13px;font-size:13px;font-weight:700;gap:8px;border:1px solid transparent;transition:transform .15s ease,box-shadow .2s ease,background .2s ease,border-color .2s ease}
-  #controlToolbar .btn:hover{transform:translateY(-1px)}
-  #controlToolbar .btn:active{transform:scale(.96)}
-  #controlToolbar .btn-ghost{background:var(--ctrl-group-bg);color:var(--text-main);border-color:transparent}
-  #controlToolbar .btn-ghost:hover,#controlToolbar .btn-ghost.open{background:var(--card-panel-bg);border-color:var(--input-focus);box-shadow:0 4px 14px rgba(2,132,199,.16)}
-  #controlToolbar .tb-back{padding:0 14px 0 12px}
-  #controlToolbar .btn-primary.tb-reload{background:var(--ctrl-group-bg);color:#0284c7;box-shadow:none}
-  #controlToolbar .btn-primary.tb-reload:hover{background:var(--card-panel-bg);border-color:#0284c7;box-shadow:0 4px 14px rgba(2,132,199,.18)}
-  #controlToolbar .btn-success.tb-print{padding:0 20px;background:linear-gradient(135deg,#10b981,#059669);color:#fff;box-shadow:0 6px 18px rgba(5,150,105,.35)}
-  #controlToolbar .btn-success.tb-print:hover{box-shadow:0 10px 24px rgba(5,150,105,.45)}
-  #controlToolbar .panel-pill-box{height:40px;min-height:40px;padding:0 6px 0 10px;gap:6px;border-radius:13px;background:var(--ctrl-group-bg);border:1px solid transparent;transition:border-color .2s ease,background .2s ease}
-  #controlToolbar .panel-pill-box:hover{border-color:var(--tb-border);background:var(--card-panel-bg)}
-  #controlToolbar .panel-pill-box .bb-dd-btn,#controlToolbar .panel-pill-box .dt-btn{height:32px;border:none;background:transparent;box-shadow:none;border-radius:9px;padding:0 8px;font-size:13px}
-  #controlToolbar .panel-pill-box .bb-dd-btn:hover,#controlToolbar .panel-pill-box .dt-btn:hover,#controlToolbar .panel-pill-box .dt-btn.open{background:rgba(2,132,199,.10);box-shadow:none}
+  #controlToolbar{top:8px;width:auto;margin:10px 14px 16px;padding:10px 14px;gap:8px;align-items:center;justify-content:flex-start;
+    background:var(--card-panel-bg);border:1px solid var(--tb-border);border-radius:14px;box-shadow:var(--shadow-sm);-webkit-backdrop-filter:none;backdrop-filter:none}
+  /* ប៊ូតុងទាំងអស់ដាក់បន្តបន្ទាប់គ្នា ពេញជួរហើយធ្លាក់ទៅជួរថ្មីដោយស្វ័យប្រវត្តិ (មិនបិទប៊ូតុងបោះពុម្ពនៅស្ដាំ) */
+  #controlToolbar{flex-wrap:wrap}
+  #controlToolbar .tb-group{display:contents !important}
+  #controlToolbar .tb-sep{display:none}
+  #controlToolbar .btn,#controlToolbar .dt-btn.tb-date,#controlToolbar .panel-pill-box,#controlToolbar .tb-seg{height:40px;min-height:40px;box-sizing:border-box;border-radius:12px;border:1px solid transparent;background:var(--ctrl-group-bg);color:var(--text-main);font-size:12.5px;font-weight:600;transition:background .18s ease,border-color .18s ease,box-shadow .18s ease,transform .12s ease}
+  #controlToolbar .btn{padding:0 14px;gap:7px}
+  #controlToolbar .btn:hover,#controlToolbar .dt-btn.tb-date:hover,#controlToolbar .panel-pill-box:hover{border-color:var(--tb-border);background:var(--card-panel-bg)}
+  #controlToolbar .btn:active{transform:scale(.97)}
+  #controlToolbar .btn.open,#controlToolbar .dt-btn.tb-date.open{border-color:var(--input-focus)}
+  #controlToolbar .dt-btn.tb-date{padding:0 12px;min-width:0;gap:8px;justify-content:flex-start;font-family:'Battambang','Siemreap',sans-serif}
+  #controlToolbar .dt-btn.tb-date .dt-label{max-width:150px}
+  #controlToolbar .panel-pill-box{padding:0 6px 0 12px;gap:6px}
   #controlToolbar .panel-pill-box:has(.btn){padding:0;background:transparent;border-color:transparent}
-  #controlToolbar .toolbar-label{font-size:12px;gap:7px}
-  #controlToolbar .toolbar-label i{width:24px;height:24px;border-radius:8px;display:inline-grid;place-items:center;font-size:12px;background:color-mix(in srgb,currentColor 14%,transparent)}
-  /* បន្ទះជ្រើសរើស មធ្យមភាគ ⇄ និទ្ទេស */
-  #controlToolbar .tb-seg{display:inline-flex;align-items:center;gap:2px;padding:3px;height:40px;box-sizing:border-box;border-radius:14px;background:var(--ctrl-group-bg)}
-  #controlToolbar .tb-seg button{height:34px;padding:0 13px;border:none;border-radius:11px;background:transparent;color:var(--text-muted);font-family:'Kantumruy Pro','Battambang',sans-serif;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:7px;cursor:pointer;white-space:nowrap;transition:background .2s ease,color .2s ease,box-shadow .2s ease}
+  #controlToolbar .panel-pill-box .bb-dd-btn{height:32px;border:none;background:transparent;box-shadow:none;border-radius:9px;padding:0 8px;font-size:13px}
+  #controlToolbar .panel-pill-box .bb-dd-btn:hover{background:rgba(2,132,199,.10)}
+  #controlToolbar .toolbar-label{font-size:12px;gap:6px}
+  #controlToolbar .btn-success.tb-pdf{background:#059669;color:#fff;border-color:transparent;box-shadow:0 3px 10px rgba(5,150,105,.28)}
+  #controlToolbar .btn-success.tb-pdf:hover{background:#047857}
+  #controlToolbar .btn-primary.tb-print{background:#2563eb;color:#fff;border-color:transparent;box-shadow:0 3px 10px rgba(37,99,235,.28)}
+  #controlToolbar .btn-primary.tb-print:hover{background:#1d4ed8}
+  #controlToolbar .tb-reload{color:#0284c7}
+  #controlToolbar .tb-seg{display:inline-flex;align-items:center;gap:2px;padding:3px}
+  #controlToolbar .tb-seg button{height:32px;padding:0 12px;border:none;border-radius:9px;background:transparent;color:var(--text-muted);font-family:'Kantumruy Pro','Battambang',sans-serif;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;transition:background .18s ease,color .18s ease}
   #controlToolbar .tb-seg button:hover{color:var(--text-main)}
-  #controlToolbar .tb-seg button.on{background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;box-shadow:0 4px 12px rgba(37,99,235,.35)}
+  #controlToolbar .tb-seg button.on{background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;box-shadow:0 3px 10px rgba(37,99,235,.3)}
 }
 @media screen and (max-width:720px){
-  #controlToolbar{position:relative;z-index:1000;margin:8px 8px 12px;padding:8px;border-radius:16px;-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--card-panel-bg)}
+  #controlToolbar{position:relative;z-index:1000;grid-template-columns:repeat(6,1fr);gap:8px;margin:8px 8px 12px;padding:10px;border-radius:16px;background:var(--card-panel-bg)}
+  #controlToolbar[style*="flex"]{display:grid !important}  /* grid តែពេលចូលប្រើរួច (JS កំណត់ display:flex) — មិនបំពានលើ display:none */
+  #controlToolbar .tb-group{display:contents !important}
+  #controlToolbar > *,#controlToolbar .tb-group > *{min-width:0}
+  #controlToolbar .tb-back{order:1;grid-column:span 2;justify-content:center}
+  #controlToolbar #frameDropdown{width:100%}
+  #controlToolbar .tb-group > .panel-pill-box:not(#adminClassBox):not(:has(.btn)){order:2;grid-column:span 4}
+  #controlToolbar #adminClassBox{order:3;grid-column:span 6}
+  #controlToolbar .panel-pill-box:has(.btn){order:4;grid-column:span 3}
+  #controlToolbar #psBtn{order:4;grid-column:span 3;justify-content:center}
+  #controlToolbar .tb-date{order:4;grid-column:span 3}
+  #controlToolbar .tb-seg{order:5;grid-column:span 6}
+  #controlToolbar .tb-seg button{flex:1;justify-content:center}
+  #controlToolbar .tb-actions .btn{order:6;grid-column:span 2;justify-content:center;padding:0 6px}
+  #controlToolbar .panel-pill-box:has(.btn) .btn{width:100%;justify-content:center}
+  #controlToolbar .bb-dropdown{flex:1;min-width:0}
+  #controlToolbar .bb-dd-btn{width:100%;min-width:0 !important}
+  #controlToolbar .dt-btn.tb-date .dt-label{flex:1;text-align:left}
   /* 🎨 ផ្ទាំងពណ៌អក្សរ៖ លើទាំងអស់ មិនត្រូវបណ្ណបាំង ហើយរមូរបានក្នុងអេក្រង់តូច */
   #controlToolbar .col-pop{position:fixed;left:10px;right:10px;top:72px;width:auto;max-height:calc(100vh - 90px);overflow-y:auto;-webkit-overflow-scrolling:touch;z-index:99990}
-  #controlToolbar .tb-sep{display:none}
-  #controlToolbar .tb-group{width:100%}
-  #controlToolbar .tb-seg{width:100%}
-  #controlToolbar .tb-seg button{flex:1;justify-content:center}
-  #controlToolbar .btn,#controlToolbar .panel-pill-box{height:40px}
-  #controlToolbar .tb-actions .btn{flex:1;justify-content:center}
 }
 </style>
 </head>
@@ -834,6 +852,8 @@ async function stRows(grades){
       </a>
     </div>
   </div>
+  <script>/* 🔒 បង្ហាញប្រអប់ Login ភ្លាមៗ ប្រសិនបើគ្មាន session (មិនពឹងលើបណ្ណាល័យខាងក្រៅ) */
+  (function(){var a=document.getElementById('authDeniedWrap'),ok=false;try{var u=JSON.parse(localStorage.getItem('krou_supabase_user')||'null');ok=!!(u&&u.username)}catch(e){}if(!ok&&a)a.style.display='flex'})();</script>
 
   <!-- 🎛️ TOOLBAR -->
   <div class="no-print-toolbar" id="controlToolbar" style="display:none;">
@@ -887,15 +907,12 @@ async function stRows(grades){
       </button>
 
       <!-- 📅 ថ្ងៃខែហត្ថលេខា (ចន្ទគតិ) : គ្រូ + នាយក -->
-      <div class="panel-pill-box">
-        <span class="toolbar-label font-battambang"><i class="fa-solid fa-signature" style="color:#e11d48;"></i> <span class="lbl">ថ្ងៃហត្ថលេខា៖</span></span>
-        <button type="button" class="dt-btn" id="signBtnT" onclick="toggleCalPopup(event,'teacher')" title="ថ្ងៃខែហត្ថលេខារបស់គ្រូបន្ទុកថ្នាក់">
-          <span class="dt-label" id="signLabelT">គ្រូ</span><i class="fa-solid fa-chevron-down dt-chev"></i>
-        </button>
-        <button type="button" class="dt-btn" id="signBtnD" onclick="toggleCalPopup(event,'director')" title="ថ្ងៃខែហត្ថលេខារបស់នាយកសាលា">
-          <span class="dt-label" id="signLabelD">នាយក</span><i class="fa-solid fa-chevron-down dt-chev"></i>
-        </button>
-      </div>
+      <button type="button" class="dt-btn tb-date" id="signBtnT" onclick="toggleCalPopup(event,'teacher')" title="ថ្ងៃខែហត្ថលេខារបស់គ្រូបន្ទុកថ្នាក់">
+        <i class="fa-regular fa-calendar-days" style="color:#0284c7;"></i><span class="dt-label" id="signLabelT">គ្រូ</span><i class="fa-solid fa-chevron-down dt-chev"></i>
+      </button>
+      <button type="button" class="dt-btn tb-date" id="signBtnD" onclick="toggleCalPopup(event,'director')" title="ថ្ងៃខែហត្ថលេខារបស់នាយកសាលា">
+        <i class="fa-regular fa-calendar-days" style="color:#f59e0b;"></i><span class="dt-label" id="signLabelD">នាយក</span><i class="fa-solid fa-chevron-down dt-chev"></i>
+      </button>
 
       <span class="tb-sep"></span>
       <!-- 🏅 បង្ហាញ៖ មធ្យមភាគ ⇄ និទ្ទេស -->
@@ -906,11 +923,15 @@ async function stRows(grades){
     </div>
 
     <div class="tb-group tb-actions">
-      <button class="btn btn-primary tb-reload" onclick="loadTopStudents()" title="ផ្ទុកទិន្នន័យឡើងវិញ">
+      <button class="btn btn-ghost tb-reload" onclick="loadTopStudents()" title="ផ្ទុកទិន្នន័យឡើងវិញ">
         <i class="fa-solid fa-rotate"></i> <span>ផ្ទុកទិន្នន័យ</span>
       </button>
 
-      <button class="btn btn-success tb-print" onclick="doPrint()" title="បោះពុម្ពបណ្ណសរសើរទាំងអស់">
+      <button class="btn btn-success tb-pdf" onclick="downloadCertPDF()" title="ទាញយក PDF កម្រិតច្បាស់">
+        <i class="fa-solid fa-file-pdf"></i> <span>ទាញយក PDF</span>
+      </button>
+
+      <button class="btn btn-primary tb-print" onclick="doPrint()" title="បោះពុម្ពបណ្ណសរសើរទាំងអស់">
         <i class="fa-solid fa-print"></i> <span>បោះពុម្ពទាំងអស់</span>
       </button>
     </div>
@@ -2851,6 +2872,91 @@ function kitStampAbs(){
     }
     setTimeout(syncModeSeg, 0);
 
+    /* 📄 ទាញយក PDF កម្រិតច្បាស់ (ថតជារូប JPEG គុណភាពខ្ពស់ ~៣០០dpi ក្រដាសតាមការរៀបចំទំព័រ) */
+    var __certPdfBusy = false;
+    function certPdfIsMobile() { return /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent); }
+    function certPdfWait(total) {
+      var old = document.getElementById('certPdfWait'); if (old) old.remove();
+      var o = document.createElement('div'); o.id = 'certPdfWait';
+      o.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(10,15,30,.62);display:flex;align-items:center;justify-content:center;padding:16px;font-family:Battambang,Siemreap,sans-serif';
+      o.innerHTML = '<div style="background:#fff;color:#0f172a;border-radius:18px;padding:22px 24px;width:min(340px,92vw);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4)">'
+        + '<div style="font-size:34px;line-height:1">📄</div>'
+        + '<div style="font-weight:800;font-size:16px;margin:8px 0 2px">កំពុងបង្កើត PDF</div>'
+        + '<div id="certPdfInfo" style="font-size:13px;color:#334155;margin-top:6px"></div>'
+        + '<div style="height:8px;border-radius:99px;background:#e2e8f0;margin-top:12px;overflow:hidden"><div id="certPdfBar" style="height:100%;width:0;background:linear-gradient(90deg,#0ea5e9,#6366f1);transition:width .3s"></div></div>'
+        + '<div style="font-size:11px;color:#94a3b8;margin-top:10px">សូមកុំបិទ ឬចាកចេញពីទំព័រនេះ</div></div>';
+      document.body.appendChild(o);
+      return {
+        set: function (i) { var a = document.getElementById('certPdfInfo'), b = document.getElementById('certPdfBar'); if (a) a.textContent = 'បណ្ណទី ' + toKhmerDigits(i) + ' / ' + toKhmerDigits(total); if (b) b.style.width = Math.min(98, Math.round((i - 1) / total * 100) + 6) + '%'; },
+        done: function (ok) { var b = document.getElementById('certPdfBar'), a = document.getElementById('certPdfInfo'); if (ok && b) { b.style.width = '100%'; if (a) a.textContent = '✅ រួចរាល់'; } setTimeout(function () { var x = document.getElementById('certPdfWait'); if (x) x.remove(); }, ok ? 700 : 0); }
+      };
+    }
+    /* html2canvas មិនគាំទ្រ object-fit → ជំនួស <img> ដោយ div ដែលមាន background */
+    function certImgFit(root) {
+      root.querySelectorAll('img').forEach(function (im) {
+        try {
+          var cs = getComputedStyle(im), of = cs.objectFit;
+          if (of !== 'cover' && of !== 'contain') return;
+          var r = im.getBoundingClientRect(); if (!r.width || !r.height || !im.src) return;
+          var d = document.createElement('div');
+          d.style.cssText = 'display:block;flex:none;width:' + r.width + 'px;height:' + r.height + 'px;border-radius:' + cs.borderRadius + ';margin:' + cs.margin + ';background:url("' + im.src.replace(/"/g, '%22') + '") center/' + of + ' no-repeat';
+          im.parentNode.replaceChild(d, im);
+        } catch (e) {}
+      });
+    }
+    async function downloadCertPDF() {
+      if (__certPdfBusy) return;
+      var list = Array.prototype.slice.call(document.querySelectorAll('#certificateList .certificate-container'));
+      if (!list.length) { alert('មិនទាន់មានបណ្ណសរសើរសម្រាប់ទាញយកទេ'); return; }
+      if (typeof html2canvas === 'undefined' || !window.jspdf || !window.jspdf.jsPDF) { alert('មិនទាន់ទាញបណ្ណាល័យ PDF បាន — សូមពិនិត្យអ៊ីនធឺណិត ហើយព្យាយាមម្ដងទៀត'); return; }
+      __certPdfBusy = true;
+      var wait = certPdfWait(list.length), host = null;
+      try {
+        try { closeAllDd(); closeCalPopup(); closePageSetup(); } catch (e) {}
+        try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) {}
+        var pp = PS_PAPER[psState.paper], land = psState.orient === 'landscape';
+        var pgW = land ? pp.h : pp.w, pgH = land ? pp.w : pp.h;                 // mm
+        var cs0 = getComputedStyle(document.documentElement);
+        var z = parseFloat(cs0.getPropertyValue('--pz')) || 1;
+        var shW = parseFloat(cs0.getPropertyValue('--sw')) || (pgW / 25.4 * 96), shH = parseFloat(cs0.getPropertyValue('--sh')) || (pgH / 25.4 * 96);
+        var W = shW / z, H = shH / z;                                            // ទំហំសន្លឹកក្នុងឯកតាមុនពង្រីក
+        var exX = Math.max(0, (W - 960) / 2);
+        var want = (pgW / 25.4 * 300) / W;                                       // ~៣០០dpi
+        var maxPx = certPdfIsMobile() ? 14e6 : 30e6, cap = Math.sqrt(maxPx / (W * H));
+        var sc = Math.max(1.5, Math.min(want, cap, 5));
+        var pdf = new window.jspdf.jsPDF({ unit: 'mm', format: [pgW, pgH], orientation: land ? 'landscape' : 'portrait', compress: true });
+        host = document.createElement('div');
+        host.style.cssText = 'position:fixed;left:-20000px;top:0;width:' + W + 'px;height:' + H + 'px;overflow:hidden;background:#ffffff;z-index:-1';
+        document.body.appendChild(host);
+        for (var i = 0; i < list.length; i++) {
+          wait.set(i + 1);
+          await new Promise(function (r) { setTimeout(r, 30); });
+          host.innerHTML = '';
+          var cl = list[i].cloneNode(true);
+          cl.removeAttribute('id');
+          cl.style.cssText += ';zoom:1;transform:none;margin:0;box-shadow:none;border-radius:0;position:absolute;top:0;left:' + exX + 'px;width:960px;height:710px;page-break-after:auto';
+          host.appendChild(cl);
+          certImgFit(cl);
+          var canvas = await html2canvas(host, { scale: sc, useCORS: true, backgroundColor: '#ffffff', logging: false, width: W, height: H, windowWidth: Math.ceil(W), windowHeight: Math.ceil(H), scrollX: 0, scrollY: 0 });
+          var img = canvas.toDataURL('image/jpeg', 0.95);
+          if (i > 0) pdf.addPage([pgW, pgH], land ? 'landscape' : 'portrait');
+          pdf.addImage(img, 'JPEG', 0, 0, pgW, pgH, undefined, 'FAST');
+          canvas.width = canvas.height = 0;
+        }
+        var cls = String((window.__lastCert && window.__lastCert[1]) || 'Class').replace(/[\\/:*?"<>|\s]+/g, '');
+        var yr = String((document.getElementById('inYear') || {}).value || '').replace(/[\\/:*?"<>|\s]+/g, '');
+        pdf.save('Certificates_' + cls + (yr ? '_' + yr : '') + '.pdf');
+        wait.done(true);
+      } catch (err) {
+        wait.done(false);
+        alert('បង្កើត PDF មិនបាន សូមសាកល្បងម្តងទៀត');
+        try { console.error(err); } catch (e) {}
+      } finally {
+        if (host && host.parentNode) host.parentNode.removeChild(host);
+        __certPdfBusy = false;
+      }
+    }
+
     /* 6. RENDER CERTIFICATES */
     function renderAllCertificates(topStudents, selectedClass) {
       const container = document.getElementById('certificateList');
@@ -2925,7 +3031,7 @@ function kitStampAbs(){
               </div>
 
               <div class="footer-section">
-                <div class="signature-box" style="align-self:start; margin-top:4px;">
+                <div class="signature-box dir-moul" style="align-self:start; margin-top:4px;">
                   <div class="cert-out-ddate">${directorDateHTML()}</div>
                   <span>បានឃើញ និងឯកភាព</span><br>
                   <div class="signature-title">${escHtml(((PROF&&PROF.director_title)||'').trim()||'នាយកសាលា')}</div>
