@@ -1401,11 +1401,17 @@ function qrStampLogo(box){
 <style id="tabletNav">
 /* tablet: បង្ហាញ tab ទាំងអស់ក្នុងរបារខាងក្រោម */
 .m-nav-extra{display:none!important}
+.hero-tools{display:none}
 .mx-e{font-size:23px;line-height:1;display:block}
 .mx-av{width:26px;height:26px;border-radius:50%;background:#059669;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;overflow:hidden}.mx-av img{width:100%;height:100%;object-fit:cover}
 @media (min-width:560px) and (max-width:768px){
   .mobile-bottom-nav{width:min(calc(100% - 24px),46rem)}
   .m-nav-extra{display:flex!important}
+  #mNavSkin,#mNavTheme,#mNavLogout{display:none!important}
+  .hero-banner-card.has-cal{position:relative}
+  .hero-tools{display:flex;gap:8px;position:absolute;top:12px;right:14px;z-index:5}
+  .hero-tools .ht-b{width:42px;height:42px;border-radius:50%;border:1px solid var(--border);background:var(--surface-card);color:var(--text);font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+  .hero-tools .ht-b:active{transform:scale(.94)}
   #mNavMenu{display:none!important}
   .m-nav-item{font-size:10.5px}
   .mnav-lbl{max-width:100%;white-space:normal;text-align:center;font-size:10px;line-height:1.15;overflow:visible}
@@ -1606,6 +1612,7 @@ document.addEventListener('DOMContentLoaded',function(){ var f=document.getEleme
       <div class="view-panel active" id="dashboardView">
         <div class="dash-inner-container">
           <div class="hero-banner-card has-cal">
+            <div class="hero-tools" id="heroTools"><button type="button" class="ht-b" onclick="openSkinPicker()" aria-label="រចនាបថ" title="រចនាបថ">🎨</button><button type="button" class="ht-b" onclick="toggleTheme();syncTabletNav()" aria-label="ងងឹត / ភ្លឺ" title="ងងឹត / ភ្លឺ" id="heroThBtn"><span id="heroThIco">🌙</span></button><button type="button" class="ht-b ht-out" onclick="doLogout()" aria-label="ចាកចេញ" title="ចាកចេញ">🚪</button></div>
             <div class="hero-left-col">
             <div class="hero-banner-left">
               <div class="hero-building-icon"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 21V10.5L12 4l8.5 6.5V21"/><path d="M9 21v-5.5a3 3 0 0 1 6 0V21"/><path d="M12 4V2"/><circle cx="12" cy="10.2" r="1.2"/></svg></div>
@@ -4610,10 +4617,10 @@ async function checkDashboardTasks(targetCls, currentMonth, todayDay, totalClass
       if (todayStatusEl) { todayStatusEl.style.color = "#34d399"; todayStatusEl.innerText = "កត់រួច"; }
       if (todaySubEl) { todaySubEl.style.color = "#34d399"; todaySubEl.innerText = "បានកត់វត្តមានថ្ងៃនេះ"; }
       try {
-        let _p = 0, _a = 0, _af = 0; const _sg = window.__stuGender || {};
-        todayAtt.forEach(r => { const st = String(r.status || '').toUpperCase(); if (st === 'P' || st === 'L') _p++; else if (st === 'A' || st === 'C') { _a++; if (_sg[String(r.student_id)] === 'F') _af++; } });
+        let _p = 0, _pf = 0, _a = 0, _af = 0; const _sg = window.__stuGender || {};
+        todayAtt.forEach(r => { const st = String(r.status || '').toUpperCase(); if (st === 'P' || st === 'L') { _p++; if (_sg[String(r.student_id)] === 'F') _pf++; } else if (st === 'A' || st === 'C') { _a++; if (_sg[String(r.student_id)] === 'F') _af++; } });
         const _ce = document.getElementById('dashTodayCnt');
-        if (_ce) { _ce.innerHTML = '<span class="cp">វត្តមាន <b>' + _p + '</b></span><span class="ca">អវត្តមាន <b>' + _a + '</b>' + (_a ? ' <small>(ស្រី ' + _af + ')</small>' : '') + '</span>'; _ce.style.display = 'flex'; }
+        if (_ce) { _ce.innerHTML = '<span class="cp">វត្តមាន <b>' + _p + '</b>' + (_p ? ' <small>(ស្រី ' + _pf + ')</small>' : '') + '</span><span class="ca">អវត្តមាន <b>' + _a + '</b>' + (_a ? ' <small>(ស្រី ' + _af + ')</small>' : '') + '</span>'; _ce.style.display = 'flex'; }
         if (todaySubEl) todaySubEl.style.display = 'none';
       } catch (e) {}
     } else {
@@ -6610,10 +6617,10 @@ async function checkDashboardTasks(targetCls, currentMonth, todayDay, totalClass
       if (todayStatusEl) { todayStatusEl.style.color = "#34d399"; todayStatusEl.innerText = "កត់រួច"; }
       if (todaySubEl) { todaySubEl.style.color = "#34d399"; todaySubEl.innerText = "បានកត់វត្តមានថ្ងៃនេះ"; }
       try {
-        let _p = 0, _a = 0, _af = 0; const _sg = window.__stuGender || {};
-        todayAtt.forEach(r => { const st = String(r.status || '').toUpperCase(); if (st === 'P' || st === 'L') _p++; else if (st === 'A' || st === 'C') { _a++; if (_sg[String(r.student_id)] === 'F') _af++; } });
+        let _p = 0, _pf = 0, _a = 0, _af = 0; const _sg = window.__stuGender || {};
+        todayAtt.forEach(r => { const st = String(r.status || '').toUpperCase(); if (st === 'P' || st === 'L') { _p++; if (_sg[String(r.student_id)] === 'F') _pf++; } else if (st === 'A' || st === 'C') { _a++; if (_sg[String(r.student_id)] === 'F') _af++; } });
         const _ce = document.getElementById('dashTodayCnt');
-        if (_ce) { _ce.innerHTML = '<span class="cp">វត្តមាន <b>' + _p + '</b></span><span class="ca">អវត្តមាន <b>' + _a + '</b>' + (_a ? ' <small>(ស្រី ' + _af + ')</small>' : '') + '</span>'; _ce.style.display = 'flex'; }
+        if (_ce) { _ce.innerHTML = '<span class="cp">វត្តមាន <b>' + _p + '</b>' + (_p ? ' <small>(ស្រី ' + _pf + ')</small>' : '') + '</span><span class="ca">អវត្តមាន <b>' + _a + '</b>' + (_a ? ' <small>(ស្រី ' + _af + ')</small>' : '') + '</span>'; _ce.style.display = 'flex'; }
         if (todaySubEl) todaySubEl.style.display = 'none';
       } catch (e) {}
     } else {
@@ -8196,6 +8203,7 @@ function syncTabletNav(){try{
  const dark=document.documentElement.getAttribute('data-theme')==='dark';
  const i=document.getElementById('mNavThIco'),l=document.getElementById('mNavThLbl');
  if(i)i.textContent=dark?'☀️':'🌙';if(l)l.textContent=dark?'ភ្លឺ':'ងងឹត';
+ const hi=document.getElementById('heroThIco'); if(hi)hi.textContent=dark?'☀️':'🌙';
 }catch(e){}}
 setInterval(syncTabletNav,1500);setTimeout(syncTabletNav,300);
 </script>
