@@ -769,6 +769,50 @@ async function stRows(grades){
   #controlToolbar .btn{flex:0 0 auto !important;width:auto !important;padding:0 12px;min-height:36px;border-radius:14px}
 }
 </style>
+<style id="tbModern">
+/* ✨ Toolbar ទំនើប៖ កាតកញ្ចក់ អាសយដ្ឋានជាក្រុម ប៊ូតុងទន់ រាងមូល */
+@media screen{
+  #controlToolbar{top:8px;width:auto;margin:10px 14px 16px;padding:8px 10px;gap:8px 8px;align-items:center;justify-content:flex-start;
+    background:var(--tb-bg);border:1px solid var(--tb-border);border-radius:20px;
+    box-shadow:0 12px 32px rgba(15,23,42,.12),0 1px 0 rgba(255,255,255,.55) inset;
+    -webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4)}
+  #controlToolbar .tb-group{display:flex !important;align-items:center;flex-wrap:wrap;gap:8px}
+  #controlToolbar .tb-filters{flex:1 1 auto;min-width:0}
+  #controlToolbar .tb-actions{flex:0 0 auto;margin-left:auto;padding-left:0;border-left:none;gap:8px}
+  #controlToolbar .tb-sep{width:1px;height:26px;background:var(--tb-border);margin:0 2px;flex:0 0 auto}
+  #controlToolbar .btn{height:40px;min-height:40px;padding:0 14px;border-radius:13px;font-size:13px;font-weight:700;gap:8px;border:1px solid transparent;transition:transform .15s ease,box-shadow .2s ease,background .2s ease,border-color .2s ease}
+  #controlToolbar .btn:hover{transform:translateY(-1px)}
+  #controlToolbar .btn:active{transform:scale(.96)}
+  #controlToolbar .btn-ghost{background:var(--ctrl-group-bg);color:var(--text-main);border-color:transparent}
+  #controlToolbar .btn-ghost:hover,#controlToolbar .btn-ghost.open{background:var(--card-panel-bg);border-color:var(--input-focus);box-shadow:0 4px 14px rgba(2,132,199,.16)}
+  #controlToolbar .tb-back{padding:0 14px 0 12px}
+  #controlToolbar .btn-primary.tb-reload{background:var(--ctrl-group-bg);color:#0284c7;box-shadow:none}
+  #controlToolbar .btn-primary.tb-reload:hover{background:var(--card-panel-bg);border-color:#0284c7;box-shadow:0 4px 14px rgba(2,132,199,.18)}
+  #controlToolbar .btn-success.tb-print{padding:0 20px;background:linear-gradient(135deg,#10b981,#059669);color:#fff;box-shadow:0 6px 18px rgba(5,150,105,.35)}
+  #controlToolbar .btn-success.tb-print:hover{box-shadow:0 10px 24px rgba(5,150,105,.45)}
+  #controlToolbar .panel-pill-box{height:40px;min-height:40px;padding:0 6px 0 10px;gap:6px;border-radius:13px;background:var(--ctrl-group-bg);border:1px solid transparent;transition:border-color .2s ease,background .2s ease}
+  #controlToolbar .panel-pill-box:hover{border-color:var(--tb-border);background:var(--card-panel-bg)}
+  #controlToolbar .panel-pill-box .bb-dd-btn,#controlToolbar .panel-pill-box .dt-btn{height:32px;border:none;background:transparent;box-shadow:none;border-radius:9px;padding:0 8px;font-size:13px}
+  #controlToolbar .panel-pill-box .bb-dd-btn:hover,#controlToolbar .panel-pill-box .dt-btn:hover,#controlToolbar .panel-pill-box .dt-btn.open{background:rgba(2,132,199,.10);box-shadow:none}
+  #controlToolbar .panel-pill-box:has(.btn){padding:0;background:transparent;border-color:transparent}
+  #controlToolbar .toolbar-label{font-size:12px;gap:7px}
+  #controlToolbar .toolbar-label i{width:24px;height:24px;border-radius:8px;display:inline-grid;place-items:center;font-size:12px;background:color-mix(in srgb,currentColor 14%,transparent)}
+  /* បន្ទះជ្រើសរើស មធ្យមភាគ ⇄ និទ្ទេស */
+  #controlToolbar .tb-seg{display:inline-flex;align-items:center;gap:2px;padding:3px;height:40px;box-sizing:border-box;border-radius:14px;background:var(--ctrl-group-bg)}
+  #controlToolbar .tb-seg button{height:34px;padding:0 13px;border:none;border-radius:11px;background:transparent;color:var(--text-muted);font-family:'Kantumruy Pro','Battambang',sans-serif;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:7px;cursor:pointer;white-space:nowrap;transition:background .2s ease,color .2s ease,box-shadow .2s ease}
+  #controlToolbar .tb-seg button:hover{color:var(--text-main)}
+  #controlToolbar .tb-seg button.on{background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;box-shadow:0 4px 12px rgba(37,99,235,.35)}
+}
+@media screen and (max-width:720px){
+  #controlToolbar{position:static;margin:8px 8px 12px;padding:8px;border-radius:16px}
+  #controlToolbar .tb-sep{display:none}
+  #controlToolbar .tb-group{width:100%}
+  #controlToolbar .tb-seg{width:100%}
+  #controlToolbar .tb-seg button{flex:1;justify-content:center}
+  #controlToolbar .btn,#controlToolbar .panel-pill-box{height:40px}
+  #controlToolbar .tb-actions .btn{flex:1;justify-content:center}
+}
+</style>
 </head>
 
 <body>
@@ -789,7 +833,8 @@ async function stRows(grades){
   <div class="no-print-toolbar" id="controlToolbar" style="display:none;">
 
     <div class="tb-group tb-filters">
-      <button type="button" class="btn btn-ghost" onclick="goBackToReports()" title="ត្រឡប់ទៅបញ្ជីរបាយការណ៍"><i class="fa-solid fa-arrow-left"></i> <span>ត្រឡប់</span></button>
+      <button type="button" class="btn btn-ghost tb-back" onclick="goBackToReports()" title="ត្រឡប់ទៅបញ្ជីរបាយការណ៍"><i class="fa-solid fa-arrow-left"></i> <span>ត្រឡប់</span></button>
+      <span class="tb-sep"></span>
       <!-- ថ្នាក់ (បង្ហាញតែ Admin) -->
       <div class="panel-pill-box" id="adminClassBox" style="display:none;">
         <span class="toolbar-label font-battambang"><i class="fa-solid fa-graduation-cap" style="color:#0284c7;"></i> <span class="lbl">ថ្នាក់ទី៖</span></span>
@@ -818,6 +863,7 @@ async function stRows(grades){
         </div>
       </div>
 
+      <span class="tb-sep"></span>
       <!-- 🎨 ពណ៌អក្សរ -->
       <div class="panel-pill-box" style="position:relative;">
         <button type="button" class="btn btn-ghost" id="colBtn" onclick="toggleColorPop(event)" title="ប្តូរពណ៌អក្សរ">
@@ -844,14 +890,21 @@ async function stRows(grades){
           <span class="dt-label" id="signLabelD">នាយក</span><i class="fa-solid fa-chevron-down dt-chev"></i>
         </button>
       </div>
+
+      <span class="tb-sep"></span>
+      <!-- 🏅 បង្ហាញ៖ មធ្យមភាគ ⇄ និទ្ទេស -->
+      <div class="tb-seg" id="modeSeg" role="group" aria-label="បង្ហាញលើបណ្ណសរសើរ">
+        <button type="button" id="modeAvgBtn" class="on" onclick="setCertMode('avg')" title="បង្ហាញមធ្យមភាគ"><i class="fa-solid fa-calculator"></i> <span>មធ្យមភាគ</span></button>
+        <button type="button" id="modeGradeBtn" onclick="setCertMode('grade')" title="បង្ហាញនិទ្ទេស"><i class="fa-solid fa-medal"></i> <span>និទ្ទេស</span></button>
+      </div>
     </div>
 
     <div class="tb-group tb-actions">
-      <button class="btn btn-primary" onclick="loadTopStudents()" title="ផ្ទុកទិន្នន័យឡើងវិញ">
+      <button class="btn btn-primary tb-reload" onclick="loadTopStudents()" title="ផ្ទុកទិន្នន័យឡើងវិញ">
         <i class="fa-solid fa-rotate"></i> <span>ផ្ទុកទិន្នន័យ</span>
       </button>
 
-      <button class="btn btn-success" onclick="doPrint()" title="បោះពុម្ពបណ្ណសរសើរទាំងអស់">
+      <button class="btn btn-success tb-print" onclick="doPrint()" title="បោះពុម្ពបណ្ណសរសើរទាំងអស់">
         <i class="fa-solid fa-print"></i> <span>បោះពុម្ពទាំងអស់</span>
       </button>
     </div>
@@ -2772,6 +2825,26 @@ function kitStampAbs(){
       }
     }
 
+    /* 🏅 បង្ហាញលើបណ្ណ៖ មធ្យមភាគ ⇄ និទ្ទេស (A≥9, B≥8, C≥7, D≥6, E≥5, F<5 ដូចទំព័រពិន្ទុ) */
+    var CERT_MODE = 'avg';
+    try { CERT_MODE = localStorage.getItem('cert_score_mode') === 'grade' ? 'grade' : 'avg'; } catch (e) {}
+    function gradeOfAvg(a) {
+      a = Number(a) || 0;
+      return a >= 9 ? ['A', 'ល្អប្រសើរ'] : a >= 8 ? ['B', 'ល្អណាស់'] : a >= 7 ? ['C', 'ល្អ'] : a >= 6 ? ['D', 'បង្គួរ'] : a >= 5 ? ['E', 'មធ្យម'] : ['F', 'ខ្សោយ'];
+    }
+    function syncModeSeg() {
+      var a = document.getElementById('modeAvgBtn'), g = document.getElementById('modeGradeBtn');
+      if (a) a.classList.toggle('on', CERT_MODE !== 'grade');
+      if (g) g.classList.toggle('on', CERT_MODE === 'grade');
+    }
+    function setCertMode(m) {
+      CERT_MODE = (m === 'grade') ? 'grade' : 'avg';
+      try { localStorage.setItem('cert_score_mode', CERT_MODE); } catch (e) {}
+      syncModeSeg();
+      try { if (window.__lastCert) renderAllCertificates(window.__lastCert[0], window.__lastCert[1]); } catch (e) {}
+    }
+    setTimeout(syncModeSeg, 0);
+
     /* 6. RENDER CERTIFICATES */
     function renderAllCertificates(topStudents, selectedClass) {
       const container = document.getElementById('certificateList');
@@ -2837,7 +2910,7 @@ function kitStampAbs(){
                 នៃ <span class="field-highlight cert-out-school">${schoolInput}</span> ។ ដែលបានខិតខំសិក្សារៀនសូត្រ
                 <span class="nowrap-group">
                   ទទួលបានចំណាត់ថ្នាក់លេខ <span class="field-highlight">${toKhmerDigits(sRank)}</span>
-                  មធ្យមភាគ <span class="field-highlight">${toKhmerDigits(sAvg)}</span>
+                  ${CERT_MODE === 'grade' ? ('និទ្ទេស <span class="field-highlight">' + gradeOfAvg(sAvg)[1] + ' (' + gradeOfAvg(sAvg)[0] + ')</span>') : ('មធ្យមភាគ <span class="field-highlight">' + toKhmerDigits(sAvg) + '</span>')}
                 </span>
                 <br>
                 <span class="nowrap-group">ក្នុងឆ្នាំសិក្សា <span class="field-highlight cert-out-year">${toKhmerDigits(yearInput)}</span></span> ។
