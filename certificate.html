@@ -10,7 +10,7 @@
   <!-- 🔤 Google Fonts Khmer & FontAwesome -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Moul&family=Siemreap&family=Battambang:wght@400;700&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Moul&family=Siemreap&family=Battambang:wght@400;700&family=Kantumruy+Pro:wght@400;500;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
   <!-- ⚡ Supabase JS Client (v2) -->
@@ -768,6 +768,10 @@ async function stRows(grades){
   #controlToolbar .custom-dd-label{flex:0 1 auto}
   #controlToolbar .btn{flex:0 0 auto !important;width:auto !important;padding:0 12px;min-height:36px;border-radius:14px}
 }
+</style>
+<style id="certGrade">
+/* 🏅 និទ្ទេស៖ អក្សរអង់គ្លេសធំ ស្អាត */
+.cert-grade{font-family:'Playfair Display',Georgia,'Times New Roman',serif;font-weight:800;font-size:1.35em;letter-spacing:.06em;display:inline-block;line-height:1;padding:0 .12em}
 </style>
 <style id="tbModern">
 /* ✨ Toolbar ទំនើប៖ កាតកញ្ចក់ អាសយដ្ឋានជាក្រុម ប៊ូតុងទន់ រាងមូល */
@@ -2910,7 +2914,7 @@ function kitStampAbs(){
                 នៃ <span class="field-highlight cert-out-school">${schoolInput}</span> ។ ដែលបានខិតខំសិក្សារៀនសូត្រ
                 <span class="nowrap-group">
                   ទទួលបានចំណាត់ថ្នាក់លេខ <span class="field-highlight">${toKhmerDigits(sRank)}</span>
-                  ${CERT_MODE === 'grade' ? ('និទ្ទេស <span class="field-highlight">' + gradeOfAvg(sAvg)[1] + ' (' + gradeOfAvg(sAvg)[0] + ')</span>') : ('មធ្យមភាគ <span class="field-highlight">' + toKhmerDigits(sAvg) + '</span>')}
+                  ${CERT_MODE === 'grade' ? ('និទ្ទេស <span class="field-highlight cert-grade">' + gradeOfAvg(sAvg)[0] + '</span>') : ('មធ្យមភាគ <span class="field-highlight">' + toKhmerDigits(sAvg) + '</span>')}
                 </span>
                 <br>
                 <span class="nowrap-group">ក្នុងឆ្នាំសិក្សា <span class="field-highlight cert-out-year">${toKhmerDigits(yearInput)}</span></span> ។
