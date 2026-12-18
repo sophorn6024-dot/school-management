@@ -603,9 +603,9 @@ async function stRows(grades){
 
     .cert-body {
       font-family: 'Siemreap', sans-serif;
-      font-size: 13px;
+      font-size: 15px;
       color: #222;
-      line-height: 1.8;
+      line-height: 1.85;
     }
 
     .nowrap-group { white-space: nowrap; display: inline-block; margin: 0 1px; }
@@ -613,7 +613,7 @@ async function stRows(grades){
     .field-highlight {
       font-family: 'Moul', serif;
       font-weight: 400;
-      font-size: 14.5px;
+      font-size: 16.5px;
       color: #800000;
       padding: 0 3px;
       line-height: 1.6;
@@ -622,7 +622,7 @@ async function stRows(grades){
     .student-name {
       font-family: 'Moul', serif;
       font-weight: 400;
-      font-size: 15px;
+      font-size: 18.5px;
       color: #800000;
       display: inline-block;
       padding: 4px 10px 2px 10px;
@@ -808,7 +808,9 @@ async function stRows(grades){
   #controlToolbar .tb-seg button.on{background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;box-shadow:0 4px 12px rgba(37,99,235,.35)}
 }
 @media screen and (max-width:720px){
-  #controlToolbar{position:static;margin:8px 8px 12px;padding:8px;border-radius:16px}
+  #controlToolbar{position:relative;z-index:1000;margin:8px 8px 12px;padding:8px;border-radius:16px;-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--card-panel-bg)}
+  /* 🎨 ផ្ទាំងពណ៌អក្សរ៖ លើទាំងអស់ មិនត្រូវបណ្ណបាំង ហើយរមូរបានក្នុងអេក្រង់តូច */
+  #controlToolbar .col-pop{position:fixed;left:10px;right:10px;top:72px;width:auto;max-height:calc(100vh - 90px);overflow-y:auto;-webkit-overflow-scrolling:touch;z-index:99990}
   #controlToolbar .tb-sep{display:none}
   #controlToolbar .tb-group{width:100%}
   #controlToolbar .tb-seg{width:100%}
