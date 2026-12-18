@@ -221,7 +221,7 @@ html,body{width:100%;height:100%;height:100dvh;background:var(--bg);color:var(--
 .hero-today-card:hover{transform:translateY(-3px) scale(1.02)}
 .h-today-top{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#d97706}
 [data-theme="dark"] .h-today-top{color:#fbbf24}
-.h-today-cnt{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin-top:4px;font-size:12.5px;font-weight:700;line-height:1.3;color:var(--today-card-text)}.h-today-cnt b{font-size:1.25em;font-weight:800}.h-today-cnt .cp b{color:#34d399}.h-today-cnt .ca b{color:#f87171}
+.h-today-cnt{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin-top:4px;font-size:12.5px;font-weight:700;line-height:1.3;color:var(--today-card-text)}.h-today-cnt b{font-size:1.25em;font-weight:800}.h-today-cnt .cp b{color:#34d399}.h-today-cnt .ca b{color:#f87171}.h-today-cnt small{font-size:.85em;font-weight:600;opacity:.9}
 .h-today-status{font-size:clamp(19px,2.6vw + 6px,26px);font-weight:800;line-height:1.2;color:var(--today-card-text)}
 .h-today-sub{font-size:11.5px;opacity:.85;color:var(--today-card-text)}
 .section-headline-group{display:flex;flex-direction:column;gap:2px}
@@ -4610,10 +4610,10 @@ async function checkDashboardTasks(targetCls, currentMonth, todayDay, totalClass
       if (todayStatusEl) { todayStatusEl.style.color = "#34d399"; todayStatusEl.innerText = "កត់រួច"; }
       if (todaySubEl) { todaySubEl.style.color = "#34d399"; todaySubEl.innerText = "បានកត់វត្តមានថ្ងៃនេះ"; }
       try {
-        let _p = 0, _a = 0;
-        todayAtt.forEach(r => { const st = String(r.status || '').toUpperCase(); if (st === 'P' || st === 'L') _p++; else if (st === 'A' || st === 'C') _a++; });
+        let _p = 0, _a = 0, _af = 0; const _sg = window.__stuGender || {};
+        todayAtt.forEach(r => { const st = String(r.status || '').toUpperCase(); if (st === 'P' || st === 'L') _p++; else if (st === 'A' || st === 'C') { _a++; if (_sg[String(r.student_id)] === 'F') _af++; } });
         const _ce = document.getElementById('dashTodayCnt');
-        if (_ce) { _ce.innerHTML = '<span class="cp">វត្តមាន <b>' + _p + '</b></span><span class="ca">អវត្តមាន <b>' + _a + '</b></span>'; _ce.style.display = 'flex'; }
+        if (_ce) { _ce.innerHTML = '<span class="cp">វត្តមាន <b>' + _p + '</b></span><span class="ca">អវត្តមាន <b>' + _a + '</b>' + (_a ? ' <small>(ស្រី ' + _af + ')</small>' : '') + '</span>'; _ce.style.display = 'flex'; }
         if (todaySubEl) todaySubEl.style.display = 'none';
       } catch (e) {}
     } else {
@@ -6610,10 +6610,10 @@ async function checkDashboardTasks(targetCls, currentMonth, todayDay, totalClass
       if (todayStatusEl) { todayStatusEl.style.color = "#34d399"; todayStatusEl.innerText = "កត់រួច"; }
       if (todaySubEl) { todaySubEl.style.color = "#34d399"; todaySubEl.innerText = "បានកត់វត្តមានថ្ងៃនេះ"; }
       try {
-        let _p = 0, _a = 0;
-        todayAtt.forEach(r => { const st = String(r.status || '').toUpperCase(); if (st === 'P' || st === 'L') _p++; else if (st === 'A' || st === 'C') _a++; });
+        let _p = 0, _a = 0, _af = 0; const _sg = window.__stuGender || {};
+        todayAtt.forEach(r => { const st = String(r.status || '').toUpperCase(); if (st === 'P' || st === 'L') _p++; else if (st === 'A' || st === 'C') { _a++; if (_sg[String(r.student_id)] === 'F') _af++; } });
         const _ce = document.getElementById('dashTodayCnt');
-        if (_ce) { _ce.innerHTML = '<span class="cp">វត្តមាន <b>' + _p + '</b></span><span class="ca">អវត្តមាន <b>' + _a + '</b></span>'; _ce.style.display = 'flex'; }
+        if (_ce) { _ce.innerHTML = '<span class="cp">វត្តមាន <b>' + _p + '</b></span><span class="ca">អវត្តមាន <b>' + _a + '</b>' + (_a ? ' <small>(ស្រី ' + _af + ')</small>' : '') + '</span>'; _ce.style.display = 'flex'; }
         if (todaySubEl) todaySubEl.style.display = 'none';
       } catch (e) {}
     } else {
