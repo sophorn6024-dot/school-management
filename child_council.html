@@ -131,7 +131,7 @@ table.dt tr.grp td{background:#eaeefb;font-weight:700}
 table.dt tr.sub td{background:#f4f6fc;font-weight:700;text-align:center}
 table.dt td.mt{text-align:center;color:#64748b;font-style:italic}
 .sig{display:flex;justify-content:space-between;gap:12px;margin-top:1.1em;align-items:flex-start}
-.sg{text-align:center;line-height:1.9;min-width:0;display:flex;flex-direction:column;align-items:center}.sg>*{max-width:100%}.sg>.gap,.sg>.stamp-space{align-self:stretch}
+.sg{text-align:center;line-height:1.9;min-width:0}
 .sg .tt{font-family:'Moul',serif;font-size:.95em}
 .sg .gap{height:3.4em;min-height:calc(15mm / var(--z,1));display:flex;align-items:center;justify-content:center}.sg .gap img{height:calc(15mm / var(--z,1));width:calc(45mm / var(--z,1));max-width:none;max-height:none;object-fit:contain}
 .sg .stamp-space{display:flex;justify-content:center;margin-top:-10mm;position:relative;z-index:1;pointer-events:none}.sg .stamp-circle{position:relative;width:34mm;height:34mm;flex:none}.sg .stamp-circle img{position:absolute;max-width:none;max-height:none;height:auto}
@@ -470,7 +470,7 @@ select{font-family:'Battambang',sans-serif!important}
 .pvbar .fc{min-width:140px}
 </style>
 <style id="cc2Css">
-.f-nm{font-family:'Moul',serif;font-size:12px;margin-top:2px;text-align:center;align-self:center;white-space:nowrap;padding:0;text-indent:0;letter-spacing:0}
+.f-nm{font-family:'Moul',serif;font-size:12px;margin-top:2px}
 .sheet.cc2{--b:#1e40af}
 .cc2 .ccfr{border:5px double var(--b);padding:.5em .7em .6em;margin:4px}
 .cc2 .cchd{display:grid;grid-template-columns:1fr auto 1fr;align-items:start}
@@ -1514,8 +1514,7 @@ function head(title,sub,sub2){
 }
 const yrTxt=()=>toKh(CUR.year);
 const clsT=()=>'ថ្នាក់ទី'+toKh(CUR.cls).replace(/^([០-៩]+)(.+)$/,'$1«$2»');
-const cleanNm=n=>String(n==null?'':n).replace(/^[\s\u00a0\u200b\u200c\u200d\u2060\ufeff]+|[\s\u00a0\u200b\u200c\u200d\u2060\ufeff]+$/g,'');
-const nmH=n=>cleanNm(n)?esc(cleanNm(n)):'...........................';
+const nmH=n=>n?esc(n):'...........................';
 /* ជួរហត្ថលេខា៖ cols=[{kind:'dir'|'tch'|'mid'|'chair'|'chk', title, name, sig}] */
 function sgCol(c,d){
   const sd=d.signDate||todayIso(),sp=isoParts(sd),pp=isoParts(GL.pDate);
@@ -1619,7 +1618,7 @@ function openSet(){
    <div class="pg4"><button type="button" data-m="2" onclick="psMar(2)"><b>តូច</b><small>2</small></button><button type="button" data-m="5" onclick="psMar(5)"><b>មធ្យម</b><small>5</small></button><button type="button" data-m="10" onclick="psMar(10)"><b>ធំ</b><small>10</small></button><button type="button" data-m="15" onclick="psMar(15)"><b>ធំបំផុត</b><small>15</small></button></div>
    <div class="psrow"><label>គែម</label><div class="stp"><button type="button" onclick="psMarStep(-1)">−</button><div class="val"><b id="psMv"></b><span>mm</span></div><button type="button" onclick="psMarStep(1)">+</button></div><div class="note" id="psArea"></div></div>
    <div class="pst">${I.lay}<span>អក្សរ និងក្រឡា</span><i></i></div>
-   <div class="psrow"><label>អក្សរ</label><div class="stp"><button type="button" onclick="psFz(-5)">−</button><div class="val"><b id="psFv"></b><span>%</span></div><button type="button" onclick="psFz(5)">+</button></div><div class="note" id="psFn"></div><button type="button" class="btn sm" id="psFa" style="display:none" onclick="psFzAuto()">ស្វ័យប្រវត្តិ</button></div>
+   <div class="psrow"><label>អក្សរ</label><div class="stp"><button type="button" onclick="psFz(-5)">−</button><div class="val"><b id="psFv"></b><span>%</span></div><button type="button" onclick="psFz(5)">+</button></div><div class="note" id="psFn"></div></div>
    <div class="psrow"><label>កម្ពស់ជួរ</label><div class="stp"><button type="button" onclick="psLh(-10)">−</button><div class="val"><b id="psLv"></b><span id="psLu">%</span></div><button type="button" onclick="psLh(10)">+</button></div><div class="note" id="psLn"></div></div>
    <div class="pscnt"><b id="psCnt"></b></div>
   </div><div class="ft"><button class="btn pri" onclick="closeMd()">យល់ព្រម</button></div>`;
@@ -1631,7 +1630,6 @@ function psSet(k,v){PGT()[k]=v;psCommit()}
 function psMar(m){const p=PGT();p.mt=p.mb=p.ms=m;psCommit()}
 function psMarStep(d){const p=PGE(),T=PGT(),m=Math.min(40,Math.max(0,(p.mt===p.mb&&p.mb===p.ms?p.mt:p.ms)+d));T.mt=T.mb=T.ms=m;psCommit()}
 function psFz(d){const p=PGT();p.fz=Math.min(140,Math.max(70,(p.fz||GL.page.fz)+d));psCommit()}
-function psFzAuto(){delete CH().fz;psCommit()}
 function psLh(d){const p=PGT();let v=p.lh||GL.page.lh||175;v+=d;p.lh=v<110?0:Math.min(260,v);psCommit()}
 function psCount(){
   const p=PGE(),mm=96/25.4,usable=(pgDim(p)[1]-p.mt-p.mb)*mm;let n=0;
@@ -1646,10 +1644,7 @@ function psRefresh(){
   const dm=pgDim(p);
   $('psMv').textContent=m!==null?m:p.ms;
   $('psArea').innerHTML='ផ្ទៃប្រើ<br>'+(dm[0]-2*p.ms)+'×'+(dm[1]-p.mt-p.mb)+'mm';
-  const chAuto=isChartPv()&&CH().fz==null,fv=$('psFv');
-  fv.textContent=chAuto?'ស្វ័យប្រវត្តិ':p.fz;if(fv.nextElementSibling)fv.nextElementSibling.style.display=chAuto?'none':'';
-  $('psFn').textContent=chAuto?'សមនឹងក្រដាស':(isChartPv()?'អតិបរមា · សមស្វ័យប្រវត្តិ':(p.fz===100?'ធម្មតា':''));
-  const fa=$('psFa');if(fa)fa.style.display=(isChartPv()&&!chAuto)?'':'none';
+  $('psFv').textContent=p.fz;$('psFn').textContent=p.fz===100?'ធម្មតា':'';
   $('psLv').textContent=p.lh?p.lh:'តាមអក្សរ';$('psLu').style.display=p.lh?'':'none';$('psLn').textContent='';
   $('psCnt').textContent=psCount()+' សន្លឹក';
 }
@@ -1662,21 +1657,19 @@ function resetSet(){if(isChartPv()){delete GL.page.ch;saveG();renderPv();openSet
 
 /* ===== print / pdf / excel ===== */
 /* រចនាសម្ព័ន្ធ៖ រកទំហំអក្សរធំបំផុតដែលសមទាំងទទឹង និងកម្ពស់ក្រដាស (ប្តូរក្រដាស/ទិស → អក្សរសមស្វ័យប្រវត្តិ) */
-const chartHi=()=>(PV.type==='chart'&&GL.page.ch&&GL.page.ch.fz!=null)?1:1.9;
-function chartFit(inn,wmm,target,apply,hiMax){
+function chartFit(inn,wmm,target,apply){
   const fits=z=>{apply(z);inn.style.width=(wmm/z)+'mm';return inn.scrollHeight*z<=target&&inn.scrollWidth<=inn.clientWidth+1};
-  let lo=.3,hi=hiMax||1.9,best=lo;
+  let lo=.3,hi=1.9,best=lo;
   if(fits(hi))return hi;
   for(let i=0;i<14;i++){const m=(lo+hi)/2;if(fits(m)){lo=m;best=m}else hi=m}
   apply(best);inn.style.width=(wmm/best)+'mm';return best;
 }
 /* ជ្រើសប្លង់ដែលអក្សរធំជាងគេ៖ អនុសាខាតម្រៀបផ្ដេក (៣ ក្នុងមួយអនុប្រធាន) ឬជង់បញ្ឈរ (សមក្រដាសបញ្ឈរ) */
 function chartBest(inn,wmm,target,apply){
-  const hi=chartHi();
-  inn.classList.remove('cc-stk');const z1=chartFit(inn,wmm,target,apply,hi);
-  inn.classList.add('cc-stk');const z2=chartFit(inn,wmm,target,apply,hi);
+  inn.classList.remove('cc-stk');const z1=chartFit(inn,wmm,target,apply);
+  inn.classList.add('cc-stk');const z2=chartFit(inn,wmm,target,apply);
   if(z2>z1*1.08)return z2;
-  inn.classList.remove('cc-stk');return chartFit(inn,wmm,target,apply,hi);
+  inn.classList.remove('cc-stk');return chartFit(inn,wmm,target,apply);
 }
 function fitAll(){
   const p=PGE(),mm=96/25.4,dm=pgDim(p),wmm=dm[0]-2*p.ms,target=(dm[1]-p.mt-p.mb-2)*mm;
