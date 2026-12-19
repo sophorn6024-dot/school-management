@@ -2941,7 +2941,8 @@ function kitStampAbs(){
           if (of !== 'cover' && of !== 'contain') return;
           var r = im.getBoundingClientRect(); if (!r.width || !r.height || !im.src) return;
           var d = document.createElement('div');
-          d.style.cssText = 'display:block;flex:none;width:' + r.width + 'px;height:' + r.height + 'px;border-radius:' + cs.borderRadius + ';margin:' + cs.margin + ';background:url("' + im.src.replace(/"/g, '%22') + '") center/' + of + ' no-repeat';
+          var inPhoto = im.parentNode && im.parentNode.classList && im.parentNode.classList.contains('student-photo-box');
+          d.style.cssText = 'display:block;flex:none;width:' + (inPhoto ? '100%' : r.width + 'px') + ';height:' + (inPhoto ? '100%' : r.height + 'px') + ';border-radius:' + cs.borderRadius + ';margin:' + cs.margin + ';background:url("' + im.src.replace(/"/g, '%22') + '") center/' + of + ' no-repeat';
           im.parentNode.replaceChild(d, im);
         } catch (e) {}
       });
@@ -2988,6 +2989,16 @@ function kitStampAbs(){
             }
           } catch (e) {}
           certImgFit(cl);
+          try { fitCertBody(cl); } catch (e) {}
+          try {
+            var bd = cl.querySelector('.cert-body'), pb = cl.querySelector('.student-photo-box'), sv = 1;
+            if (bd && pb) {
+              var gs = parseFloat(bd.style.getPropertyValue('--cbs')) || 1;
+              while (bd.getBoundingClientRect().bottom > pb.getBoundingClientRect().top - 2 && gs > 0.55) {
+                gs = Math.round((gs - 0.02) * 100) / 100; bd.style.setProperty('--cbs', String(gs));
+              }
+            }
+          } catch (e) {}
           var canvas = await html2canvas(host, { scale: sc, useCORS: true, backgroundColor: '#ffffff', logging: false, width: W, height: H, windowWidth: Math.ceil(W), windowHeight: Math.ceil(H), scrollX: 0, scrollY: 0 });
           var img = canvas.toDataURL('image/jpeg', 0.95);
           if (i > 0) pdf.addPage([pgW, pgH], land ? 'landscape' : 'portrait');
