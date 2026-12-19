@@ -2703,10 +2703,23 @@ function kitStampAbs(){
       renderSignLabels();
       psLoad();
 
+      loadKit(function(){ try{ if(window.__lastCert) renderAllCertificates(window.__lastCert[0], window.__lastCert[1]); }catch(e){} });
       await initClasses();
       setFitZoom();
-      loadKit(function(){ try{ if(window.__lastCert) renderAllCertificates(window.__lastCert[0], window.__lastCert[1]); }catch(e){} });
     });
+
+    /* ⚡ Cache ៣០ វិនាទី + ទាញស្របគ្នា (សិស្ស · ពិន្ទុថ្នាក់ · គ្រូបន្ទុក) */
+    const _RC = {}, RC_TTL = 30000;
+    function rcGet(key, loader) {
+      const h = _RC[key], now = Date.now();
+      if (h && now - h.at < RC_TTL) return h.p;
+      const p = loader().then(r => { if (r && r.error) delete _RC[key]; return r; }, e => { delete _RC[key]; throw e; });
+      _RC[key] = { at: now, p };
+      return p;
+    }
+    const rcStudents = () => rcGet('st', () => stRows());
+    const rcScores = cls => rcGet('sc:' + cls, () => __all(() => tbq('scores').select('student_id, score_type, period, average, rank').eq('assigned_class', cls)));
+    const rcTeacher = cls => rcGet('tc:' + cls, () => fetchHomeroomTeacher(cls).then(v => ({ data: v, error: null })));
 
     async function initClasses() {
       const adminBox = document.getElementById('adminClassBox');
@@ -2733,7 +2746,7 @@ function kitStampAbs(){
       adminBox.style.display = 'inline-flex';
 
       try {
-        const { data, error } = await stRows();
+        const { data, error } = await rcStudents();
         let classes = [];
         if (!error && data) {
           classes = [...new Set(data.map(d => cleanGrade(d.grade)).filter(Boolean))];
@@ -2768,7 +2781,9 @@ function kitStampAbs(){
         </div>`;
 
       try {
-        let { data: stList, error: stErr } = await stRows();
+        const _pSc = rcScores(curPure), _pTc = rcTeacher(curPure);
+        _pSc.catch(() => {}); _pTc.catch(() => {});
+        let { data: stList, error: stErr } = await rcStudents();
 
         if (stErr) throw stErr; stList=(stList||[]).slice().sort((a,b)=>String(a.student_name||'').localeCompare(String(b.student_name||''),'km'));
 
@@ -2787,10 +2802,7 @@ function kitStampAbs(){
 
         const studentIds = students.map(s => String(s.student_id || s.id));
 
-        const { data: scData, error: scErr } = await __all(() => tbq('scores')
-          .select('student_id, score_type, period, average, rank')
-          .eq('assigned_class', curPure)
-          .in('student_id', studentIds));
+        const { data: scData, error: scErr } = await _pSc;
 
         if (scErr) console.warn("Scores fetch warning:", scErr);
 
@@ -2864,7 +2876,7 @@ function kitStampAbs(){
         });
 
         const top5 = validStudents.slice(0, 5);
-        HOMEROOM_NAME = await fetchHomeroomTeacher(curPure);
+        try { HOMEROOM_NAME = (await _pTc).data || ''; } catch (e) { HOMEROOM_NAME = ''; }
         renderAllCertificates(top5, curPure);
 
       } catch (err) {
