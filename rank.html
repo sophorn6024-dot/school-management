@@ -463,34 +463,24 @@ try{const pr=window.parent&&window.parent!==window&&window.parent.document.docum
 @media screen and (max-width:720px){.tb-filters{grid-template-columns:repeat(auto-fit,minmax(125px,1fr))!important;gap:5px!important}.tb-actions{gap:5px!important}.control-panel{gap:5px!important}}
 .toolbar-label{font-size:11.5px}
 
-/* ===== 🎛️ TOOLBAR រៀបឱ្យស្អាត (២ ជួរ · ក្រុមច្បាស់លាស់) ===== */
-.control-panel{gap:8px!important}
-.control-panel .tb-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
-.control-panel .tb-main{justify-content:space-between}
-.control-panel .tb-grp{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.control-panel .tb-sub{align-items:flex-start;gap:8px 14px}
-.control-panel .tb-sec{display:flex;flex-direction:column;gap:3px;min-width:0}
-.control-panel .tb-sec-t{font-size:10.5px;font-weight:700;letter-spacing:.2px;color:var(--text-muted);padding-left:6px;opacity:.85}
-.control-panel .tb-sec-b{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+/* ===== 🎛️ TOOLBAR៖ ដាក់បន្តគ្នាមួយខ្សែ ហើយចុះបន្ទាត់តាមទំហំអេក្រង់ ===== */
+.control-panel{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px 10px!important}
+.control-panel .tb-row,.control-panel .tb-grp,.control-panel .tb-sec,.control-panel .tb-sec-b{display:contents}
+.control-panel .tb-sec-t{display:none}
 .control-panel .panel-pill-box{flex-wrap:nowrap}
 .control-panel .tb-score{flex-wrap:wrap}
 .tb-layout-btn{min-width:118px!important}
-.control-panel .tb-print{height:38px;padding:6px 18px}
 .control-panel .ts-btn,.control-panel .font-dd-btn{height:32px}
-.control-panel .tb-sec-b>.ts-btn,.control-panel .tb-sec-b>.btn{height:36px;border-radius:14px!important}
+.control-panel #resetTeacherPosBtn,.control-panel .ts-btn{height:36px;border-radius:14px!important}
+.control-panel .tb-print{order:99;margin-left:auto;height:38px;padding:6px 18px}
+@media screen and (max-width:900px){.control-panel .panel-pill-box{flex-wrap:wrap}}
 @media screen and (max-width:720px){
-  .control-panel{position:relative!important;top:0!important}  /* toolbar ខ្ពស់ លើទូរសព្ទ កុំឱ្យគាំងលើអេក្រង់ */
-  .control-panel .tb-row,.control-panel .tb-sub{flex-direction:column;align-items:stretch;gap:8px}
-  .control-panel .tb-main{flex-direction:column}
-  .control-panel .tb-grp{width:100%}
-  .control-panel .tb-grp>*{flex:1 1 100%}
-  .control-panel .tb-grp>.btn-back{flex:0 0 auto}
-  .control-panel .tb-sec{width:100%}
-  .control-panel .tb-sec-b{flex-direction:column;align-items:stretch}
-  .control-panel .tb-sec-b>.panel-pill-box{width:100%;flex-wrap:wrap;justify-content:space-between}
-  .control-panel .tb-sec-b>.panel-pill-box .font-dd-btn,.control-panel .tb-sec-b>.panel-pill-box .custom-dd-btn{flex:1;min-width:0}
-  .control-panel .tb-sec-b>.ts-btn,.control-panel .tb-sec-b>.btn{width:100%;justify-content:center}
-  .control-panel .tb-print{width:100%;justify-content:center}
+  .control-panel{position:relative!important;top:0!important}  /* កុំស្អិតលើទូរសព្ទ */
+  .control-panel .panel-pill-box{flex:1 1 auto;width:auto;justify-content:space-between}
+  .control-panel .btn,.control-panel .ts-btn{flex:1 1 auto;justify-content:center}
+  .control-panel .btn-back{flex:0 0 auto}
+  .control-panel .font-dd-btn,.control-panel .custom-dd-btn{flex:1;min-width:0}
+  .control-panel .tb-print{flex:1 1 100%;margin-left:0;justify-content:center}
 }
 </style>
 </head>
