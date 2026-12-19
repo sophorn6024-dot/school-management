@@ -2337,7 +2337,7 @@ exports.default = {
       if (!e.target.closest('#selPopup') && !e.target.closest('.custom-dd-btn')) closeSelPicker();
     });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSelPicker(); });
-    window.addEventListener('scroll', closeSelPicker, true);
+    window.addEventListener('scroll', (e) => { if (e.target && e.target.closest && e.target.closest('#selPopup')) return; closeSelPicker(); }, true);
 
     /* ── 📅 ថ្ងៃខែហត្ថលេខា (ចន្ទគតិ + សុរិយគតិ ដោយស្វ័យប្រវត្តិ) : គ្រូ + នាយក ── */
     const SIGN_KEY = 'rankSignDates_v1';
@@ -2656,12 +2656,14 @@ function rptPref(){try{const p=JSON.parse(localStorage.getItem('krou_rpt_pref')|
       adminBox.style.display = 'inline-block';
 
       try {
-        const { data, error } = await stRows();
+        const { data, error } = await rcStudents();
         let classes = [];
         if (!error && data) {
           classes = [...new Set(data.map(d => cleanGrade(d.grade)).filter(Boolean))];
         }
         if (!classes.length) classes = ['១', '២', '៣', '៤(ក)', '៤(ខ)', '៥', '៦'];
+        const _kd = c => { const t = String(c).replace(/[០-៩]/g, d => '០១២៣៤៥៦៧៨៩'.indexOf(d)); const m = t.match(/\d+/); return [m ? +m[0] : 999, t.replace(/[\d()\s]/g, '')]; };
+        classes.sort((a, b) => { const x = _kd(a), y = _kd(b); return x[0] - y[0] || x[1].localeCompare(y[1], 'km'); });
 
         select.innerHTML = classes.map(c => `<option value="${c}">ថ្នាក់ទី ${c}</option>`).join('');
         if (cleanCls && classes.includes(cleanCls)) select.value = cleanCls;
@@ -2691,6 +2693,19 @@ function rptPref(){try{const p=JSON.parse(localStorage.getItem('krou_rpt_pref')|
       return { monthly, exam, sem: R2(combine2(monthly, exam)), sum: (monthly > 0 ? monthly : 0) + (exam > 0 ? exam : 0) };
     }
 
+    /* ⚡ Cache ១ ដងក្នុង ៣០ វិនាទី ៖ បុគ្គលិកសិស្ស · ពិន្ទុទាំងថ្នាក់ (គ្រប់ខែ/ឆមាស) · អវត្តមាន — ប្តូរខែ/ទម្រង់ មិនទាញម្តងទៀត */
+    const _RC = {}, RC_TTL = 30000;
+    function rcGet(key, loader) {
+      const h = _RC[key], now = Date.now();
+      if (h && now - h.at < RC_TTL) return h.p;
+      const p = loader().then(r => { if (r && r.error) delete _RC[key]; return r; }, e => { delete _RC[key]; throw e; });
+      _RC[key] = { at: now, p };
+      return p;
+    }
+    const rcStudents = () => rcGet('st', () => stRows());
+    const rcScores = cls => rcGet('sc:' + cls, () => __all(() => tbq('scores').select('student_id, score_type, period, average, total').eq('assigned_class', cls)));
+    const rcAbs = cls => rcGet('ab:' + cls, () => __all(() => tbq('attendance').select('student_id, attendance_date, status').eq('assigned_class', cls).in('status', ['A', 'C'])));
+
     /* ── LOAD RANK DATA ── */
     async function loadRankData() {
       CUSTOM_SELECTS.forEach(syncCustomSelect);
@@ -2709,7 +2724,11 @@ function rptPref(){try{const p=JSON.parse(localStorage.getItem('krou_rpt_pref')|
       document.getElementById('rankBody').innerHTML = '<tr><td colspan="9" style="padding:20px; color:#0284c7;"><i class="fa-solid fa-spinner fa-spin"></i> កំពុងទាញយកទិន្នន័យ...</td></tr>';
 
       try {
-        const { data: stList, error: stErr } = await stRows();
+        const _cls0 = curPure;
+        /* ទាញស្របគ្នា ៖ សិស្ស + ពិន្ទុ + អវត្តមាន */
+        const _pSc = rcScores(_cls0), _pAb = rcAbs(_cls0);
+        _pSc.catch(() => {}); _pAb.catch(() => {});
+        const { data: stList, error: stErr } = await rcStudents();
 
         if (stErr) throw stErr;
 
@@ -2736,10 +2755,7 @@ function rptPref(){try{const p=JSON.parse(localStorage.getItem('krou_rpt_pref')|
             : ['ឧសភា', 'មិថុនា', 'កក្កដា', 'សីហា', 'កញ្ញា', 'តុលា'];
           const examPeriod = selectedPeriod === 'ប្រចាំឆមាសទី១' ? 'ឆមាសទី១' : 'ឆមាសទី២';
 
-          const { data: scoresData } = await __all(() => tbq('scores')
-            .select('student_id, score_type, period, average, total')
-            .eq('assigned_class', curPure)
-            .in('student_id', studentIds));
+          const { data: scoresData } = await _pSc;
 
           rankResults = students.map(s => {
             const sId = String(s.student_id || s.id);
@@ -2757,10 +2773,7 @@ function rptPref(){try{const p=JSON.parse(localStorage.getItem('krou_rpt_pref')|
           });
 
         } else if (selectedPeriod === 'ប្រចាំឆ្នាំ') {
-          const { data: scoresData } = await __all(() => tbq('scores')
-            .select('student_id, score_type, period, average')
-            .eq('assigned_class', curPure)
-            .in('student_id', studentIds));
+          const { data: scoresData } = await _pSc;
 
           rankResults = students.map(s => {
             const sId = String(s.student_id || s.id);
@@ -2785,15 +2798,10 @@ function rptPref(){try{const p=JSON.parse(localStorage.getItem('krou_rpt_pref')|
 
         } else {
           const targetType = selectedPeriod.includes('ឆមាស') ? 'semester' : 'monthly';
-          const { data: scoresData } = await __all(() => tbq('scores')
-            .select('student_id, total, average, rank, grade_label, result')
-            .eq('assigned_class', curPure)
-            .eq('score_type', targetType)
-            .eq('period', selectedPeriod)
-            .in('student_id', studentIds));
+          const { data: scoresData } = await _pSc;
 
           const scoreMap = {};
-          (scoresData || []).forEach(r => { scoreMap[String(r.student_id)] = r; });
+          (scoresData || []).forEach(r => { if (r.score_type === targetType && r.period === selectedPeriod) scoreMap[String(r.student_id)] = r; });
 
           rankResults = students.map(s => {
             const sId = String(s.student_id || s.id);
@@ -2845,11 +2853,7 @@ function rptPref(){try{const p=JSON.parse(localStorage.getItem('krou_rpt_pref')|
     async function attachAbsence(list, cls, period, ids) {
       list.forEach(s => { s.absP = 0; s.absA = 0; });
       try {
-        const { data, error } = await __all(() => tbq('attendance')
-          .select('student_id, attendance_date, status')
-          .eq('assigned_class', cls)
-          .in('student_id', ids)
-          .in('status', ['A', 'C']));
+        const { data, error } = await rcAbs(cls);
         if (error) throw error;
 
         const months = getPeriodMonthSet(period);
