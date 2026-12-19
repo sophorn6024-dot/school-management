@@ -243,6 +243,9 @@ async function stRows(grades){
     .set-popup { width: 380px; border-radius: 18px; padding: 16px 18px 12px; }
     .set-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
     .set-title { font-size: 19px; font-weight: 700; }
+    .set-head { position: sticky; top: -16px; z-index: 2; background: var(--card-panel-bg); padding: 6px 0 8px; margin-top: -6px; }
+    .set-close { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--tb-border); background: var(--ctrl-group-bg); color: var(--text-main); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; flex: none; }
+    .set-close:hover { border-color: #ef4444; color: #ef4444; }
     .set-reset { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 13px; display: inline-flex; gap: 6px; align-items: center; font-family: inherit; }
     .set-sec { display: flex; align-items: center; gap: 8px; color: var(--text-muted); font-size: 13.5px; margin: 12px 0 8px; }
     .set-sec .ln { flex: 1; height: 1px; background: var(--tb-border); }
@@ -272,6 +275,11 @@ async function stRows(grades){
       .tb-actions .btn { width: 100%; justify-content: center; }
       .form-control, .btn, .bb-dd-btn, .dt-btn { height: 34px; }
       .cal-popup, .set-popup { left: 50% !important; top: auto !important; bottom: 8px !important; transform: translateX(-50%); }
+      /* ការកំណត់ លើទូរស័ព្ទ៖ ផ្ទាំងទាបខាងក្រោម (≤ ៤៥% អេក្រង់) រមូរក្នុងខ្លួន · មើលទិន្នន័យខាងលើបាន */
+      .set-popup { width: calc(100vw - 16px); max-height: 45vh; max-height: 45dvh; padding: 10px 14px 10px; border-radius: 16px 16px 14px 14px; overscroll-behavior: contain; }
+      .set-popup .set-title { font-size: 16px; }
+      .set-popup .set-sec { margin: 8px 0 6px; }
+      .set-popup .set-tile { padding: 6px 2px; }
     }
     @media screen and (max-width: 420px) { .toolbar-label .lbl { display: none; } }
     i.fa-solid, i.fa-regular, .fa-solid, .fa-regular { font-family: 'Font Awesome 6 Free' !important; }
@@ -700,7 +708,10 @@ function qrStampLogo(box){
 <div class="set-popup" id="setPopup" onclick="event.stopPropagation()" role="dialog" aria-label="ការកំណត់">
   <div class="set-head">
     <span class="set-title">ការកំណត់</span>
-    <button type="button" class="set-reset" onclick="resetPaper()"><i class="fa-solid fa-rotate-left"></i> ដើមវិញ</button>
+    <span style="display:inline-flex;align-items:center;gap:10px;">
+      <button type="button" class="set-reset" onclick="resetPaper()"><i class="fa-solid fa-rotate-left"></i> ដើមវិញ</button>
+      <button type="button" class="set-close" onclick="closePopups()" aria-label="បិទ" title="បិទ"><i class="fa-solid fa-xmark"></i></button>
+    </span>
   </div>
 
   <div class="set-sec"><i class="fa-regular fa-file-lines"></i> ក្រដាស<span class="ln"></span></div>
@@ -2331,6 +2342,15 @@ window.addEventListener('DOMContentLoaded', async () => {
   loadKit(function(){ try{ renderCards(); }catch(e){} });
 });
 
+/* ⚡ Cache បញ្ជីសិស្ស ៣០ វិនាទី (កុំទាញម្តងទៀតពេលប្តូរថ្នាក់) */
+let _stCache = null;
+function rcStudents() {
+  const now = Date.now();
+  if (_stCache && now - _stCache.at < 30000) return _stCache.p;
+  const p = stRows().then(r => { if (r && r.error) _stCache = null; return r; }, e => { _stCache = null; throw e; });
+  _stCache = { at: now, p };
+  return p;
+}
 async function initPage() {
   const adminBox = document.getElementById('adminClassBox');
   const select = document.getElementById('classSelect');
@@ -2352,12 +2372,14 @@ async function initPage() {
   adminBox.style.display = 'inline-flex';
 
   try {
-    const { data, error } = await stRows();
+    const { data, error } = await rcStudents();
     let classes = [];
     if (!error && data) {
       classes = [...new Set(data.map(d => cleanGrade(d.grade)).filter(Boolean))];
     }
     if (!classes.length) classes = ['១', '២', '៣', '៤(ក)', '៤(ខ)', '៥', '៦'];
+    const _kd = c => { const t = String(c).replace(/[០-៩]/g, d => '០១២៣៤៥៦៧៨៩'.indexOf(d)); const m = t.match(/\d+/); return [m ? +m[0] : 999, t.replace(/[\d()\s]/g, '')]; };
+    classes.sort((a, b) => { const x = _kd(a), y = _kd(b); return x[0] - y[0] || x[1].localeCompare(y[1], 'km'); });
 
     select.innerHTML = classes.map(c => `<option value="${c}">ថ្នាក់ទី ${c}</option>`).join('');
     if (cleanCls && classes.includes(cleanCls)) select.value = cleanCls;
@@ -2385,7 +2407,7 @@ async function onClassChange() {
     </div>`;
 
   try {
-    let { data: stList, error: stErr } = await stRows();
+    let { data: stList, error: stErr } = await rcStudents();
 
     if (stErr) throw stErr; stList=(stList||[]).slice().sort((a,b)=>String(a.student_name||'').localeCompare(String(b.student_name||''),'km'));
 
