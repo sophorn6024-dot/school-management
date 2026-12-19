@@ -462,6 +462,36 @@ try{const pr=window.parent&&window.parent!==window&&window.parent.document.docum
 }
 @media screen and (max-width:720px){.tb-filters{grid-template-columns:repeat(auto-fit,minmax(125px,1fr))!important;gap:5px!important}.tb-actions{gap:5px!important}.control-panel{gap:5px!important}}
 .toolbar-label{font-size:11.5px}
+
+/* ===== 🎛️ TOOLBAR រៀបឱ្យស្អាត (២ ជួរ · ក្រុមច្បាស់លាស់) ===== */
+.control-panel{gap:8px!important}
+.control-panel .tb-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.control-panel .tb-main{justify-content:space-between}
+.control-panel .tb-grp{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.control-panel .tb-sub{align-items:flex-start;gap:8px 14px}
+.control-panel .tb-sec{display:flex;flex-direction:column;gap:3px;min-width:0}
+.control-panel .tb-sec-t{font-size:10.5px;font-weight:700;letter-spacing:.2px;color:var(--text-muted);padding-left:6px;opacity:.85}
+.control-panel .tb-sec-b{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.control-panel .panel-pill-box{flex-wrap:nowrap}
+.control-panel .tb-score{flex-wrap:wrap}
+.tb-layout-btn{min-width:118px!important}
+.control-panel .tb-print{height:38px;padding:6px 18px}
+.control-panel .ts-btn,.control-panel .font-dd-btn{height:32px}
+.control-panel .tb-sec-b>.ts-btn,.control-panel .tb-sec-b>.btn{height:36px;border-radius:14px!important}
+@media screen and (max-width:720px){
+  .control-panel{position:relative!important;top:0!important}  /* toolbar ខ្ពស់ លើទូរសព្ទ កុំឱ្យគាំងលើអេក្រង់ */
+  .control-panel .tb-row,.control-panel .tb-sub{flex-direction:column;align-items:stretch;gap:8px}
+  .control-panel .tb-main{flex-direction:column}
+  .control-panel .tb-grp{width:100%}
+  .control-panel .tb-grp>*{flex:1 1 100%}
+  .control-panel .tb-grp>.btn-back{flex:0 0 auto}
+  .control-panel .tb-sec{width:100%}
+  .control-panel .tb-sec-b{flex-direction:column;align-items:stretch}
+  .control-panel .tb-sec-b>.panel-pill-box{width:100%;flex-wrap:wrap;justify-content:space-between}
+  .control-panel .tb-sec-b>.panel-pill-box .font-dd-btn,.control-panel .tb-sec-b>.panel-pill-box .custom-dd-btn{flex:1;min-width:0}
+  .control-panel .tb-sec-b>.ts-btn,.control-panel .tb-sec-b>.btn{width:100%;justify-content:center}
+  .control-panel .tb-print{width:100%;justify-content:center}
+}
 </style>
 </head>
 <body>
@@ -482,95 +512,98 @@ try{const pr=window.parent&&window.parent!==window&&window.parent.document.docum
        🎛️ PREMIUM TOOLBAR
   ========================================================= -->
   <div class="no-print control-panel" id="controlPanel" style="display:none;">
-    <div class="control-row">
-      <div class="cp-group">
-      <button type="button" class="btn btn-back" onclick="goBackToReports()" title="ត្រឡប់ទៅបញ្ជីរបាយការណ៍"><i class="fa-solid fa-arrow-left"></i> <span>ត្រឡប់</span></button>
+    <!-- ជួរ ១៖ ត្រឡប់ · ថ្នាក់ · គ្រូ ........ បោះពុម្ព -->
+    <div class="tb-row tb-main">
+      <div class="tb-grp">
+        <button type="button" class="btn btn-back" onclick="goBackToReports()" title="ត្រឡប់ទៅបញ្ជីរបាយការណ៍"><i class="fa-solid fa-arrow-left"></i> <span>ត្រឡប់</span></button>
         <div id="adminClassBox" style="display:none;">
           <div class="panel-pill-box">
             <span class="toolbar-label"><i class="fa-solid fa-graduation-cap" style="color:#0284c7;"></i> ថ្នាក់៖</span>
             <select id="classSelect" class="form-control" style="min-width:130px;" onchange="loadRankData()"></select>
           </div>
         </div>
-
         <div class="panel-pill-box" id="teacherNamePill" style="display:none;">
           <span class="toolbar-label"><i class="fa-solid fa-user-tie" style="color:#10b981;"></i> គ្រូបន្ទុកថ្នាក់៖</span>
           <input type="text" id="teacherNameCtrl" class="form-control" placeholder="វាយឈ្មោះគ្រូ..." oninput="syncTeacherName(this.value)">
         </div>
-
-        <div class="panel-pill-box">
-          <span class="toolbar-label"><i class="fa-solid fa-calendar-days" style="color:#e11d48;"></i> ថ្ងៃហត្ថលេខា៖</span>
-          <button type="button" class="custom-dd-btn" id="signBtnT" onclick="toggleCalPopup(event,'teacher')" style="min-width:128px;" title="ថ្ងៃខែហត្ថលេខារបស់គ្រូបន្ទុកថ្នាក់">
-            <span class="custom-dd-label" id="signLabelT">គ្រូ</span>
-            <i class="fa-solid fa-chevron-down custom-dd-chev"></i>
-          </button>
-          <button type="button" class="custom-dd-btn" id="signBtnD" onclick="toggleCalPopup(event,'director')" style="min-width:128px;" title="ថ្ងៃខែហត្ថលេខារបស់នាយកសាលា">
-            <span class="custom-dd-label" id="signLabelD">នាយក</span>
-            <i class="fa-solid fa-chevron-down custom-dd-chev"></i>
-          </button>
-        </div>
       </div>
-
-      <div class="cp-group">
-        <div class="panel-pill-box">
-          <span class="toolbar-label"><i class="fa-solid fa-font" style="color:#f59e0b;"></i> ពុម្ពអក្សរ៖</span>
-          <button type="button" class="font-dd-btn" id="fontBtn" onclick="toggleFontPicker(event)">
-            <span id="fontLabel">ពុម្ពអក្សរដើម</span>
-            <i class="fa-solid fa-chevron-down" style="font-size:10px; color:#0284c7;"></i>
-          </button>
-        </div>
-
-        <button type="button" class="ts-btn" id="tsBtn" onclick="toggleTblSet(event)" title="កំណត់ទំហំអក្សរក្នុងតារាង"><i class="fa-solid fa-text-height" style="color:#0284c7;"></i> កំណត់តារាង</button>
-
-        <div class="layout-switcher">
-          <button id="layout1Btn" class="layout-btn active" onclick="setRankLayout(1)">ទម្រង់ទី ១</button>
-          <button id="layout2Btn" class="layout-btn" onclick="setRankLayout(2)">ទម្រង់ទី ២</button>
-          <button id="layout3Btn" class="layout-btn" onclick="setRankLayout(3)">ទម្រង់ទី ៣</button>
-        </div>
-
-        <button id="resetTeacherPosBtn" class="btn btn-secondary" onclick="resetTeacherNamePosition()">
-          <i class="fa-solid fa-rotate-left"></i> ទីតាំងឈ្មោះគ្រូ
-        </button>
-
-        <button id="printBtn" class="btn btn-success" onclick="printWhenFontsReady()">
-          <i class="fa-solid fa-print"></i> បោះពុម្ព
-        </button>
-      </div>
+      <button id="printBtn" class="btn btn-success tb-print" onclick="printWhenFontsReady()">
+        <i class="fa-solid fa-print"></i> បោះពុម្ព
+      </button>
     </div>
 
-    <div class="control-row" style="background:var(--ctrl-group-bg); padding:6px 12px; border-radius:12px; border:1px solid var(--tb-border);">
-      <div class="cp-group" style="width:100%;">
-        <span class="toolbar-label"><i class="fa-solid fa-calendar-days" style="color:#0284c7;"></i> ប្រភេទពិន្ទុ៖</span>
-
-        <div class="period-type-switcher">
-          <button type="button" id="typeMonthBtn" class="period-type-btn active" onclick="setPeriodType('month')">ប្រចាំខែ</button>
-          <button type="button" id="typeSemesterBtn" class="period-type-btn" onclick="setPeriodType('semester')">ឆមាស / ប្រចាំឆ្នាំ</button>
+    <!-- ជួរ ២៖ ទិន្នន័យ (ពិន្ទុ/ថ្ងៃ) + ទម្រង់ឯកសារ -->
+    <div class="tb-row tb-sub">
+      <div class="tb-sec">
+        <span class="tb-sec-t">ទិន្នន័យ</span>
+        <div class="tb-sec-b">
+          <div class="panel-pill-box tb-score">
+            <span class="toolbar-label"><i class="fa-solid fa-calendar-days" style="color:#0284c7;"></i> ពិន្ទុ៖</span>
+            <div class="period-type-switcher">
+              <button type="button" id="typeMonthBtn" class="period-type-btn active" onclick="setPeriodType('month')">ប្រចាំខែ</button>
+              <button type="button" id="typeSemesterBtn" class="period-type-btn" onclick="setPeriodType('semester')">ឆមាស / ប្រចាំឆ្នាំ</button>
+            </div>
+            <div id="monthSelectWrap" class="active">
+              <select id="monthSelect" class="form-control" onchange="loadRankData()">
+                <option value="មករា">ខែមករា</option>
+                <option value="កុម្ភៈ">ខែកុម្ភៈ</option>
+                <option value="មីនា">ខែមីនា</option>
+                <option value="មេសា">ខែមេសា</option>
+                <option value="ឧសភា">ខែឧសភា</option>
+                <option value="មិថុនា">ខែមិថុនា</option>
+                <option value="កក្កដា">ខែកក្កដា</option>
+                <option value="សីហា">ខែសីហា</option>
+                <option value="កញ្ញា">ខែកញ្ញា</option>
+                <option value="តុលា">ខែតុលា</option>
+                <option value="វិច្ឆិកា">ខែវិច្ឆិកា</option>
+                <option value="ធ្នូ">ខែធ្នូ</option>
+              </select>
+            </div>
+            <div id="semesterSelectWrap">
+              <select id="semesterSelect" class="form-control" onchange="loadRankData()">
+                <option value="ឆមាសទី១">ការប្រឡងឆមាសទី១ (តែប្រឡង)</option>
+                <option value="ប្រចាំឆមាសទី១">ប្រចាំឆមាសទី១ (សរុប)</option>
+                <option value="ឆមាសទី២">ការប្រឡងឆមាសទី២ (តែប្រឡង)</option>
+                <option value="ប្រចាំឆមាសទី២">ប្រចាំឆមាសទី២ (សរុប)</option>
+                <option value="ប្រចាំឆ្នាំ">ប្រចាំឆ្នាំ (ពេញមួយឆ្នាំសិក្សា)</option>
+              </select>
+            </div>
+          </div>
+          <div class="panel-pill-box">
+            <span class="toolbar-label"><i class="fa-solid fa-calendar-check" style="color:#e11d48;"></i> ថ្ងៃហត្ថលេខា៖</span>
+            <button type="button" class="custom-dd-btn" id="signBtnT" onclick="toggleCalPopup(event,'teacher')" style="min-width:118px;" title="ថ្ងៃខែហត្ថលេខារបស់គ្រូបន្ទុកថ្នាក់">
+              <span class="custom-dd-label" id="signLabelT">គ្រូ</span>
+              <i class="fa-solid fa-chevron-down custom-dd-chev"></i>
+            </button>
+            <button type="button" class="custom-dd-btn" id="signBtnD" onclick="toggleCalPopup(event,'director')" style="min-width:118px;" title="ថ្ងៃខែហត្ថលេខារបស់នាយកសាលា">
+              <span class="custom-dd-label" id="signLabelD">នាយក</span>
+              <i class="fa-solid fa-chevron-down custom-dd-chev"></i>
+            </button>
+          </div>
         </div>
+      </div>
 
-        <div id="monthSelectWrap" class="active">
-          <select id="monthSelect" class="form-control" onchange="loadRankData()">
-            <option value="មករា">ខែមករា</option>
-            <option value="កុម្ភៈ">ខែកុម្ភៈ</option>
-            <option value="មីនា">ខែមីនា</option>
-            <option value="មេសា">ខែមេសា</option>
-            <option value="ឧសភា">ខែឧសភា</option>
-            <option value="មិថុនា">ខែមិថុនា</option>
-            <option value="កក្កដា">ខែកក្កដា</option>
-            <option value="សីហា">ខែសីហា</option>
-            <option value="កញ្ញា">ខែកញ្ញា</option>
-            <option value="តុលា">ខែតុលា</option>
-            <option value="វិច្ឆិកា">ខែវិច្ឆិកា</option>
-            <option value="ធ្នូ">ខែធ្នូ</option>
-          </select>
-        </div>
-
-        <div id="semesterSelectWrap">
-          <select id="semesterSelect" class="form-control" onchange="loadRankData()">
-            <option value="ឆមាសទី១">ការប្រឡងឆមាសទី១ (តែប្រឡង)</option>
-            <option value="ប្រចាំឆមាសទី១">ប្រចាំឆមាសទី១ (សរុប)</option>
-            <option value="ឆមាសទី២">ការប្រឡងឆមាសទី២ (តែប្រឡង)</option>
-            <option value="ប្រចាំឆមាសទី២">ប្រចាំឆមាសទី២ (សរុប)</option>
-            <option value="ប្រចាំឆ្នាំ">ប្រចាំឆ្នាំ (ពេញមួយឆ្នាំសិក្សា)</option>
-          </select>
+      <div class="tb-sec">
+        <span class="tb-sec-t">ឯកសារ</span>
+        <div class="tb-sec-b">
+          <div class="panel-pill-box">
+            <span class="toolbar-label"><i class="fa-solid fa-table-columns" style="color:#7c3aed;"></i> ទម្រង់៖</span>
+            <button type="button" class="font-dd-btn tb-layout-btn" id="layoutBtn" onclick="toggleLayoutPicker(event)">
+              <span id="layoutLabel">ទម្រង់ទី ១</span>
+              <i class="fa-solid fa-chevron-down" style="font-size:10px; color:#0284c7;"></i>
+            </button>
+          </div>
+          <div class="panel-pill-box">
+            <span class="toolbar-label"><i class="fa-solid fa-font" style="color:#f59e0b;"></i> ពុម្ពអក្សរ៖</span>
+            <button type="button" class="font-dd-btn" id="fontBtn" onclick="toggleFontPicker(event)">
+              <span id="fontLabel">ពុម្ពអក្សរដើម</span>
+              <i class="fa-solid fa-chevron-down" style="font-size:10px; color:#0284c7;"></i>
+            </button>
+          </div>
+          <button type="button" class="ts-btn" id="tsBtn" onclick="toggleTblSet(event)" title="កំណត់ទំហំអក្សរក្នុងតារាង"><i class="fa-solid fa-text-height" style="color:#0284c7;"></i> កំណត់តារាង</button>
+          <button id="resetTeacherPosBtn" class="btn btn-secondary" onclick="resetTeacherNamePosition()" title="ដាក់ឈ្មោះគ្រូត្រឡប់ទៅទីតាំងដើម">
+            <i class="fa-solid fa-rotate-left"></i> ទីតាំងឈ្មោះគ្រូ
+          </button>
         </div>
       </div>
     </div>
@@ -622,6 +655,14 @@ try{const pr=window.parent&&window.parent!==window&&window.parent.document.docum
     <div class="ts-sec"><i class="fa-solid fa-table-columns"></i> ទម្រង់ទី ២ (pt)</div>
     <div class="ts-row"><label>អក្សរតារាង ២ ជួរ</label><button type="button" class="st" onclick="tsStep('two',-.5)">−</button><input id="tsIn_two" inputmode="decimal" onchange="tsSet('two',this.value)"><span class="u">pt</span><button type="button" class="st" onclick="tsStep('two',.5)">+</button></div>
     <div class="ts-note">ទំហំត្រូវបានចងចាំ។ ប្រសិនបើអក្សរធំពេក តារាងអាចវែងលើសមួយទំព័រ។ សូមមើលជាមុនពេលបោះពុម្ព។</div>
+  </div>
+
+  <div class="custom-dd-popup no-print" id="layoutPopup" style="width:210px;" onclick="event.stopPropagation()">
+    <div class="custom-dd-list">
+      <div class="custom-dd-item active" id="layout1Btn" onclick="pickLayout(1)"><span>ទម្រង់ទី ១</span><i class="fa-solid fa-check"></i></div>
+      <div class="custom-dd-item" id="layout2Btn" onclick="pickLayout(2)"><span>ទម្រង់ទី ២</span><i class="fa-solid fa-check"></i></div>
+      <div class="custom-dd-item" id="layout3Btn" onclick="pickLayout(3)"><span>ទម្រង់ទី ៣</span><i class="fa-solid fa-check"></i></div>
+    </div>
   </div>
 
   <div class="font-dd-popup no-print" id="fontPopup">
@@ -2937,7 +2978,35 @@ function rptPref(){try{const p=JSON.parse(localStorage.getItem('krou_rpt_pref')|
         document.getElementById('rankLayout' + n)?.classList.toggle('active', n === layoutNo);
         document.getElementById('layout' + n + 'Btn')?.classList.toggle('active', n === layoutNo);
       });
+      const lb = document.getElementById('layoutLabel');
+      if (lb) lb.textContent = 'ទម្រង់ទី ' + ['១', '២', '៣'][layoutNo - 1];
     }
+
+    /* ▾ dropdown ជ្រើសទម្រង់ (ដូច dropdown ពុម្ពអក្សរ) */
+    function closeLayoutPicker() {
+      document.getElementById('layoutPopup')?.classList.remove('show');
+      document.getElementById('layoutBtn')?.classList.remove('open');
+    }
+    function toggleLayoutPicker(e) {
+      if (e) e.stopPropagation();
+      const pop = document.getElementById('layoutPopup');
+      const btn = document.getElementById('layoutBtn');
+      if (pop.classList.contains('show')) { closeLayoutPicker(); return; }
+      try { closeFontPicker(); closeSelPicker(); closeCalPopup(); closeTblSet(); } catch (x) {}
+      const r = btn.getBoundingClientRect();
+      const w = 210;
+      pop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + 'px';
+      pop.style.top = (r.bottom + 6) + 'px';
+      pop.classList.add('show');
+      btn.classList.add('open');
+    }
+    function pickLayout(n) { setRankLayout(n); closeLayoutPicker(); }
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#layoutPopup') && !e.target.closest('#layoutBtn')) closeLayoutPicker();
+    }, true);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLayoutPicker(); });
+    window.addEventListener('scroll', (e) => { if (e.target && e.target.closest && e.target.closest('#layoutPopup')) return; closeLayoutPicker(); }, true);
+    window.addEventListener('resize', closeLayoutPicker);
 
     function resetSummary() {
       ['stTotal','stTotalFemale','stPass','stPassFemale','stFail','stFailFemale'].forEach(id => document.getElementById(id).textContent = '0');
