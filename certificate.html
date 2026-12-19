@@ -605,7 +605,7 @@ async function stRows(grades){
 
     .cert-body {
       font-family: 'Siemreap', sans-serif;
-      font-size: calc(14px * var(--cbs, 1));
+      font-size: calc(14px * var(--cbs, 1) * var(--cfs, 1));
       color: #222;
       line-height: 1.8;
     }
@@ -615,7 +615,7 @@ async function stRows(grades){
     .field-highlight {
       font-family: 'Moul', serif;
       font-weight: 400;
-      font-size: calc(15.5px * var(--cbs, 1));
+      font-size: calc(15.5px * var(--cbs, 1) * var(--cfs, 1));
       color: #800000;
       padding: 0 3px;
       line-height: 1.6;
@@ -624,7 +624,7 @@ async function stRows(grades){
     .student-name {
       font-family: 'Moul', serif;
       font-weight: 400;
-      font-size: calc(17px * var(--cbs, 1));
+      font-size: calc(17px * var(--cbs, 1) * var(--cfs, 1));
       color: #800000;
       display: inline-block;
       padding: 4px 10px 2px 10px;
@@ -811,6 +811,9 @@ async function stRows(grades){
   #controlToolbar .tb-reload{color:#0284c7}
   #controlToolbar .tb-seg{display:inline-flex;align-items:center;gap:2px;padding:3px}
   #controlToolbar .tb-seg button{height:32px;padding:0 12px;border:none;border-radius:9px;background:transparent;color:var(--text-muted);font-family:'Kantumruy Pro','Battambang',sans-serif;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;transition:background .18s ease,color .18s ease}
+  #controlToolbar .tb-sel{padding:0 10px;gap:8px;color:var(--text-muted)}
+  #controlToolbar .tb-sel select{height:36px;border:none;background:transparent;color:var(--text-main);font-family:'Kantumruy Pro','Battambang',sans-serif;font-size:13px;font-weight:700;outline:none;cursor:pointer;padding:0 4px}
+  #controlToolbar .tb-sel select option{color:#111;background:#fff}
   #controlToolbar .tb-seg button:hover{color:var(--text-main)}
   #controlToolbar .tb-seg button.on{background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;box-shadow:0 3px 10px rgba(37,99,235,.3)}
 }
@@ -916,9 +919,12 @@ async function stRows(grades){
 
       <span class="tb-sep"></span>
       <!-- 🏅 បង្ហាញ៖ មធ្យមភាគ ⇄ និទ្ទេស -->
-      <div class="tb-seg" id="modeSeg" role="group" aria-label="បង្ហាញលើបណ្ណសរសើរ">
-        <button type="button" id="modeAvgBtn" class="on" onclick="setCertMode('avg')" title="បង្ហាញមធ្យមភាគ"><i class="fa-solid fa-calculator"></i> <span>មធ្យមភាគ</span></button>
-        <button type="button" id="modeGradeBtn" onclick="setCertMode('grade')" title="បង្ហាញនិទ្ទេស"><i class="fa-solid fa-medal"></i> <span>និទ្ទេស</span></button>
+      <div class="tb-seg tb-sel" id="modeSeg">
+        <i class="fa-solid fa-list-check"></i>
+        <select id="modeSel" onchange="setCertMode(this.value)" aria-label="បង្ហាញលើបណ្ណសរសើរ">
+          <option value="avg">បង្ហាញ៖ មធ្យមភាគ</option>
+          <option value="grade">បង្ហាញ៖ និទ្ទេស</option>
+        </select>
       </div>
     </div>
 
@@ -958,8 +964,12 @@ async function stRows(grades){
       <div class="ps-val"><span id="psScaleV">១០០</span><em>%</em></div>
       <button type="button" class="ps-sb" onclick="psStep(5)" aria-label="បង្កើន">+</button>
     </div>
-    <label class="ps-row"><span>ឆ្នាំសិក្សា</span><input type="text" id="inYear" class="form-control" oninput="updateAllCertText()"></label>
-    <label class="ps-row"><span>សាលារៀន</span><input type="text" id="inSchool" class="form-control" value="សាលារៀនបឋមសិក្សាកំពង់ល្ពៅ" oninput="updateAllCertText()"></label>
+    <div class="ps-step">
+      <span class="ps-lbl">ទំហំអក្សរ</span>
+      <button type="button" class="ps-sb" onclick="psFont(-5)" aria-label="បន្ថយ">−</button>
+      <div class="ps-val"><span id="psFontV">១០០</span><em>%</em></div>
+      <button type="button" class="ps-sb" onclick="psFont(5)" aria-label="បង្កើន">+</button>
+    </div>
     <div class="ps-count"><b id="psCount">០</b> សន្លឹក</div>
   </div>
 
@@ -2342,7 +2352,7 @@ exports.default = {
     function defaultAcademicYear() {
       const now = new Date();
       const y = now.getFullYear();
-      const startYear = now.getMonth() >= 7 ? y : y - 1;
+      const startYear = now.getMonth() >= 10 ? y : y - 1;
       return (toKhmerDigits(startYear) + ' - ' + toKhmerDigits(startYear + 1));
     }
 
@@ -2503,7 +2513,7 @@ exports.default = {
     /* ⚙️ ការរៀបចំទំព័រ */
     const PS_KEY = 'commendPageSetup_v2';
     const PS_PAPER = { A4: { w: 210, h: 297 }, F4: { w: 216, h: 330 } };
-    const PS_DEF = { paper: 'A4', orient: 'landscape', scale: 100 };
+    const PS_DEF = { paper: 'A4', orient: 'landscape', scale: 100, font: 100 };
     let psState = Object.assign({}, PS_DEF);
     function psApply() {
       const pp = PS_PAPER[psState.paper], land = psState.orient === 'landscape';
@@ -2512,6 +2522,8 @@ exports.default = {
       document.documentElement.style.setProperty('--pz', (base * psState.scale / 100).toFixed(4));
       document.documentElement.style.setProperty('--sw', pw.toFixed(1) + 'px');
       document.documentElement.style.setProperty('--sh', ph.toFixed(1) + 'px');
+      document.documentElement.style.setProperty('--cfs', (psState.font / 100).toFixed(2));
+      const fv = document.getElementById('psFontV'); if (fv) fv.textContent = toKhmerDigits(psState.font);
       window.PS_SHEET_W = pw; psWrap(); setFitZoom();
       let st = document.getElementById('psPageStyle');
       if (!st) { st = document.createElement('style'); st.id = 'psPageStyle'; document.head.appendChild(st); }
@@ -2520,6 +2532,7 @@ exports.default = {
       const v = document.getElementById('psScaleV'); if (v) v.textContent = toKhmerDigits(psState.scale);
       psCount();
       try { updateAllFrames(); } catch (e) {}
+      try { setTimeout(fitAllCertBodies, 0); } catch (e) {}
     }
     function psWrap() {
       document.querySelectorAll('#certificateList > .certificate-container').forEach(c => {
@@ -2535,11 +2548,12 @@ exports.default = {
     function psSave() { try { localStorage.setItem(PS_KEY, JSON.stringify(psState)); } catch (e) {} }
     function psSet(k, v) { psState[k] = v; psSave(); psApply(); }
     function psStep(d) { psState.scale = Math.min(110, Math.max(70, psState.scale + d)); psSave(); psApply(); }
+    function psFont(d) { psState.font = Math.min(130, Math.max(70, (psState.font || 100) + d)); psSave(); psApply(); }
     function psReset() { psState = Object.assign({}, PS_DEF); psSave(); psApply(); }
     function psLoad() {
       try {
         const o = JSON.parse(localStorage.getItem(PS_KEY) || 'null');
-        if (o && PS_PAPER[o.paper]) psState = { paper: o.paper, orient: o.orient === 'portrait' ? 'portrait' : 'landscape', scale: Math.min(110, Math.max(70, +o.scale || 100)) };
+        if (o && PS_PAPER[o.paper]) psState = { paper: o.paper, orient: o.orient === 'portrait' ? 'portrait' : 'landscape', scale: Math.min(110, Math.max(70, +o.scale || 100)), font: Math.min(130, Math.max(70, +o.font || 100)) };
       } catch (e) {}
       psApply();
       const list = document.getElementById('certificateList');
@@ -2681,7 +2695,6 @@ function kitStampAbs(){
     window.addEventListener('DOMContentLoaded', async () => {
       if (!checkAuthentication()) return;
 
-      document.getElementById('inYear').value = defaultAcademicYear();
       loadSignDates();
       renderSignLabels();
       psLoad();
@@ -2863,9 +2876,7 @@ function kitStampAbs(){
       return a >= 9 ? ['A', 'ល្អប្រសើរ'] : a >= 8 ? ['B', 'ល្អណាស់'] : a >= 7 ? ['C', 'ល្អ'] : a >= 6 ? ['D', 'បង្គួរ'] : a >= 5 ? ['E', 'មធ្យម'] : ['F', 'ខ្សោយ'];
     }
     function syncModeSeg() {
-      var a = document.getElementById('modeAvgBtn'), g = document.getElementById('modeGradeBtn');
-      if (a) a.classList.toggle('on', CERT_MODE !== 'grade');
-      if (g) g.classList.toggle('on', CERT_MODE === 'grade');
+      var m = document.getElementById('modeSel'); if (m) m.value = (CERT_MODE === 'grade') ? 'grade' : 'avg';
     }
     function setCertMode(m) {
       CERT_MODE = (m === 'grade') ? 'grade' : 'avg';
@@ -2965,6 +2976,15 @@ function kitStampAbs(){
           cl.removeAttribute('id');
           cl.style.cssText += ';zoom:1;transform:none;margin:0;box-shadow:none;border-radius:0;position:absolute;top:0;left:' + exX + 'px;width:960px;height:710px;page-break-after:auto';
           host.appendChild(cl);
+          try {
+            var fv = document.getElementById('selectFrame').value, fm = FRAME_META[fv], ov = cl.querySelector('.frame-overlay');
+            if (fv && fm && fm.pad && ov) {
+              var eX = exX, eB = Math.max(0, H - 710), pd = fm.pad, CW = 960 + 2 * eX, CH = 710 + eB;
+              ov.style.inset = '0px ' + (-eX).toFixed(1) + 'px ' + (-eB).toFixed(1) + 'px ' + (-eX).toFixed(1) + 'px';
+              var fT = (pd[0] - 8) / 710, fR = (pd[1] - 10) / 960, fB = (pd[2] - 8) / 710, fL = (pd[3] - 10) / 960;
+              cl.style.padding = Math.max(0, fT * CH + 8).toFixed(0) + 'px ' + Math.max(0, fR * CW - eX + 10).toFixed(0) + 'px ' + Math.max(0, fB * CH - eB + 8).toFixed(0) + 'px ' + Math.max(0, fL * CW - eX + 10).toFixed(0) + 'px';
+            }
+          } catch (e) {}
           certImgFit(cl);
           var canvas = await html2canvas(host, { scale: sc, useCORS: true, backgroundColor: '#ffffff', logging: false, width: W, height: H, windowWidth: Math.ceil(W), windowHeight: Math.ceil(H), scrollX: 0, scrollY: 0 });
           var img = canvas.toDataURL('image/jpeg', 0.95);
@@ -2973,7 +2993,7 @@ function kitStampAbs(){
           canvas.width = canvas.height = 0;
         }
         var cls = String((window.__lastCert && window.__lastCert[1]) || 'Class').replace(/[\\/:*?"<>|\s]+/g, '');
-        var yr = String((document.getElementById('inYear') || {}).value || '').replace(/[\\/:*?"<>|\s]+/g, '');
+        var yr = String(defaultAcademicYear() || '').replace(/[\\/:*?"<>|\s]+/g, '');
         pdf.save('Certificates_' + cls + (yr ? '_' + yr : '') + '.pdf');
         wait.done(true);
       } catch (err) {
@@ -2995,9 +3015,9 @@ function kitStampAbs(){
         return;
       }
 
-      const schoolInput = ((PROF && (PROF.school_name||'').trim()) || document.getElementById('inSchool').value || 'សាលាបឋមសិក្សាកំពង់ល្ពៅ');
+      const schoolInput = ((PROF && (PROF.school_name||'').trim()) || 'សាលាបឋមសិក្សាកំពង់ល្ពៅ');
       window.__lastCert = [topStudents, selectedClass];
-      const yearInput   = document.getElementById('inYear').value || defaultAcademicYear();
+      const yearInput   = defaultAcademicYear();
 
       let html = '';
 
@@ -3090,8 +3110,8 @@ function kitStampAbs(){
     }
 
     function updateAllCertText() {
-      const schoolVal = ((PROF && (PROF.school_name||'').trim()) || document.getElementById('inSchool').value || '...................');
-      const yearVal   = toKhmerDigits(document.getElementById('inYear').value || '...................');
+      const schoolVal = ((PROF && (PROF.school_name||'').trim()) || 'សាលាបឋមសិក្សាកំពង់ល្ពៅ');
+      const yearVal   = defaultAcademicYear();
 
       document.querySelectorAll('.cert-out-school').forEach(el => el.innerText = schoolVal);
       document.querySelectorAll('.cert-subtitle-school').forEach(el => el.innerText = 'នាយក' + schoolVal);
