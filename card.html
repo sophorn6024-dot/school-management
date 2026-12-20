@@ -720,10 +720,6 @@ function qrStampLogo(box){
     <button type="button" class="set-tile" data-paper="F4" onclick="setPaper('F4')"><b>F4</b><small>២១៦×៣៣០ (ផ្តេក)</small></button>
   </div>
 
-  <div class="set-sec"><i class="fa-solid fa-pen-to-square"></i> ព័ត៌មានលើកាត<span class="ln"></span></div>
-  <label class="set-row"><span>សាលា</span><input type="text" id="schoolName" class="form-control" value="សាលាបឋមសិក្សាកំពង់ល្ពៅ" oninput="refreshDisplay()"></label>
-  <label class="set-row"><span>ឆ្នាំសិក្សា</span><input type="text" id="schoolYear" class="form-control" value="២០២៦~២០២៧" oninput="refreshDisplay()"></label>
-
   <div class="set-sec"><i class="fa-solid fa-image"></i> ឡូហ្គោ<span class="ln"></span></div>
   <div class="set-line">
     <label class="btn btn-outline" style="cursor:pointer;"><i class="fa-solid fa-upload" style="color:#2563eb;"></i> ប្តូរ Logo
@@ -2322,6 +2318,31 @@ async function loadKit(done){
 
 /* កាតតូច៖ ប្រើឈ្មោះសាលា ទីកន្លែង និងត្រាពីគណនី (ត្រាដែលផ្ទុកដោយដៃក្នុងការកំណត់នៅបន្តមានអាទិភាព) */
 const USER = CURRENT_USER;
+/* ឆ្នាំសិក្សាស្វ័យប្រវត្តិ (ឆ្នាំថ្មីចាប់ផ្តើមខែវិច្ឆិកា) ឧ. ២០២៦~២០២៧ */
+function autoSchoolYear(){ const n=new Date(), y=n.getFullYear(), st=n.getMonth()>=10?y:y-1; return String(st).replace(/\d/g,d=>'០១២៣៤៥៦៧៨៩'[d])+'~'+String(st+1).replace(/\d/g,d=>'០១២៣៤៥៦៧៨៩'[d]); }
+/* 📚 ឆ្នាំសិក្សា ពីថ្នាក់ដែលបានបង្កើត (staff_class_list) → ប្រើជាមុន · បើគ្មាន ប្រើការគណនាស្វ័យប្រវត្តិ */
+let CLASS_YEARS = null;
+async function loadClassYears(done){
+  try{
+    let pw='';try{pw=localStorage.getItem('krou_pw')||''}catch(e){}
+    if(!sb||!USER||!USER.username||!pw)return;
+    const r=await sb.rpc('staff_class_list',{p_u:USER.username,p_p:pw});
+    const rows=(r&&r.data&&r.data.rows)||[];
+    const m={};
+    rows.forEach(c=>{ const k=cleanGrade(c.name).toLowerCase(); if(!k||!c.school_year)return; (m[k]=m[k]||[]).push({y:String(c.school_year),closed:!!c.closed}); });
+    CLASS_YEARS=m;
+    if(done)done();
+  }catch(e){console.warn('class years',e)}
+}
+function classSchoolYear(cls){
+  try{
+    const a=CLASS_YEARS&&CLASS_YEARS[cleanGrade(cls).toLowerCase()];
+    if(!a||!a.length)return '';
+    const open=a.filter(x=>!x.closed), list=open.length?open:a;
+    const y=list.map(x=>x.y).sort().pop();
+    return String(y).trim().replace(/\s*[-–~]\s*/,'~').replace(/\d/g,d=>'០១២៣៤៥៦៧៨៩'[d]);
+  }catch(e){return ''}
+}
 function kitSchoolOverride(){ return (PROF && (PROF.school_name||'').trim()) || ''; }
 function kitStampUrl(){ return STAMP_META ? STAMP_META.url : ''; }
 
@@ -2340,6 +2361,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   await initPage();
   setFitZoom();
   loadKit(function(){ try{ renderCards(); }catch(e){} });
+  loadClassYears(function(){ try{ renderCards(); }catch(e){} });
 });
 
 /* ⚡ Cache បញ្ជីសិស្ស ៣០ វិនាទី (កុំទាញម្តងទៀតពេលប្តូរថ្នាក់) */
@@ -2664,8 +2686,8 @@ function renderCards() {
     return;
   }
 
-  const schoolName   = (kitSchoolOverride()) || document.getElementById('schoolName').value || 'សាលាបឋមសិក្សាកំពង់ល្ពៅ';
-  const schoolYear   = document.getElementById('schoolYear').value || '២០២៦~២០២៧';
+  const schoolName   = (kitSchoolOverride()) || 'សាលាបឋមសិក្សាកំពង់ល្ពៅ';   /* ទាញពីទិន្នន័យសាលា */
+  const schoolYear   = classSchoolYear((allStudents[0] && allStudents[0].grade) || document.getElementById('classSelect').value || USER_CLASS) || autoSchoolYear();
   const autoDateText = getAutoKhmerDate();
 
   const cardsPerPage = (currentLayout === 2) ? 8 : currentLayout;
