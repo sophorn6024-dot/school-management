@@ -475,7 +475,15 @@ try{const pr=window.parent&&window.parent!==window&&window.parent.document.docum
 #resetTeacherPosBtn,#resetTeacherPosBtn:hover{}
 .control-panel .control-row[style]{border:1px solid var(--tb-line)!important;border-radius:14px!important;background:var(--pill)!important;padding:5px 10px!important}
 .control-panel .control-row[style] .toolbar-label{font-size:12px}
-@media screen and (min-width:721px){.control-panel .control-row[style]{flex:1 1 100%;order:99}}
+/* កុំព្យូទ័រ/ថេប្លេត៖ ប៊ូតុងទាំងអស់ដាក់បន្តគ្នា ហើយចុះបន្ទាត់តាមទទឹងអេក្រង់ (ដូចបណ្ណសរសើរ) */
+@media screen and (min-width:721px){
+ .control-panel[style*="flex"]{display:flex!important;flex-wrap:wrap!important;align-items:center;justify-content:flex-start!important;gap:8px!important}
+ .control-panel .control-row,.control-panel .control-row .cp-group{display:contents!important}
+ .control-panel .toolbar-label{white-space:nowrap}
+ .control-panel .period-type-switcher{flex:0 0 auto}
+ .control-panel #printBtn,.control-panel .btn-back{margin:0!important}
+ .tb-toggle{display:none!important}
+}
 @media screen and (max-width:720px){
  /* ទូរស័ព្ទ៖ តូច ខ្លី ២ ជួរឈរ · រមូរចេញពីអេក្រង់ ដើម្បីមើលតារាងបានច្រើន */
  .control-panel{position:static!important;margin:4px!important;padding:6px!important;border-radius:14px!important}
