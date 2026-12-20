@@ -483,6 +483,18 @@ try{const pr=window.parent&&window.parent!==window&&window.parent.document.docum
  .control-panel .period-type-switcher{flex:0 0 auto}
  .control-panel #printBtn,.control-panel .btn-back{margin:0!important}
  .tb-toggle{display:none!important}
+ /* ប៊ូតុងសំខាន់មុន៖ ត្រឡប់ → បោះពុម្ព → ថ្នាក់ → ប្រភេទពិន្ទុ/ខែ → ហត្ថលេខា → ផ្សេងៗ */
+ .control-panel .btn-back{order:1}
+ .control-panel #printBtn{order:2}
+ .control-panel #adminClassBox{order:3}
+ .control-panel .control-row[style] .cp-group>*{order:4}
+ .control-panel #teacherNamePill{order:5}
+ .control-panel .panel-pill-box:has(#signBtnT){order:5}
+ .control-panel #pdfBtn{order:2}
+ .control-panel #tsBtn{order:6}
+ .control-panel #layoutPill{order:7}
+ .control-panel #resetTeacherPosBtn{order:8}
+ .control-panel .panel-pill-box:has(#fontBtn){order:9}
 }
 @media screen and (max-width:720px){
  /* ទូរស័ព្ទ៖ តូច ខ្លី ២ ជួរឈរ · រមូរចេញពីអេក្រង់ ដើម្បីមើលតារាងបានច្រើន */
@@ -490,7 +502,7 @@ try{const pr=window.parent&&window.parent!==window&&window.parent.document.docum
  .control-panel[style*="flex"]{display:grid!important;grid-template-columns:1fr 1fr;gap:5px!important}
  .control-panel .control-row:not([style]),.control-panel .control-row:not([style]) .cp-group{display:contents!important}
  .control-panel>*{min-width:0}
- .control-panel[style*="flex"]{grid-template-columns:1fr 1fr 1fr}
+ .control-panel[style*="flex"]{grid-template-columns:repeat(4,1fr)}
  .btn-back{order:1}.tb-toggle{order:2;display:inline-flex!important}#printBtn{order:3}
  .control-panel.tb-collapsed #adminClassBox~*{}
  .control-panel.tb-collapsed :is(#teacherNamePill,.panel-pill-box:has(#signBtnT),.panel-pill-box:has(#fontBtn),#tsBtn,#layoutPill,#resetTeacherPosBtn){display:none!important}
@@ -498,8 +510,9 @@ try{const pr=window.parent&&window.parent!==window&&window.parent.document.docum
  #__x{grid-column:1/-1}
  #adminClassBox{display:block}
  .control-panel .panel-pill-box:has(#signBtnT){order:5;grid-column:1/-1}
- #fontBtn,.panel-pill-box:has(#fontBtn){order:6;grid-column:1/-1}
- #tsBtn{order:7;grid-column:span 1}#layoutPill{order:7;grid-column:span 2}#resetTeacherPosBtn{order:8;grid-column:1/-1}
+ #fontBtn,.panel-pill-box:has(#fontBtn){order:9;grid-column:1/-1}
+ #tsBtn{order:6;grid-column:span 2}#layoutPill{order:6;grid-column:span 2}#resetTeacherPosBtn{order:8;grid-column:1/-1}
+ #pdfBtn{order:3}#printBtn{order:3}
  .control-panel .control-row[style]{order:10;grid-column:1/-1}
  .panel-pill-box{width:100%;padding:0 8px;gap:4px;min-height:32px;border-radius:11px!important;flex-wrap:nowrap}
  .toolbar-label{font-size:11px;gap:4px}
@@ -524,6 +537,8 @@ try{const pr=window.parent&&window.parent!==window&&window.parent.document.docum
  #printPage{margin-top:6px!important}
 }
 .tb-toggle{display:none}
+.btn-pdf{background:linear-gradient(135deg,#ef4444,#b91c1c)!important;color:#fff!important;border:none!important;box-shadow:0 4px 12px rgba(239,68,68,.3)}
+@media screen and (max-width:720px){#pdfBtn i{display:none}}
 </style>
 </head>
 <body>
@@ -599,6 +614,9 @@ try{const pr=window.parent&&window.parent!==window&&window.parent.document.docum
 
         <button id="printBtn" class="btn btn-success" onclick="printWhenFontsReady()">
           <i class="fa-solid fa-print"></i> បោះពុម្ព
+        </button>
+        <button id="pdfBtn" class="btn btn-pdf" onclick="downloadRankPDF()" title="ទាញយក PDF កម្រិតច្បាស់ (~300dpi)">
+          <i class="fa-solid fa-file-pdf"></i> <span>PDF ច្បាស់</span>
         </button>
       </div>
     </div>
@@ -2199,6 +2217,55 @@ exports.default = {
     }
 
     function syncTeacherName(val) { document.getElementById('teacherNameDisplay').textContent = val || ''; }
+
+    /* 📄 ទាញយក PDF កម្រិតច្បាស់ (~300dpi) · ទំព័រ A4 បញ្ឈរ ដូចការបោះពុម្ព */
+    function rkLoadJs(src) { return new Promise((res, rej) => { const t = document.createElement('script'); t.src = src; t.onload = res; t.onerror = () => rej(new Error('load ' + src)); document.head.appendChild(t); }); }
+    let __rkPdfBusy = false;
+    async function downloadRankPDF() {
+      if (__rkPdfBusy) return;
+      const src = document.getElementById('printPage');
+      if (!src || src.style.display === 'none') { alert('សូមបង្ហាញតារាងចំណាត់ថ្នាក់សិន'); return; }
+      __rkPdfBusy = true;
+      const btn = document.getElementById('pdfBtn'), old = btn ? btn.innerHTML : '';
+      if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>កំពុងបង្កើត…</span>'; }
+      const prevTheme = document.documentElement.getAttribute('data-theme');
+      let host = null;
+      try {
+        if (typeof html2canvas === 'undefined') await rkLoadJs('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+        if (!window.jspdf || !window.jspdf.jsPDF) await rkLoadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+        document.documentElement.setAttribute('data-theme', 'light');
+        try { await document.fonts.ready; } catch (e) {}
+        host = document.createElement('div');
+        host.style.cssText = 'position:fixed;left:-20000px;top:0;width:1050px;background:#fff;';
+        const cl = src.cloneNode(true);
+        cl.style.cssText += ';display:block;zoom:1;width:1050px;transform:none;margin:0;box-shadow:none;';
+        host.appendChild(cl); document.body.appendChild(host);
+        await new Promise(r => setTimeout(r, 150));
+        const W = 1050, H = Math.ceil(cl.scrollHeight);
+        const availW = (210 - 16), availH = (297 - 16);               /* mm */
+        const k = Math.min(availW / (W / 96 * 25.4), availH / (H / 96 * 25.4));   /* កម្រិតបង្រួម */
+        const wmm = W / 96 * 25.4 * k, hmm = H / 96 * 25.4 * k;
+        const mobile = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+        let sc = (wmm / 25.4 * 300) / W;                                 /* ~300dpi */
+        const cap = mobile ? 14e6 : 30e6;
+        sc = Math.max(1, Math.min(sc, Math.sqrt(cap / (W * H)), 4));
+        const canvas = await html2canvas(cl, { scale: sc, backgroundColor: '#ffffff', useCORS: true, logging: false, width: W, height: H, windowWidth: W });
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
+        pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', (210 - wmm) / 2, 8, wmm, hmm, undefined, 'FAST');
+        const cls = (document.getElementById('classSelect') || {}).value || '';
+        const per = (typeof getSelectedPeriod === 'function' ? getSelectedPeriod() : '') || '';
+        pdf.save(('Rank_' + cls + '_' + per).replace(/[\\\/:*?"<>|\s]+/g, '_') + '.pdf');
+      } catch (e) {
+        console.error(e);
+        alert('❌ បង្កើត PDF មិនបាន៖ ' + (e && e.message ? e.message : e) + '\nសូមពិនិត្យអ៊ីនធឺណិត ហើយសាកល្បងម្តងទៀត');
+      } finally {
+        if (host) host.remove();
+        if (prevTheme) document.documentElement.setAttribute('data-theme', prevTheme);
+        if (btn) { btn.disabled = false; btn.innerHTML = old; }
+        __rkPdfBusy = false;
+      }
+    }
 
     function printWhenFontsReady() {
       const prevTheme = document.documentElement.getAttribute('data-theme');
