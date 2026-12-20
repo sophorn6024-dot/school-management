@@ -483,18 +483,18 @@ try{const pr=window.parent&&window.parent!==window&&window.parent.document.docum
  .control-panel .period-type-switcher{flex:0 0 auto}
  .control-panel #printBtn,.control-panel .btn-back{margin:0!important}
  .tb-toggle{display:none!important}
- /* ប៊ូតុងសំខាន់មុន៖ ត្រឡប់ → បោះពុម្ព → ថ្នាក់ → ប្រភេទពិន្ទុ/ខែ → ហត្ថលេខា → ផ្សេងៗ */
+ /* លំដាប់៖ ត្រឡប់ → ថ្នាក់ → ប្រភេទពិន្ទុ/ខែ → ហត្ថលេខា → ផ្សេងៗ → ពុម្ពអក្សរ → បោះពុម្ព → PDF (ក្រោយគេ) */
  .control-panel .btn-back{order:1}
- .control-panel #printBtn{order:2}
- .control-panel #adminClassBox{order:3}
- .control-panel .control-row[style] .cp-group>*{order:4}
- .control-panel #teacherNamePill{order:5}
- .control-panel .panel-pill-box:has(#signBtnT){order:5}
- .control-panel #pdfBtn{order:2}
- .control-panel #tsBtn{order:6}
- .control-panel #layoutPill{order:7}
- .control-panel #resetTeacherPosBtn{order:8}
- .control-panel .panel-pill-box:has(#fontBtn){order:9}
+ .control-panel #adminClassBox{order:2}
+ .control-panel .control-row[style] .cp-group>*{order:3}
+ .control-panel #teacherNamePill{order:4}
+ .control-panel .panel-pill-box:has(#signBtnT){order:4}
+ .control-panel #tsBtn{order:5}
+ .control-panel #layoutPill{order:6}
+ .control-panel #resetTeacherPosBtn{order:7}
+ .control-panel .panel-pill-box:has(#fontBtn){order:8}
+ .control-panel #printBtn{order:9}
+ .control-panel #pdfBtn{order:10}
 }
 @media screen and (max-width:720px){
  /* ទូរស័ព្ទ៖ តូច ខ្លី ២ ជួរឈរ · រមូរចេញពីអេក្រង់ ដើម្បីមើលតារាងបានច្រើន */
@@ -512,7 +512,8 @@ try{const pr=window.parent&&window.parent!==window&&window.parent.document.docum
  .control-panel .panel-pill-box:has(#signBtnT){order:5;grid-column:1/-1}
  #fontBtn,.panel-pill-box:has(#fontBtn){order:9;grid-column:1/-1}
  #tsBtn{order:6;grid-column:span 2}#layoutPill{order:6;grid-column:span 2}#resetTeacherPosBtn{order:8;grid-column:1/-1}
- #pdfBtn{order:3}#printBtn{order:3}
+ #printBtn{order:11;grid-column:span 2}#pdfBtn{order:12;grid-column:span 2}
+ .btn-back,.tb-toggle{grid-column:span 2}
  .control-panel .control-row[style]{order:10;grid-column:1/-1}
  .panel-pill-box{width:100%;padding:0 8px;gap:4px;min-height:32px;border-radius:11px!important;flex-wrap:nowrap}
  .toolbar-label{font-size:11px;gap:4px}
@@ -2255,7 +2256,7 @@ exports.default = {
         pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', (210 - wmm) / 2, 8, wmm, hmm, undefined, 'FAST');
         const cls = (document.getElementById('classSelect') || {}).value || '';
         const per = (typeof getSelectedPeriod === 'function' ? getSelectedPeriod() : '') || '';
-        pdf.save(('Rank_' + cls + '_' + per).replace(/[\\\/:*?"<>|\s]+/g, '_') + '.pdf');
+        pdf.save(('ចំណាត់ថ្នាក់ ' + cls + ' ' + per).replace(/[\\\/:*?"<>|]+/g, '').replace(/\s+/g, ' ').trim() + '.pdf');
       } catch (e) {
         console.error(e);
         alert('❌ បង្កើត PDF មិនបាន៖ ' + (e && e.message ? e.message : e) + '\nសូមពិនិត្យអ៊ីនធឺណិត ហើយសាកល្បងម្តងទៀត');
