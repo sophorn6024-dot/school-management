@@ -462,26 +462,84 @@ try{const pr=window.parent&&window.parent!==window&&window.parent.document.docum
 }
 @media screen and (max-width:720px){.tb-filters{grid-template-columns:repeat(auto-fit,minmax(125px,1fr))!important;gap:5px!important}.tb-actions{gap:5px!important}.control-panel{gap:5px!important}}
 .toolbar-label{font-size:11.5px}
-
-/* ===== 🎛️ TOOLBAR៖ ដាក់បន្តគ្នាមួយខ្សែ ហើយចុះបន្ទាត់តាមទំហំអេក្រង់ ===== */
-.control-panel{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px 10px!important}
-.control-panel .tb-row,.control-panel .tb-grp,.control-panel .tb-sec,.control-panel .tb-sec-b{display:contents}
-.control-panel .tb-sec-t{display:none}
-.control-panel .panel-pill-box{flex-wrap:nowrap}
-.control-panel .tb-score{flex-wrap:wrap}
-.tb-layout-btn{min-width:118px!important}
-.control-panel .ts-btn,.control-panel .font-dd-btn{height:32px}
-.control-panel #resetTeacherPosBtn,.control-panel .ts-btn{height:36px;border-radius:14px!important}
-.control-panel .tb-print{order:99;margin-left:auto;height:38px;padding:6px 18px}
-@media screen and (max-width:900px){.control-panel .panel-pill-box{flex-wrap:wrap}}
-@media screen and (max-width:720px){
-  .control-panel{position:relative!important;top:0!important}  /* កុំស្អិតលើទូរសព្ទ */
-  .control-panel .panel-pill-box{flex:1 1 auto;width:auto;justify-content:space-between}
-  .control-panel .btn,.control-panel .ts-btn{flex:1 1 auto;justify-content:center}
-  .control-panel .btn-back{flex:0 0 auto}
-  .control-panel .font-dd-btn,.control-panel .custom-dd-btn{flex:1;min-width:0}
-  .control-panel .tb-print{flex:1 1 100%;margin-left:0;justify-content:center}
+<style id="tbRank2">
+/* ===== 🧰 Toolbar រៀបរយ (ទំព័រចំណាត់ថ្នាក់) ===== */
+.control-panel{gap:8px!important}
+.font-dd-btn,.ts-btn{border-radius:14px!important;height:36px;min-height:36px;background:var(--pill);border:1px solid var(--tb-line)!important;padding:0 12px}
+.panel-pill-box .font-dd-btn{background:transparent!important;border-color:transparent!important;height:30px;min-height:30px;box-shadow:none!important}
+.font-dd-btn:hover,.font-dd-btn.open,.ts-btn:hover,.ts-btn.open{border-color:var(--primary)!important;box-shadow:none}
+.panel-pill-box .custom-dd-btn{min-width:0}
+#layoutPill .custom-dd-btn{min-width:170px}
+.btn-back{border-radius:14px!important;height:36px;background:var(--pill)!important;border:1px solid var(--tb-line)!important}
+#printBtn{background:linear-gradient(135deg,#10b981,#059669)!important;box-shadow:0 4px 12px rgba(16,185,129,.3)}
+#resetTeacherPosBtn,#resetTeacherPosBtn:hover{}
+.control-panel .control-row[style]{border:1px solid var(--tb-line)!important;border-radius:14px!important;background:var(--pill)!important;padding:5px 10px!important}
+.control-panel .control-row[style] .toolbar-label{font-size:12px}
+/* កុំព្យូទ័រ/ថេប្លេត៖ ប៊ូតុងទាំងអស់ដាក់បន្តគ្នា ហើយចុះបន្ទាត់តាមទទឹងអេក្រង់ (ដូចបណ្ណសរសើរ) */
+@media screen and (min-width:721px){
+ .control-panel[style*="flex"]{display:flex!important;flex-wrap:wrap!important;align-items:center;justify-content:flex-start!important;gap:8px!important}
+ .control-panel .control-row,.control-panel .control-row .cp-group{display:contents!important}
+ .control-panel .toolbar-label{white-space:nowrap}
+ .control-panel .period-type-switcher{flex:0 0 auto}
+ .control-panel #printBtn,.control-panel .btn-back{margin:0!important}
+ .tb-toggle{display:none!important}
+ /* លំដាប់៖ ត្រឡប់ → ថ្នាក់ → ប្រភេទពិន្ទុ/ខែ → ហត្ថលេខា → ផ្សេងៗ → ពុម្ពអក្សរ → បោះពុម្ព → PDF (ក្រោយគេ) */
+ .control-panel .btn-back{order:1}
+ .control-panel #adminClassBox{order:2}
+ .control-panel .control-row[style] .cp-group>*{order:3}
+ .control-panel #teacherNamePill{order:4}
+ .control-panel .panel-pill-box:has(#signBtnT){order:4}
+ .control-panel #tsBtn{order:5}
+ .control-panel #layoutPill{order:6}
+ .control-panel #resetTeacherPosBtn{order:7}
+ .control-panel .panel-pill-box:has(#fontBtn){order:8}
+ .control-panel #printBtn{order:9}
+ .control-panel #pdfBtn{order:10}
 }
+@media screen and (max-width:720px){
+ /* ទូរស័ព្ទ៖ តូច ខ្លី ២ ជួរឈរ · រមូរចេញពីអេក្រង់ ដើម្បីមើលតារាងបានច្រើន */
+ .control-panel{position:static!important;margin:4px!important;padding:6px!important;border-radius:14px!important}
+ .control-panel[style*="flex"]{display:grid!important;grid-template-columns:1fr 1fr;gap:5px!important}
+ .control-panel .control-row:not([style]),.control-panel .control-row:not([style]) .cp-group{display:contents!important}
+ .control-panel>*{min-width:0}
+ .control-panel[style*="flex"]{grid-template-columns:repeat(4,1fr)}
+ .btn-back{order:1}.tb-toggle{order:2;display:inline-flex!important}#printBtn{order:3}
+ .control-panel.tb-collapsed #adminClassBox~*{}
+ .control-panel.tb-collapsed :is(#teacherNamePill,.panel-pill-box:has(#signBtnT),.panel-pill-box:has(#fontBtn),#tsBtn,#layoutPill,#resetTeacherPosBtn){display:none!important}
+ #adminClassBox{order:4;grid-column:1/-1}#teacherNamePill{order:5;grid-column:1/-1}
+ #__x{grid-column:1/-1}
+ #adminClassBox{display:block}
+ .control-panel .panel-pill-box:has(#signBtnT){order:5;grid-column:1/-1}
+ #fontBtn,.panel-pill-box:has(#fontBtn){order:9;grid-column:1/-1}
+ #tsBtn{order:6;grid-column:span 2}#layoutPill{order:6;grid-column:span 2}#resetTeacherPosBtn{order:8;grid-column:1/-1}
+ #printBtn{order:11;grid-column:span 2}#pdfBtn{order:12;grid-column:span 2}
+ .btn-back,.tb-toggle{grid-column:span 2}
+ .control-panel .control-row[style]{order:10;grid-column:1/-1}
+ .panel-pill-box{width:100%;padding:0 8px;gap:4px;min-height:32px;border-radius:11px!important;flex-wrap:nowrap}
+ .toolbar-label{font-size:11px;gap:4px}
+ .toolbar-label i{display:none}
+ .form-control,.btn,.custom-dd-btn,.font-dd-btn,.ts-btn,.btn-back{height:32px!important;min-height:32px!important;font-size:12px!important;border-radius:11px!important;padding:0 8px!important}
+ .panel-pill-box .custom-dd-btn,.panel-pill-box .font-dd-btn,.panel-pill-box .form-control{height:28px!important;min-height:28px!important;padding:0 4px!important}
+ .custom-dd-btn{min-width:0!important;flex:1;width:100%}
+ #signBtnT,#signBtnD{min-width:0!important;flex:1}
+ .font-dd-btn{min-width:0;width:100%}
+ #fontLabel{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;text-align:left}
+ #layoutPill .toolbar-label{display:none}
+ .font-dd-btn,.ts-btn,.control-panel .cp-group .btn{width:100%;justify-content:center}
+ #fontBtn+*,.btn-back span{display:inline}
+ #resetTeacherPosBtn{font-size:11px!important}
+ .control-panel .control-row[style]{padding:4px 6px!important}
+ .control-panel .control-row[style] .cp-group{display:flex!important;flex-wrap:wrap;gap:5px}
+ .control-panel .control-row[style] .toolbar-label{width:100%}
+ .period-type-switcher{width:auto;flex:1 1 auto}
+ .period-type-btn{padding:4px 8px;font-size:11.5px}
+ #monthSelectWrap,#semesterSelectWrap{flex:1 1 100%}
+ #monthSelectWrap .custom-dd-btn,#semesterSelectWrap .custom-dd-btn{width:100%}
+ #printPage{margin-top:6px!important}
+}
+.tb-toggle{display:none}
+.btn-pdf{background:linear-gradient(135deg,#ef4444,#b91c1c)!important;color:#fff!important;border:none!important;box-shadow:0 4px 12px rgba(239,68,68,.3)}
+@media screen and (max-width:720px){#pdfBtn i{display:none}}
 </style>
 </head>
 <body>
@@ -502,98 +560,102 @@ try{const pr=window.parent&&window.parent!==window&&window.parent.document.docum
        🎛️ PREMIUM TOOLBAR
   ========================================================= -->
   <div class="no-print control-panel" id="controlPanel" style="display:none;">
-    <!-- ជួរ ១៖ ត្រឡប់ · ថ្នាក់ · គ្រូ ........ បោះពុម្ព -->
-    <div class="tb-row tb-main">
-      <div class="tb-grp">
-        <button type="button" class="btn btn-back" onclick="goBackToReports()" title="ត្រឡប់ទៅបញ្ជីរបាយការណ៍"><i class="fa-solid fa-arrow-left"></i> <span>ត្រឡប់</span></button>
+    <div class="control-row">
+      <div class="cp-group">
+      <button type="button" class="btn btn-back" onclick="goBackToReports()" title="ត្រឡប់ទៅបញ្ជីរបាយការណ៍"><i class="fa-solid fa-arrow-left"></i> <span>ត្រឡប់</span></button>
+      <button type="button" class="btn btn-secondary tb-toggle" id="tbToggle" onclick="toggleTbMore()" aria-expanded="false"><i class="fa-solid fa-sliders"></i> <span id="tbToggleLbl">ជម្រើស</span></button>
         <div id="adminClassBox" style="display:none;">
           <div class="panel-pill-box">
             <span class="toolbar-label"><i class="fa-solid fa-graduation-cap" style="color:#0284c7;"></i> ថ្នាក់៖</span>
             <select id="classSelect" class="form-control" style="min-width:130px;" onchange="loadRankData()"></select>
           </div>
         </div>
+
         <div class="panel-pill-box" id="teacherNamePill" style="display:none;">
           <span class="toolbar-label"><i class="fa-solid fa-user-tie" style="color:#10b981;"></i> គ្រូបន្ទុកថ្នាក់៖</span>
           <input type="text" id="teacherNameCtrl" class="form-control" placeholder="វាយឈ្មោះគ្រូ..." oninput="syncTeacherName(this.value)">
         </div>
-      </div>
-      <button id="printBtn" class="btn btn-success tb-print" onclick="printWhenFontsReady()">
-        <i class="fa-solid fa-print"></i> បោះពុម្ព
-      </button>
-    </div>
 
-    <!-- ជួរ ២៖ ទិន្នន័យ (ពិន្ទុ/ថ្ងៃ) + ទម្រង់ឯកសារ -->
-    <div class="tb-row tb-sub">
-      <div class="tb-sec">
-        <span class="tb-sec-t">ទិន្នន័យ</span>
-        <div class="tb-sec-b">
-          <div class="panel-pill-box tb-score">
-            <span class="toolbar-label"><i class="fa-solid fa-calendar-days" style="color:#0284c7;"></i> ពិន្ទុ៖</span>
-            <div class="period-type-switcher">
-              <button type="button" id="typeMonthBtn" class="period-type-btn active" onclick="setPeriodType('month')">ប្រចាំខែ</button>
-              <button type="button" id="typeSemesterBtn" class="period-type-btn" onclick="setPeriodType('semester')">ឆមាស / ប្រចាំឆ្នាំ</button>
-            </div>
-            <div id="monthSelectWrap" class="active">
-              <select id="monthSelect" class="form-control" onchange="loadRankData()">
-                <option value="មករា">ខែមករា</option>
-                <option value="កុម្ភៈ">ខែកុម្ភៈ</option>
-                <option value="មីនា">ខែមីនា</option>
-                <option value="មេសា">ខែមេសា</option>
-                <option value="ឧសភា">ខែឧសភា</option>
-                <option value="មិថុនា">ខែមិថុនា</option>
-                <option value="កក្កដា">ខែកក្កដា</option>
-                <option value="សីហា">ខែសីហា</option>
-                <option value="កញ្ញា">ខែកញ្ញា</option>
-                <option value="តុលា">ខែតុលា</option>
-                <option value="វិច្ឆិកា">ខែវិច្ឆិកា</option>
-                <option value="ធ្នូ">ខែធ្នូ</option>
-              </select>
-            </div>
-            <div id="semesterSelectWrap">
-              <select id="semesterSelect" class="form-control" onchange="loadRankData()">
-                <option value="ឆមាសទី១">ការប្រឡងឆមាសទី១ (តែប្រឡង)</option>
-                <option value="ប្រចាំឆមាសទី១">ប្រចាំឆមាសទី១ (សរុប)</option>
-                <option value="ឆមាសទី២">ការប្រឡងឆមាសទី២ (តែប្រឡង)</option>
-                <option value="ប្រចាំឆមាសទី២">ប្រចាំឆមាសទី២ (សរុប)</option>
-                <option value="ប្រចាំឆ្នាំ">ប្រចាំឆ្នាំ (ពេញមួយឆ្នាំសិក្សា)</option>
-              </select>
-            </div>
-          </div>
-          <div class="panel-pill-box">
-            <span class="toolbar-label"><i class="fa-solid fa-calendar-check" style="color:#e11d48;"></i> ថ្ងៃហត្ថលេខា៖</span>
-            <button type="button" class="custom-dd-btn" id="signBtnT" onclick="toggleCalPopup(event,'teacher')" style="min-width:118px;" title="ថ្ងៃខែហត្ថលេខារបស់គ្រូបន្ទុកថ្នាក់">
-              <span class="custom-dd-label" id="signLabelT">គ្រូ</span>
-              <i class="fa-solid fa-chevron-down custom-dd-chev"></i>
-            </button>
-            <button type="button" class="custom-dd-btn" id="signBtnD" onclick="toggleCalPopup(event,'director')" style="min-width:118px;" title="ថ្ងៃខែហត្ថលេខារបស់នាយកសាលា">
-              <span class="custom-dd-label" id="signLabelD">នាយក</span>
-              <i class="fa-solid fa-chevron-down custom-dd-chev"></i>
-            </button>
-          </div>
+        <div class="panel-pill-box">
+          <span class="toolbar-label"><i class="fa-solid fa-calendar-days" style="color:#e11d48;"></i> ថ្ងៃហត្ថលេខា៖</span>
+          <button type="button" class="custom-dd-btn" id="signBtnT" onclick="toggleCalPopup(event,'teacher')" style="min-width:128px;" title="ថ្ងៃខែហត្ថលេខារបស់គ្រូបន្ទុកថ្នាក់">
+            <span class="custom-dd-label" id="signLabelT">គ្រូ</span>
+            <i class="fa-solid fa-chevron-down custom-dd-chev"></i>
+          </button>
+          <button type="button" class="custom-dd-btn" id="signBtnD" onclick="toggleCalPopup(event,'director')" style="min-width:128px;" title="ថ្ងៃខែហត្ថលេខារបស់នាយកសាលា">
+            <span class="custom-dd-label" id="signLabelD">នាយក</span>
+            <i class="fa-solid fa-chevron-down custom-dd-chev"></i>
+          </button>
         </div>
       </div>
 
-      <div class="tb-sec">
-        <span class="tb-sec-t">ឯកសារ</span>
-        <div class="tb-sec-b">
-          <div class="panel-pill-box">
-            <span class="toolbar-label"><i class="fa-solid fa-table-columns" style="color:#7c3aed;"></i> ទម្រង់៖</span>
-            <button type="button" class="font-dd-btn tb-layout-btn" id="layoutBtn" onclick="toggleLayoutPicker(event)">
-              <span id="layoutLabel">ទម្រង់ទី ១</span>
-              <i class="fa-solid fa-chevron-down" style="font-size:10px; color:#0284c7;"></i>
-            </button>
-          </div>
-          <div class="panel-pill-box">
-            <span class="toolbar-label"><i class="fa-solid fa-font" style="color:#f59e0b;"></i> ពុម្ពអក្សរ៖</span>
-            <button type="button" class="font-dd-btn" id="fontBtn" onclick="toggleFontPicker(event)">
-              <span id="fontLabel">ពុម្ពអក្សរដើម</span>
-              <i class="fa-solid fa-chevron-down" style="font-size:10px; color:#0284c7;"></i>
-            </button>
-          </div>
-          <button type="button" class="ts-btn" id="tsBtn" onclick="toggleTblSet(event)" title="កំណត់ទំហំអក្សរក្នុងតារាង និងគែមក្រដាស"><i class="fa-solid fa-text-height" style="color:#0284c7;"></i> កំណត់តារាង</button>
-          <button id="resetTeacherPosBtn" class="btn btn-secondary" onclick="resetTeacherNamePosition()" title="ដាក់ឈ្មោះគ្រូត្រឡប់ទៅទីតាំងដើម">
-            <i class="fa-solid fa-rotate-left"></i> ទីតាំងឈ្មោះគ្រូ
+      <div class="cp-group">
+        <div class="panel-pill-box">
+          <span class="toolbar-label"><i class="fa-solid fa-font" style="color:#f59e0b;"></i> ពុម្ពអក្សរ៖</span>
+          <button type="button" class="font-dd-btn" id="fontBtn" onclick="toggleFontPicker(event)">
+            <span id="fontLabel">ពុម្ពអក្សរដើម</span>
+            <i class="fa-solid fa-chevron-down" style="font-size:10px; color:#0284c7;"></i>
           </button>
+        </div>
+
+        <button type="button" class="ts-btn" id="tsBtn" onclick="toggleTblSet(event)" title="កំណត់ទំហំអក្សរក្នុងតារាង"><i class="fa-solid fa-text-height" style="color:#0284c7;"></i> កំណត់តារាង</button>
+
+        <div class="panel-pill-box" id="layoutPill">
+          <span class="toolbar-label"><i class="fa-solid fa-table-columns" style="color:#7c3aed;"></i> ទម្រង់៖</span>
+          <select id="layoutSelect" class="form-control" onchange="setRankLayout(+this.value)">
+            <option value="1">ទម្រង់ទី ១ · មួយជួរ</option>
+            <option value="2">ទម្រង់ទី ២ · ពីរជួរ</option>
+            <option value="3">ទម្រង់ទី ៣ · អវត្តមាន</option>
+          </select>
+        </div>
+
+        <button id="resetTeacherPosBtn" class="btn btn-secondary" onclick="resetTeacherNamePosition()">
+          <i class="fa-solid fa-rotate-left"></i> ទីតាំងឈ្មោះគ្រូ
+        </button>
+
+        <button id="printBtn" class="btn btn-success" onclick="printWhenFontsReady()">
+          <i class="fa-solid fa-print"></i> បោះពុម្ព
+        </button>
+        <button id="pdfBtn" class="btn btn-pdf" onclick="downloadRankPDF()" title="ទាញយក PDF កម្រិតច្បាស់ (~300dpi)">
+          <i class="fa-solid fa-file-pdf"></i> <span>PDF ច្បាស់</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="control-row" style="background:var(--ctrl-group-bg); padding:6px 12px; border-radius:12px; border:1px solid var(--tb-border);">
+      <div class="cp-group" style="width:100%;">
+        <span class="toolbar-label"><i class="fa-solid fa-calendar-days" style="color:#0284c7;"></i> ប្រភេទពិន្ទុ៖</span>
+
+        <div class="period-type-switcher">
+          <button type="button" id="typeMonthBtn" class="period-type-btn active" onclick="setPeriodType('month')">ប្រចាំខែ</button>
+          <button type="button" id="typeSemesterBtn" class="period-type-btn" onclick="setPeriodType('semester')">ឆមាស / ប្រចាំឆ្នាំ</button>
+        </div>
+
+        <div id="monthSelectWrap" class="active">
+          <select id="monthSelect" class="form-control" onchange="loadRankData()">
+            <option value="មករា">ខែមករា</option>
+            <option value="កុម្ភៈ">ខែកុម្ភៈ</option>
+            <option value="មីនា">ខែមីនា</option>
+            <option value="មេសា">ខែមេសា</option>
+            <option value="ឧសភា">ខែឧសភា</option>
+            <option value="មិថុនា">ខែមិថុនា</option>
+            <option value="កក្កដា">ខែកក្កដា</option>
+            <option value="សីហា">ខែសីហា</option>
+            <option value="កញ្ញា">ខែកញ្ញា</option>
+            <option value="តុលា">ខែតុលា</option>
+            <option value="វិច្ឆិកា">ខែវិច្ឆិកា</option>
+            <option value="ធ្នូ">ខែធ្នូ</option>
+          </select>
+        </div>
+
+        <div id="semesterSelectWrap">
+          <select id="semesterSelect" class="form-control" onchange="loadRankData()">
+            <option value="ឆមាសទី១">ការប្រឡងឆមាសទី១ (តែប្រឡង)</option>
+            <option value="ប្រចាំឆមាសទី១">ប្រចាំឆមាសទី១ (សរុប)</option>
+            <option value="ឆមាសទី២">ការប្រឡងឆមាសទី២ (តែប្រឡង)</option>
+            <option value="ប្រចាំឆមាសទី២">ប្រចាំឆមាសទី២ (សរុប)</option>
+            <option value="ប្រចាំឆ្នាំ">ប្រចាំឆ្នាំ (ពេញមួយឆ្នាំសិក្សា)</option>
+          </select>
         </div>
       </div>
     </div>
@@ -645,20 +707,8 @@ try{const pr=window.parent&&window.parent!==window&&window.parent.document.docum
     <div class="ts-sec"><i class="fa-solid fa-table-columns"></i> ទម្រង់ទី ២ (pt)</div>
     <div class="ts-row"><label>អក្សរតារាង ២ ជួរ</label><button type="button" class="st" onclick="tsStep('two',-.5)">−</button><input id="tsIn_two" inputmode="decimal" onchange="tsSet('two',this.value)"><span class="u">pt</span><button type="button" class="st" onclick="tsStep('two',.5)">+</button></div>
     <div class="ts-sec"><i class="fa-solid fa-expand"></i> គែមក្រដាស (mm)</div>
-    <div class="ts-row"><label>ខាងលើ</label><button type="button" class="st" onclick="tsStep('mt',-1)">−</button><input id="tsIn_mt" inputmode="decimal" onchange="tsSet('mt',this.value)"><span class="u">mm</span><button type="button" class="st" onclick="tsStep('mt',1)">+</button></div>
-    <div class="ts-row"><label>ខាងក្រោម</label><button type="button" class="st" onclick="tsStep('mb',-1)">−</button><input id="tsIn_mb" inputmode="decimal" onchange="tsSet('mb',this.value)"><span class="u">mm</span><button type="button" class="st" onclick="tsStep('mb',1)">+</button></div>
-    <div class="ts-row"><label>ខាងឆ្វេង</label><button type="button" class="st" onclick="tsStep('ml',-1)">−</button><input id="tsIn_ml" inputmode="decimal" onchange="tsSet('ml',this.value)"><span class="u">mm</span><button type="button" class="st" onclick="tsStep('ml',1)">+</button></div>
-    <div class="ts-row"><label>ខាងស្តាំ</label><button type="button" class="st" onclick="tsStep('mr',-1)">−</button><input id="tsIn_mr" inputmode="decimal" onchange="tsSet('mr',this.value)"><span class="u">mm</span><button type="button" class="st" onclick="tsStep('mr',1)">+</button></div>
-    <div class="ts-note">គែមត្រូវបានចងចាំ និងប្រើពេលបោះពុម្ព A4។ ម៉ាស៊ីនបោះពុម្ពភាគច្រើនមិនអាចបោះជិតគែមតិចជាង ៣-៥ mm។ ទំហំតារាងនឹងបង្រួមស្វ័យប្រវត្តិឱ្យចុះក្នុងទំព័រ។</div>
+    <div class="ts-row"><label>គែមទាំង ៤ ជ្រុង</label><button type="button" class="st" onclick="tsStep('mg',-1)">−</button><input id="tsIn_mg" inputmode="decimal" onchange="tsSet('mg',this.value)"><span class="u">mm</span><button type="button" class="st" onclick="tsStep('mg',1)">+</button></div>
     <div class="ts-note">ទំហំត្រូវបានចងចាំ។ ប្រសិនបើអក្សរធំពេក តារាងអាចវែងលើសមួយទំព័រ។ សូមមើលជាមុនពេលបោះពុម្ព។</div>
-  </div>
-
-  <div class="custom-dd-popup no-print" id="layoutPopup" style="width:210px;" onclick="event.stopPropagation()">
-    <div class="custom-dd-list">
-      <div class="custom-dd-item active" id="layout1Btn" onclick="pickLayout(1)"><span>ទម្រង់ទី ១</span><i class="fa-solid fa-check"></i></div>
-      <div class="custom-dd-item" id="layout2Btn" onclick="pickLayout(2)"><span>ទម្រង់ទី ២</span><i class="fa-solid fa-check"></i></div>
-      <div class="custom-dd-item" id="layout3Btn" onclick="pickLayout(3)"><span>ទម្រង់ទី ៣</span><i class="fa-solid fa-check"></i></div>
-    </div>
   </div>
 
   <div class="font-dd-popup no-print" id="fontPopup">
@@ -2171,6 +2221,55 @@ exports.default = {
 
     function syncTeacherName(val) { document.getElementById('teacherNameDisplay').textContent = val || ''; }
 
+    /* 📄 ទាញយក PDF កម្រិតច្បាស់ (~300dpi) · ទំព័រ A4 បញ្ឈរ ដូចការបោះពុម្ព */
+    function rkLoadJs(src) { return new Promise((res, rej) => { const t = document.createElement('script'); t.src = src; t.onload = res; t.onerror = () => rej(new Error('load ' + src)); document.head.appendChild(t); }); }
+    let __rkPdfBusy = false;
+    async function downloadRankPDF() {
+      if (__rkPdfBusy) return;
+      const src = document.getElementById('printPage');
+      if (!src || src.style.display === 'none') { alert('សូមបង្ហាញតារាងចំណាត់ថ្នាក់សិន'); return; }
+      __rkPdfBusy = true;
+      const btn = document.getElementById('pdfBtn'), old = btn ? btn.innerHTML : '';
+      if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>កំពុងបង្កើត…</span>'; }
+      const prevTheme = document.documentElement.getAttribute('data-theme');
+      let host = null;
+      try {
+        if (typeof html2canvas === 'undefined') await rkLoadJs('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+        if (!window.jspdf || !window.jspdf.jsPDF) await rkLoadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+        document.documentElement.setAttribute('data-theme', 'light');
+        try { await document.fonts.ready; } catch (e) {}
+        host = document.createElement('div');
+        host.style.cssText = 'position:fixed;left:-20000px;top:0;width:1050px;background:#fff;';
+        const cl = src.cloneNode(true);
+        cl.style.cssText += ';display:block;zoom:1;width:1050px;transform:none;margin:0;box-shadow:none;';
+        host.appendChild(cl); document.body.appendChild(host);
+        await new Promise(r => setTimeout(r, 150));
+        const W = 1050, H = Math.ceil(cl.scrollHeight);
+        const availW = (210 - 2 * TS.mg), availH = (297 - 2 * TS.mg);   /* mm */
+        const k = Math.min(availW / (W / 96 * 25.4), availH / (H / 96 * 25.4));   /* កម្រិតបង្រួម */
+        const wmm = W / 96 * 25.4 * k, hmm = H / 96 * 25.4 * k;
+        const mobile = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+        let sc = (wmm / 25.4 * 300) / W;                                 /* ~300dpi */
+        const cap = mobile ? 14e6 : 30e6;
+        sc = Math.max(1, Math.min(sc, Math.sqrt(cap / (W * H)), 4));
+        const canvas = await html2canvas(cl, { scale: sc, backgroundColor: '#ffffff', useCORS: true, logging: false, width: W, height: H, windowWidth: W });
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
+        pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', (210 - wmm) / 2, TS.mg, wmm, hmm, undefined, 'FAST');
+        const cls = (document.getElementById('classSelect') || {}).value || '';
+        const per = (typeof getSelectedPeriod === 'function' ? getSelectedPeriod() : '') || '';
+        pdf.save(('ចំណាត់ថ្នាក់ ' + cls + ' ' + per).replace(/[\\\/:*?"<>|]+/g, '').replace(/\s+/g, ' ').trim() + '.pdf');
+      } catch (e) {
+        console.error(e);
+        alert('❌ បង្កើត PDF មិនបាន៖ ' + (e && e.message ? e.message : e) + '\nសូមពិនិត្យអ៊ីនធឺណិត ហើយសាកល្បងម្តងទៀត');
+      } finally {
+        if (host) host.remove();
+        if (prevTheme) document.documentElement.setAttribute('data-theme', prevTheme);
+        if (btn) { btn.disabled = false; btn.innerHTML = old; }
+        __rkPdfBusy = false;
+      }
+    }
+
     function printWhenFontsReady() {
       const prevTheme = document.documentElement.getAttribute('data-theme');
       document.documentElement.setAttribute('data-theme', 'light');
@@ -2183,12 +2282,12 @@ exports.default = {
       window.addEventListener('afterprint', function onAP() { restore(); window.removeEventListener('afterprint', onAP); });
       setTimeout(() => {
         try {
-          /* គណនាកម្រិតបង្រួម៖ ឱ្យទំហំទទឹង + កម្ពស់ ចុះក្នុង A4 (គែមតាមការកំណត់) ដូចអ្វីដែលឃើញលើអេក្រង់ */
+          /* គណនាកម្រិតបង្រួម៖ ឱ្យទំហំទទឹង + កម្ពស់ ចុះក្នុង A4 (គែម 8mm) ដូចអ្វីដែលឃើញលើអេក្រង់ */
           const sv = { z: el.style.zoom, w: el.style.width, pb: el.style.paddingBottom };
           el.style.zoom = '1'; el.style.width = '1050px'; el.style.paddingBottom = '20px';
           const h = el.scrollHeight;
           el.style.zoom = sv.z; el.style.width = sv.w; el.style.paddingBottom = sv.pb;
-          const availW = (210 - TS.ml - TS.mr) / 25.4 * 96, availH = (297 - TS.mt - TS.mb) / 25.4 * 96 - 6;
+          const availW = (210 - 2 * TS.mg) / 25.4 * 96, availH = (297 - 2 * TS.mg) / 25.4 * 96 - 6;
           const z = Math.max(0.35, Math.min(availW / 1050, availH / h));
           el.style.setProperty('--pz', z.toFixed(4));
         } catch (e) {}
@@ -2246,7 +2345,7 @@ exports.default = {
     }
 
     /* ── 🌟 CUSTOM SELECT (ប្រើ Battambang ១០០%) ── */
-    const CUSTOM_SELECTS = ['classSelect', 'monthSelect', 'semesterSelect'];
+    const CUSTOM_SELECTS = ['classSelect', 'monthSelect', 'semesterSelect', 'layoutSelect'];
 
     function syncCustomSelect(id) {
       const sel = document.getElementById(id);
@@ -2316,7 +2415,7 @@ exports.default = {
       if (!e.target.closest('#selPopup') && !e.target.closest('.custom-dd-btn')) closeSelPicker();
     });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSelPicker(); });
-    window.addEventListener('scroll', closeSelPicker, true);
+    window.addEventListener('scroll', (e) => { if (e.target && e.target.closest && e.target.closest('#selPopup')) return; closeSelPicker(); }, true);
 
     /* ── 📅 ថ្ងៃខែហត្ថលេខា (ចន្ទគតិ + សុរិយគតិ ដោយស្វ័យប្រវត្តិ) : គ្រូ + នាយក ── */
     const SIGN_KEY = 'rankSignDates_v1';
@@ -2497,11 +2596,14 @@ exports.default = {
 
     /* ── 🔠 កំណត់ទំហំអក្សរតារាង ── */
     const TS_KEY = 'rankTblFs_v1';
-    const TS_DEF = { all: 100, name: 9.4, body: 9, head: 8.3, sum: 8.6, two: 7.9, mt: 8, mb: 8, ml: 8, mr: 8 };
+    const TS_DEF = { all: 100, name: 9.4, body: 9, head: 8.3, sum: 8.6, two: 7.9, mg: 8 };
     let TS = Object.assign({}, TS_DEF);
-    try { const o = JSON.parse(localStorage.getItem(TS_KEY) || 'null'); if (o) Object.keys(TS_DEF).forEach(k => { if (isFinite(o[k]) && o[k] >= 0) TS[k] = +o[k]; }); } catch (e) {}
+    try { const o = JSON.parse(localStorage.getItem(TS_KEY) || 'null'); if (o) Object.keys(TS_DEF).forEach(k => { if (isFinite(o[k]) && o[k] >= 0 && (k === 'mg' || o[k] > 0)) TS[k] = +o[k]; }); } catch (e) {}
     function tsApply() {
       const el = document.getElementById('printPage'); if (!el) return;
+      let ms = document.getElementById('mgStyle');
+      if (!ms) { ms = document.createElement('style'); ms.id = 'mgStyle'; document.head.appendChild(ms); }
+      ms.textContent = '@page { size: A4 portrait; margin: ' + TS.mg + 'mm; }';
       const px = v => (v * TS.all / 100 * 96 / 72).toFixed(2) + 'px';
       el.style.setProperty('--fs-name', px(TS.name));
       el.style.setProperty('--fs-body', px(TS.body));
@@ -2512,14 +2614,11 @@ exports.default = {
       el.style.setProperty('--fs2-head', px(TS.two * .9));
       Object.keys(TS_DEF).forEach(k => { const i = document.getElementById('tsIn_' + k); if (i && document.activeElement !== i) i.value = (k === 'all' ? Math.round(TS[k]) : (+TS[k].toFixed(1))); });
       document.querySelectorAll('#tsPre button').forEach(b => b.classList.toggle('on', +b.dataset.p === Math.round(TS.all)));
-      let ps = document.getElementById('pageMarginStyle');
-      if (!ps) { ps = document.createElement('style'); ps.id = 'pageMarginStyle'; document.head.appendChild(ps); }
-      ps.textContent = '@page{size:A4 portrait;margin:' + [TS.mt, TS.mr, TS.mb, TS.ml].map(v => (+v).toFixed(1) + 'mm').join(' ') + '}';
       try { localStorage.setItem(TS_KEY, JSON.stringify(TS)); } catch (e) {}
     }
     function tsSet(k, v) {
       v = parseFloat(v); if (!isFinite(v)) { tsApply(); return; }
-      const lim = k === 'all' ? [50, 200] : (k.charAt(0) === 'm' ? [0, 30] : [4, 20]);
+      const lim = k === 'all' ? [50, 200] : k === 'mg' ? [0, 30] : [4, 20];
       TS[k] = Math.max(lim[0], Math.min(lim[1], v)); tsApply();
     }
     function tsStep(k, d) { tsSet(k, Math.round((TS[k] + d) * 10) / 10); }
@@ -2534,9 +2633,7 @@ exports.default = {
       tsApply();
       const r = btn.getBoundingClientRect(), w = Math.min(330, window.innerWidth - 16);
       pop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + 'px';
-      const top = Math.max(8, Math.min(r.bottom + 6, window.innerHeight - 320));
-      pop.style.top = top + 'px';
-      pop.style.maxHeight = (window.innerHeight - top - 8) + 'px';   /* ឱ្យ popup ចុះក្នុងអេក្រង់ ហើយរមូរខាងក្នុងបាន */
+      pop.style.top = Math.max(8, r.bottom + 6) + 'px';
       pop.classList.add('show'); btn.classList.add('open');
     }
     document.addEventListener('click', (e) => { if (!e.target.closest('#tsPopup') && !e.target.closest('#tsBtn')) closeTblSet(); });
@@ -2588,6 +2685,8 @@ exports.default = {
       applyDocFont(getSavedFontId());
       tsApply();
       CUSTOM_SELECTS.forEach(buildCustomSelect);
+      try { toggleTbMore(localStorage.getItem('rankTbCollapsed') !== '0'); } catch (e) {}
+      try { setRankLayout(localStorage.getItem(LAYOUT_KEY) || 1); } catch (e) {}
 
       const now = new Date();
       loadSignDates();
@@ -2638,12 +2737,14 @@ function rptPref(){try{const p=JSON.parse(localStorage.getItem('krou_rpt_pref')|
       adminBox.style.display = 'inline-block';
 
       try {
-        const { data, error } = await stRows();
+        const { data, error } = await rcStudents();
         let classes = [];
         if (!error && data) {
           classes = [...new Set(data.map(d => cleanGrade(d.grade)).filter(Boolean))];
         }
         if (!classes.length) classes = ['១', '២', '៣', '៤(ក)', '៤(ខ)', '៥', '៦'];
+        const _kd = c => { const t = String(c).replace(/[០-៩]/g, d => '០១២៣៤៥៦៧៨៩'.indexOf(d)); const m = t.match(/\d+/); return [m ? +m[0] : 999, t.replace(/[\d()\s]/g, '')]; };
+        classes.sort((a, b) => { const x = _kd(a), y = _kd(b); return x[0] - y[0] || x[1].localeCompare(y[1], 'km'); });
 
         select.innerHTML = classes.map(c => `<option value="${c}">ថ្នាក់ទី ${c}</option>`).join('');
         if (cleanCls && classes.includes(cleanCls)) select.value = cleanCls;
@@ -2673,6 +2774,19 @@ function rptPref(){try{const p=JSON.parse(localStorage.getItem('krou_rpt_pref')|
       return { monthly, exam, sem: R2(combine2(monthly, exam)), sum: (monthly > 0 ? monthly : 0) + (exam > 0 ? exam : 0) };
     }
 
+    /* ⚡ Cache ១ ដងក្នុង ៣០ វិនាទី ៖ បុគ្គលិកសិស្ស · ពិន្ទុទាំងថ្នាក់ (គ្រប់ខែ/ឆមាស) · អវត្តមាន — ប្តូរខែ/ទម្រង់ មិនទាញម្តងទៀត */
+    const _RC = {}, RC_TTL = 30000;
+    function rcGet(key, loader) {
+      const h = _RC[key], now = Date.now();
+      if (h && now - h.at < RC_TTL) return h.p;
+      const p = loader().then(r => { if (r && r.error) delete _RC[key]; return r; }, e => { delete _RC[key]; throw e; });
+      _RC[key] = { at: now, p };
+      return p;
+    }
+    const rcStudents = () => rcGet('st', () => stRows());
+    const rcScores = cls => rcGet('sc:' + cls, () => __all(() => tbq('scores').select('student_id, score_type, period, average, total').eq('assigned_class', cls)));
+    const rcAbs = cls => rcGet('ab:' + cls, () => __all(() => tbq('attendance').select('student_id, attendance_date, status').eq('assigned_class', cls).in('status', ['A', 'C'])));
+
     /* ── LOAD RANK DATA ── */
     async function loadRankData() {
       CUSTOM_SELECTS.forEach(syncCustomSelect);
@@ -2691,7 +2805,11 @@ function rptPref(){try{const p=JSON.parse(localStorage.getItem('krou_rpt_pref')|
       document.getElementById('rankBody').innerHTML = '<tr><td colspan="9" style="padding:20px; color:#0284c7;"><i class="fa-solid fa-spinner fa-spin"></i> កំពុងទាញយកទិន្នន័យ...</td></tr>';
 
       try {
-        const { data: stList, error: stErr } = await stRows();
+        const _cls0 = curPure;
+        /* ទាញស្របគ្នា ៖ សិស្ស + ពិន្ទុ + អវត្តមាន */
+        const _pSc = rcScores(_cls0), _pAb = rcAbs(_cls0);
+        _pSc.catch(() => {}); _pAb.catch(() => {});
+        const { data: stList, error: stErr } = await rcStudents();
 
         if (stErr) throw stErr;
 
@@ -2718,10 +2836,7 @@ function rptPref(){try{const p=JSON.parse(localStorage.getItem('krou_rpt_pref')|
             : ['ឧសភា', 'មិថុនា', 'កក្កដា', 'សីហា', 'កញ្ញា', 'តុលា'];
           const examPeriod = selectedPeriod === 'ប្រចាំឆមាសទី១' ? 'ឆមាសទី១' : 'ឆមាសទី២';
 
-          const { data: scoresData } = await __all(() => tbq('scores')
-            .select('student_id, score_type, period, average, total')
-            .eq('assigned_class', curPure)
-            .in('student_id', studentIds));
+          const { data: scoresData } = await _pSc;
 
           rankResults = students.map(s => {
             const sId = String(s.student_id || s.id);
@@ -2739,10 +2854,7 @@ function rptPref(){try{const p=JSON.parse(localStorage.getItem('krou_rpt_pref')|
           });
 
         } else if (selectedPeriod === 'ប្រចាំឆ្នាំ') {
-          const { data: scoresData } = await __all(() => tbq('scores')
-            .select('student_id, score_type, period, average')
-            .eq('assigned_class', curPure)
-            .in('student_id', studentIds));
+          const { data: scoresData } = await _pSc;
 
           rankResults = students.map(s => {
             const sId = String(s.student_id || s.id);
@@ -2767,15 +2879,10 @@ function rptPref(){try{const p=JSON.parse(localStorage.getItem('krou_rpt_pref')|
 
         } else {
           const targetType = selectedPeriod.includes('ឆមាស') ? 'semester' : 'monthly';
-          const { data: scoresData } = await __all(() => tbq('scores')
-            .select('student_id, total, average, rank, grade_label, result')
-            .eq('assigned_class', curPure)
-            .eq('score_type', targetType)
-            .eq('period', selectedPeriod)
-            .in('student_id', studentIds));
+          const { data: scoresData } = await _pSc;
 
           const scoreMap = {};
-          (scoresData || []).forEach(r => { scoreMap[String(r.student_id)] = r; });
+          (scoresData || []).forEach(r => { if (r.score_type === targetType && r.period === selectedPeriod) scoreMap[String(r.student_id)] = r; });
 
           rankResults = students.map(s => {
             const sId = String(s.student_id || s.id);
@@ -2827,11 +2934,7 @@ function rptPref(){try{const p=JSON.parse(localStorage.getItem('krou_rpt_pref')|
     async function attachAbsence(list, cls, period, ids) {
       list.forEach(s => { s.absP = 0; s.absA = 0; });
       try {
-        const { data, error } = await __all(() => tbq('attendance')
-          .select('student_id, attendance_date, status')
-          .eq('assigned_class', cls)
-          .in('student_id', ids)
-          .in('status', ['A', 'C']));
+        const { data, error } = await rcAbs(cls);
         if (error) throw error;
 
         const months = getPeriodMonthSet(period);
@@ -2974,40 +3077,25 @@ function rptPref(){try{const p=JSON.parse(localStorage.getItem('krou_rpt_pref')|
       });
     }
 
+    const LAYOUT_KEY = 'rankLayout_v1';
+    function toggleTbMore(force) {
+      const p = document.getElementById('controlPanel'); if (!p) return;
+      const col = (typeof force === 'boolean') ? force : !p.classList.contains('tb-collapsed');
+      p.classList.toggle('tb-collapsed', col);
+      const b = document.getElementById('tbToggle'); if (b) b.setAttribute('aria-expanded', String(!col));
+      const l = document.getElementById('tbToggleLbl'); if (l) l.textContent = col ? 'ជម្រើស' : 'បិទ';
+      try { localStorage.setItem('rankTbCollapsed', col ? '1' : '0'); } catch (e) {}
+    }
     function setRankLayout(layoutNo) {
+      layoutNo = [1, 2, 3].includes(+layoutNo) ? +layoutNo : 1;
+      try { localStorage.setItem(LAYOUT_KEY, String(layoutNo)); } catch (e) {}
+      const ls = document.getElementById('layoutSelect');
+      if (ls) { ls.value = String(layoutNo); try { syncCustomSelect('layoutSelect'); } catch (e) {} }
       [1, 2, 3].forEach(n => {
         document.getElementById('rankLayout' + n)?.classList.toggle('active', n === layoutNo);
         document.getElementById('layout' + n + 'Btn')?.classList.toggle('active', n === layoutNo);
       });
-      const lb = document.getElementById('layoutLabel');
-      if (lb) lb.textContent = 'ទម្រង់ទី ' + ['១', '២', '៣'][layoutNo - 1];
     }
-
-    /* ▾ dropdown ជ្រើសទម្រង់ (ដូច dropdown ពុម្ពអក្សរ) */
-    function closeLayoutPicker() {
-      document.getElementById('layoutPopup')?.classList.remove('show');
-      document.getElementById('layoutBtn')?.classList.remove('open');
-    }
-    function toggleLayoutPicker(e) {
-      if (e) e.stopPropagation();
-      const pop = document.getElementById('layoutPopup');
-      const btn = document.getElementById('layoutBtn');
-      if (pop.classList.contains('show')) { closeLayoutPicker(); return; }
-      try { closeFontPicker(); closeSelPicker(); closeCalPopup(); closeTblSet(); } catch (x) {}
-      const r = btn.getBoundingClientRect();
-      const w = 210;
-      pop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + 'px';
-      pop.style.top = (r.bottom + 6) + 'px';
-      pop.classList.add('show');
-      btn.classList.add('open');
-    }
-    function pickLayout(n) { setRankLayout(n); closeLayoutPicker(); }
-    document.addEventListener('click', (e) => {
-      if (!e.target.closest('#layoutPopup') && !e.target.closest('#layoutBtn')) closeLayoutPicker();
-    }, true);
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLayoutPicker(); });
-    window.addEventListener('scroll', (e) => { if (e.target && e.target.closest && e.target.closest('#layoutPopup')) return; closeLayoutPicker(); }, true);
-    window.addEventListener('resize', closeLayoutPicker);
 
     function resetSummary() {
       ['stTotal','stTotalFemale','stPass','stPassFemale','stFail','stFailFemale'].forEach(id => document.getElementById(id).textContent = '0');
