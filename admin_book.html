@@ -1218,6 +1218,9 @@ function renderEd(){
   $('tabs').innerHTML=TABS.map((x,i)=>`<button class="t2 ${i===TAB?'on':''}" onclick="setTab(${i})">${x.n}</button>`).join('');
   $('tplRow').innerHTML=t.tpls?`<div class="tplr"><label>ទម្រង់</label><select id="tplSel" onchange="setTpl(this.value)">${t.tpls.map((n,i)=>`<option value="${i+1}" ${TPL[t.k]===i+1?'selected':''}>${toLatin(i+1)} · ${n}</option>`).join('')}</select></div>`:'';
   $('addBtn').disabled=!!FS;
+  /* បញ្ជីសារពើភ័ណ្ឌ៖ មានបានតែ ១ កំណត់ត្រា → បន្ទាប់ពីបន្ថែមហើយ ប៊ូតុងប្ដូរជា «កែប្រែ» */
+  const _ia=invRec();
+  $('addBtn').innerHTML=(t.k==='inv'&&_ia)?IC2.pen+'កែប្រែ':IC.plus+'បន្ថែម';
   $('body').innerHTML=FS?formHtml():listHtml();
   enhanceAll($('ed'));
   if(FS&&FS.k==='meet')renderItems();
@@ -1248,7 +1251,10 @@ function listHtml(){
   if(!a.length)return '<div class="emp">មិនទាន់មានកំណត់ត្រា ។ ចុច «បន្ថែម» ដើម្បីបំពេញ ។</div>';
   return a.map(r=>`<div class="rw"><div class="rt"><b>${esc(recTitle(k,r))}</b>${recSum(k,r)?`<small>${esc(recSum(k,r))}</small>`:''}</div><button class="ib" title="កែ" onclick="editRec('${r.id}')">${IC2.pen}</button><button class="ib d" title="លុប" onclick="delRec('${r.id}')">${IC.trash}</button></div>`).join('');
 }
-function addNew(){const t=TABS[TAB];FS={k:t.k,id:'',v:{},tpl:t.tpls?(TPL[t.k]||1):1};
+const invRec=()=>{const a=(D&&D.inv)||[];return a.length?a[a.length-1]:null};
+function addNew(){const t=TABS[TAB];
+  if(t.k==='inv'&&invRec()){editRec(invRec().id);return}
+  FS={k:t.k,id:'',v:{},tpl:t.tpls?(TPL[t.k]||1):1};
   if(t.k==='plan')FS.v.month=calToday.m;
   if(t.k==='meet')FS.v.items=[{t:'',c:''}];
   renderEd();$('body').scrollIntoView({block:'start',behavior:'smooth'})}
@@ -1294,6 +1300,8 @@ function saveForm(){
   if(empty){toast('សូមបំពេញយ៉ាងហោចណាស់ព័ត៌មានមួយ');return}
   if(FS.k==='plan'&&rec.month)rec.month=+rec.month;
   rec.tpl=FS.tpl;
+  if(FS.k==='inv'&&!FS.id&&invRec())FS.id=invRec().id;
+  if(FS.k==='inv'&&FS.id)D.inv=(D.inv||[]).filter(x=>x.id===FS.id);
   if(FS.id){rec.id=FS.id;D[FS.k]=(D[FS.k]||[]).map(x=>x.id===FS.id?rec:x)}
   else{rec.id=uid();(D[FS.k]=D[FS.k]||[]).push(rec)}
   saveNow();FS=null;renderEd();toast('✓ បានរក្សាទុក');window.scrollTo({top:0,behavior:'smooth'});
@@ -1324,7 +1332,7 @@ function dateLines(iso){
 const BLUE='#1d4ed8';
 function sigT(iso,title){
   const tn=teacherName();
-  return `<div class="sg">${dateLines(iso)}<div class="tt" style="color:${BLUE}">${title||'គ្រូទទួលបន្ទុកថ្នាក់'}</div>${gapT('4.4em')}<div style="font-weight:700;color:${BLUE};font-size:.92em">${tn?esc(tn):DOTS}</div></div>`;
+  return `<div class="sg">${dateLines(iso)}<div class="tt" style="color:${BLUE}">${title||'គ្រូទទួលបន្ទុកថ្នាក់'}</div>${gapT('4.4em')}<div style="font-weight:700;color:${BLUE};font-size:.92em;margin-top:2px;padding-left:18.5mm">${tn?esc(tn):DOTS}</div></div>`;
 }
 function sigD(){
   const pp=isoParts(GL.pDate);
