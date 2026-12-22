@@ -1881,6 +1881,7 @@ body.is-locked .score-box{opacity:1}
       <button class="pill-btn vt-date" onclick="openKhmerCalendar('principal')" title="ថ្ងៃខែហត្ថលេខា នាយក"><i class="fa-regular fa-calendar-days" style="color:#f59e0b;"></i> <span>នាយក</span><span class="dbadge" id="principalDateBadge"></span></button>
       <button class="pill-btn" id="btnSplit" style="display:none;background:#0ea5e9;color:#fff;" onclick="toggleReportSplit()" title="បំបែកជា ២ ផ្នែក A4 បញ្ឈរ">✂️ <span class="lbl">បំបែក ២ ផ្នែក</span></button>
       <button class="pill-btn" id="btnLife" style="display:none;background:#0f766e;color:#fff;" onclick="toggleRptLife()" title="បង្ហាញ/លាក់ ពិន្ទុការរស់នៅ ក្នុងរបាយការណ៍">🌿 <span class="lbl">ពិន្ទុការរស់នៅ</span></button>
+      <button class="pill-btn" id="btnHide" style="display:none;background:#b45309;color:#fff;" onclick="toggleRptHide()" title="លាក់មុខវិជ្ជា (ជួរ) ដែលគ្មានពិន្ទុសិស្សណាម្នាក់ ក្នុងរបាយការណ៍">🙈 <span class="lbl">លាក់មុខវិជ្ជាគ្មានពិន្ទុ</span></button>
       <button class="pill-btn" style="background:var(--primary);color:#fff;" onclick="downloadScorePDF()" title="ទាញយក PDF">📄 <span class="lbl">ទាញយក PDF</span></button>
       <button class="pill-btn" style="background:#16a34a;color:#fff;" onclick="exportToExcel()" title="Excel">📥 <span class="lbl">Excel</span></button>
       <button class="pill-btn" style="background:#7c3aed;color:#fff;" onclick="printScoreReport()" title="បោះពុម្ព">🖨️ <span class="lbl">បោះពុម្ព</span></button>
@@ -3403,8 +3404,16 @@ function renderScorePrintReport(){
   const lifeOn=rptLifeOn();
   const cls=document.getElementById('classSelect').value||cleanGrade(USER_CLASS);
   const period=getSelectedPeriod();
-  const grps=groups();
-  const cols=allCols();
+  let grps=groups();
+  /* 🙈 លាក់មុខវិជ្ជា (ជួរ) ដែលគ្មានពិន្ទុសិស្សណាម្នាក់ (មិនប៉ះពាល់ការគណនា មធ្យម/ចំណាត់ថ្នាក់) */
+  window.__rptHidden=0;
+  if(window.RPT_HIDE&&!window.RPT_ANNUAL){
+    const has=c=>displayedStudents.some(s=>{const v=(savedScoresData[s.id]||{})[c.key];return v!==undefined&&v!==null&&String(v).trim()!==''});
+    const g2=grps.map(g=>({label:g.label,grp:g.grp,multi:g.cols.length>1,cols:g.cols.filter(has)})).filter(g=>g.cols.length);
+    const n0=grps.reduce((t,g)=>t+g.cols.length,0),n1=g2.reduce((t,g)=>t+g.cols.length,0);
+    if(n1>0&&n1<n0){grps=g2;window.__rptHidden=n0-n1}
+  }
+  const cols=grps.flatMap(g=>g.cols);
   const ranks=computeRanks();
   const solarDateText=getSolarDateForPeriod(period);
   const defaultLunar="ថ្ងៃពុធ ៣កើត ខែអស្សុជ ឆ្នាំមមែ អដ្ឋស័ក ពុទ្ធសករាជ ២៥៧០";
@@ -3413,12 +3422,12 @@ function renderScorePrintReport(){
 
   let theadHtml='<tr><th rowspan="2" style="width:28px;">ល.រ</th><th rowspan="2" style="width:130px;">គោត្តនាម នាម</th><th rowspan="2" style="width:34px;">ភេទ</th>';
   grps.forEach(g=>{
-    if(g.cols.length>1)theadHtml+=`<th class="th-rpt-group" colspan="${g.cols.length}">${g.label}</th>`;
+    if(g.cols.length>1||g.multi)theadHtml+=`<th class="th-rpt-group" colspan="${g.cols.length}">${g.label}</th>`;
     else theadHtml+=`<th class="th-rpt-group" rowspan="2" style="width:28px;"><div class="th-rpt-vert-box"><span class="th-rpt-vert">${g.cols[0].label}</span></div></th>`;
   });
   theadHtml+=`<th class="th-rpt-group" colspan="5">${scoreType==='semester'?'លទ្ធផលឆមាស':'លទ្ធផល'}</th><th class="th-rpt-group" colspan="3">អវត្តមាន</th>${lifeOn?'<th class="th-rpt-group" colspan="3">ពិន្ទុការរស់នៅ</th>':''}</tr><tr>`;
   grps.forEach(g=>{
-    if(g.cols.length>1)g.cols.forEach(c=>{
+    if(g.cols.length>1||g.multi)g.cols.forEach(c=>{
       theadHtml+=`<th style="width:28px;"><div class="th-rpt-vert-box"><span class="th-rpt-vert">${c.label}</span></div></th>`;
     });
   });
@@ -4482,6 +4491,17 @@ function syncLifeBtn(){var b=document.getElementById('btnLife');if(!b)return;
   var ok=showLife()&&!window.RPT_ANNUAL;b.style.display=ok?'':'none';
   b.style.background=window.RPT_LIFE?'#0b5e57':'#0f766e';
   var l=b.querySelector('.lbl');if(l)l.textContent=window.RPT_LIFE?'ពិន្ទុការរស់នៅ ✓':'ពិន្ទុការរស់នៅ'}
+try{window.RPT_HIDE=localStorage.getItem('score_rpt_hide')==='1'}catch(e){window.RPT_HIDE=false}
+function syncHideBtn(){var b=document.getElementById('btnHide');if(!b)return;
+  b.style.display=window.RPT_ANNUAL?'none':'';
+  b.style.background=window.RPT_HIDE?'#92400e':'#b45309';
+  var l=b.querySelector('.lbl');if(l)l.textContent=window.RPT_HIDE?('លាក់មុខវិជ្ជាគ្មានពិន្ទុ ✓'+(window.__rptHidden?' (−'+window.__rptHidden+')':'')):'លាក់មុខវិជ្ជាគ្មានពិន្ទុ'}
+function toggleRptHide(){
+  window.RPT_HIDE=!window.RPT_HIDE;
+  try{localStorage.setItem('score_rpt_hide',window.RPT_HIDE?'1':'0')}catch(e){}
+  renderScorePrintReport();
+  try{showToast(window.RPT_HIDE?(window.__rptHidden?'🙈 បានលាក់ '+window.__rptHidden+' ជួរដែលគ្មានពិន្ទុ':'មិនមានមុខវិជ្ជាគ្មានពិន្ទុទេ'):'បង្ហាញមុខវិជ្ជាទាំងអស់')}catch(e){}
+}
 function toggleRptLife(){
   window.RPT_LIFE=!window.RPT_LIFE;
   try{localStorage.setItem('score_rpt_life',window.RPT_LIFE?'1':'0')}catch(e){}
@@ -4498,7 +4518,7 @@ function toggleReportSplit(){
   renderScorePrintReport();
 }
 (function(){var f=window.renderScorePrintReport;if(typeof f!=='function')return;
-  window.renderScorePrintReport=function(){var r=f.apply(this,arguments);try{syncSplitBtn();annSyncSplit();syncLifeBtn()}catch(e){}return r}})();
+  window.renderScorePrintReport=function(){var r=f.apply(this,arguments);try{syncSplitBtn();annSyncSplit();syncLifeBtn();syncHideBtn()}catch(e){}return r}})();
 </script>
 </body>
 </html>
