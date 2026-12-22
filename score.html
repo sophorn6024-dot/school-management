@@ -1789,6 +1789,39 @@ body.is-locked .score-box{opacity:1}
   .ann-rpt tr,.ann-stats,.rpt-sign{break-inside:avoid;page-break-inside:avoid}
 }
 </style>
+<style id="vtbRows">
+/* 🧰 toolbar របាយការណ៍៖ រៀបជាជួរ ឆ្លើយតបគ្រប់ឧបករណ៍ */
+.viewer-top-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;row-gap:8px}
+.viewer-top-bar .vt-group{display:contents}
+.viewer-top-bar>.pill-btn{order:0}
+.viewer-top-bar #rptClassPick{order:1}.viewer-top-bar #rptMonthPick{order:2}
+.viewer-top-bar #btnPageSetup{order:3}
+.viewer-top-bar .vt-date{order:4}
+.viewer-top-bar #btnSplit{order:5}.viewer-top-bar #btnLife{order:6}.viewer-top-bar #btnHide{order:7}
+.viewer-top-bar [onclick*="downloadScorePDF"]{order:10}
+.viewer-top-bar [onclick*="exportToExcel"]{order:11}
+.viewer-top-bar [onclick*="printScoreReport"]{order:12}
+.viewer-top-bar .pill-btn{white-space:nowrap;justify-content:center}
+.viewer-top-bar .lbl{display:inline}
+@media (min-width:701px){
+  .viewer-top-bar [onclick*="downloadScorePDF"]{margin-left:auto}
+}
+@media (max-width:700px){
+  .viewer-top-bar{position:static;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:8px}
+  .viewer-top-bar>.pill-btn,.viewer-top-bar #btnPageSetup,.viewer-top-bar .vt-date,
+  .viewer-top-bar #btnSplit,.viewer-top-bar #btnLife,.viewer-top-bar #btnHide{grid-column:span 3}
+  .viewer-top-bar #rptClassPick,.viewer-top-bar #rptMonthPick{grid-column:span 3;width:100%;min-width:0}
+  .viewer-top-bar [onclick*="downloadScorePDF"],.viewer-top-bar [onclick*="exportToExcel"],.viewer-top-bar [onclick*="printScoreReport"]{grid-column:span 2}
+  .viewer-top-bar .pill-btn{width:100%;min-width:0;padding:0 6px;font-size:11.5px;height:36px;overflow:hidden}
+  .viewer-top-bar .pill-btn .lbl{display:inline!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .viewer-top-bar .vt-date{gap:4px}
+  .viewer-top-bar .vt-date .dbadge{display:inline-block;max-width:46%;overflow:hidden;text-overflow:ellipsis;padding:1px 6px;font-size:10.5px}
+}
+@media (max-width:360px){
+  .viewer-top-bar .pill-btn{font-size:10.5px;gap:3px}
+  .viewer-top-bar [onclick*="downloadScorePDF"] i,.viewer-top-bar [onclick*="exportToExcel"] i{display:none}
+}
+</style>
 </head>
 <body>
 <div id="krouDlg" class="kd-backdrop" role="dialog" aria-modal="true" tabindex="-1"><div class="kd-card"><div class="kd-icon" id="kdIcon">ℹ️</div><div class="kd-title" id="kdTitle"></div><div class="kd-msg" id="kdMsg"></div><div class="kd-actions" id="kdActions"><button type="button" class="kd-btn kd-no" id="kdNo">បោះបង់</button><button type="button" class="kd-btn kd-yes" id="kdYes">យល់ព្រម</button></div></div></div>
