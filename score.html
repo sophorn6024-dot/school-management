@@ -1791,7 +1791,7 @@ body.is-locked .score-box{opacity:1}
 </style>
 <style id="vtbRows">
 /* 🧰 toolbar របាយការណ៍៖ រៀបជាជួរ ឆ្លើយតបគ្រប់ឧបករណ៍ */
-.viewer-top-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;row-gap:8px}
+.viewer-top-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:8px;row-gap:8px}
 .viewer-top-bar .vt-group{display:contents}
 .viewer-top-bar>.pill-btn{order:0}
 .viewer-top-bar #rptClassPick{order:1}.viewer-top-bar #rptMonthPick{order:2}
@@ -1803,9 +1803,6 @@ body.is-locked .score-box{opacity:1}
 .viewer-top-bar [onclick*="printScoreReport"]{order:12}
 .viewer-top-bar .pill-btn{white-space:nowrap;justify-content:center}
 .viewer-top-bar .lbl{display:inline}
-@media (min-width:701px){
-  .viewer-top-bar [onclick*="downloadScorePDF"]{margin-left:auto}
-}
 @media (max-width:700px){
   .viewer-top-bar{position:static;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:8px}
   .viewer-top-bar>.pill-btn,.viewer-top-bar #btnPageSetup,.viewer-top-bar .vt-date,
@@ -1821,6 +1818,9 @@ body.is-locked .score-box{opacity:1}
   .viewer-top-bar .pill-btn{font-size:10.5px;gap:3px}
   .viewer-top-bar [onclick*="downloadScorePDF"] i,.viewer-top-bar [onclick*="exportToExcel"] i{display:none}
 }
+/* 🔍 ប្រអប់ស្វែងរក៖ ខ្លី ទទឹងថេរ */
+@media (min-width:701px){.top-toolbar .search-input-wrap{flex:0 1 190px;width:190px;min-width:130px;max-width:190px}}
+@media (max-width:700px){.top-toolbar .search-input-wrap{flex:1 1 90px;min-width:0;max-width:170px}}
 </style>
 </head>
 <body>
