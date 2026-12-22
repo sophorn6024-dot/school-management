@@ -1012,7 +1012,7 @@ async function dlPdf(){
   const btn=document.getElementById('pdfBtn'),root=document.getElementById('papers'),z0=root.style.getPropertyValue('--z');
   if(btn)btn.style.opacity='.6';
   try{
-    toast('⏳ កំពុងបង្កើត PDF …');
+    toast('⏳ កំពុងបង្កើត PDF កម្រិតច្បាស់ … (អាចយឺតបន្តិច)');
     if(!window.html2canvas)await loadScript('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js');
     if(!(window.jspdf&&window.jspdf.jsPDF))await loadScript('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js');
     try{await document.fonts.ready}catch(e){}
@@ -1020,10 +1020,14 @@ async function dlPdf(){
     await new Promise(r=>setTimeout(r,150));
     const d=pageDim(),pgs=[...root.querySelectorAll('.pg')],ori=d.w>d.h?'l':'p';
     const pdf=new window.jspdf.jsPDF({orientation:ori,unit:'mm',format:[d.w,d.h],compress:true});
+    /* កម្រិតច្បាស់ ≈300dpi (ដូចពេលរក្សាទុកពីការបោះពុម្ព) · កំណត់ដំបូលភ្នែកអេក្រង់ ដើម្បីកុំឱ្យ tablet អស់ memory */
+    const pw=Math.round(d.w/25.4*96),ph=Math.round(d.h/25.4*96),mobile=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+    let sc=300/96;sc=Math.max(1.5,Math.min(sc,Math.sqrt((mobile?14e6:30e6)/(pw*ph)),4));
     for(let i=0;i<pgs.length;i++){
-      const cv=await window.html2canvas(pgs[i],{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false});
+      const cv=await window.html2canvas(pgs[i],{scale:sc,backgroundColor:'#ffffff',useCORS:true,logging:false,width:pw,height:ph,windowWidth:Math.max(pw,document.documentElement.clientWidth),imageTimeout:15000});
       if(i)pdf.addPage([d.w,d.h],ori);
-      pdf.addImage(cv.toDataURL('image/jpeg',.95),'JPEG',0,0,d.w,d.h);
+      pdf.addImage(cv.toDataURL('image/jpeg',.98),'JPEG',0,0,d.w,d.h,undefined,'FAST');
+      cv.width=cv.height=0;
     }
     pdf.save(('BMI_'+curClass+'_'+perKey()).replace(/[^\w\u1780-\u17FF-]+/g,'_')+'.pdf');
     toast('✅ បានទាញយក PDF');
