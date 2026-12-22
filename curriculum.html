@@ -6300,9 +6300,16 @@ function curWeekNow(){
 }
 function initOff(){
   const lv=byId('oLvl'),sb2=byId('oSub');
-  lv.innerHTML=Object.keys(CURRIC).map(k=>'<option value="'+k+'">ថ្នាក់ទី'+k+'</option>').join('');
   const mine=levelOf(USER_CLASS);
-  OF.lvl=CURRIC[mine]?mine:Object.keys(CURRIC)[0];lv.value=OF.lvl;
+  let lvKeys=Object.keys(CURRIC);
+  if(!IS_ADMIN){
+    /* គ្រូឃើញតែកម្មវិធីថ្នាក់ខ្លួន (មិនគិត ក/ខ) */
+    const my=(toLat(cleanGrade(USER_CLASS)).match(/\d+/g)||[]).filter((v,i,a)=>a.indexOf(v)===i&&CURRIC[v]);
+    if(my.length)lvKeys=my;
+  }
+  lv.innerHTML=lvKeys.map(k=>'<option value="'+k+'">ថ្នាក់ទី'+k+'</option>').join('');
+  OF.lvl=lvKeys.indexOf(mine)>=0?mine:lvKeys[0];lv.value=OF.lvl;
+  if(lvKeys.length<2&&!IS_ADMIN)lv.disabled=true;
   OF.cw=curWeekNow();
   loadCur();
   if(!IS_ADMIN&&mine&&!CURRIC[mine]){
