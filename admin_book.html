@@ -73,7 +73,17 @@ textarea.fc{height:auto;min-height:62px;padding:10px 12px;line-height:1.7;resize
 .fg .dbtn{display:inline-flex;align-items:center;gap:10px;width:50%;min-width:200px;cursor:pointer;text-align:left;color:var(--muted)}
 .fg .dbtn.has{color:var(--text)}
 .fg .csb{width:100%;height:40px;border-radius:12px;font-size:13.5px}
-.fg .tmr{display:flex;gap:6px;align-items:center}.fg .tmr .fc{flex:1 1 0}
+.tmf{position:relative;display:flex;align-items:center;gap:12px;height:48px;padding:0 10px 0 8px;border:1.5px solid var(--inl);border-radius:14px;background:var(--in);cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.tmf:hover{border-color:var(--ac)}.tmf:focus-within{border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 22%,transparent)}
+.tmf .ci{width:32px;height:32px;border-radius:10px;background:var(--acs);color:var(--ac);display:flex;align-items:center;justify-content:center;flex:none}.tmf .ci svg{width:19px;height:19px}
+.tmf .tv{flex:1;display:flex;align-items:baseline;gap:8px;min-width:0}.tmf .tv b{font:800 19px 'Battambang',sans-serif;letter-spacing:.02em;color:var(--text)}
+.tmf .tv .ph{color:var(--muted);font-size:14px}
+.tmf .tp{font-style:normal;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--acs);color:var(--ac)}
+.tmf .tp.p1{background:#fef3c7;color:#b45309}.tmf .tp.p2{background:#ede9fe;color:#6d28d9}
+[data-theme=dark] .tmf .tp.p1{background:#4a3410;color:#fbbf24}[data-theme=dark] .tmf .tp.p2{background:#2e2350;color:#c4b5fd}
+.tmf input[type=time]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px;z-index:1}
+.tmf .tx{display:none;position:relative;z-index:2;width:30px;height:30px;border:0;border-radius:50%;background:var(--chip);color:var(--muted);font-size:13px;cursor:pointer}
+.tmf.has .tx{display:block}.tmf .tx:hover{background:var(--bads);color:var(--bad)}
 .facts{display:flex;justify-content:flex-end;gap:12px;margin-top:22px}
 .facts .b1,.facts .b2{height:40px;padding:0 16px}
 .itm{border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px;background:color-mix(in srgb,var(--in) 70%,transparent)}
@@ -119,7 +129,7 @@ table.dt td.c{text-align:center}
 .fl{display:inline-block;border-bottom:1px dotted #222;text-align:center;padding:0 .35em;min-height:1.4em;vertical-align:baseline;white-space:pre-wrap}
 .fl.w{display:block;text-align:left}
 .fl.has{border-bottom:0;padding:0 .15em}
-.rl{line-height:1.9em;background-image:linear-gradient(to bottom,transparent calc(1.9em - 1px),#8a8f98 calc(1.9em - 1px));background-size:100% 1.9em;white-space:pre-wrap;word-break:break-word;text-align:justify}
+.rl{line-height:1.8;white-space:pre-wrap;word-break:break-word;text-align:justify;margin:.1em 0}
 .rb{height:1.9em;border-bottom:1px dotted #222}
 .bl{font-weight:700;margin-top:.35em}
 .bl.m{font-family:'Moul',serif;font-weight:400;text-align:center;margin-top:.5em}
@@ -356,6 +366,7 @@ select{font-family:'Battambang',sans-serif!important}
   <div class="pvbar" id="pvbar">
     <button class="btn" onclick="closePv()"><svg class="i" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>ត្រឡប់</button>
     <span class="grp" id="gBlank"><span class="lb">សន្លឹកទទេ</span><select class="fc" id="pvBlank" onchange="GL.blank=+this.value;saveG();renderPv()"></select></span>
+    <span class="grp" id="gRec"><span class="lb">កំណត់ត្រា</span><select class="fc" id="pvRec" onchange="PV.rec=this.value;renderPv()"></select></span>
     <span class="grp" id="gFollow"><span class="lb">ការងារបន្ត</span><select class="fc" id="pvFollow" onchange="GL.follow=+this.value;saveG();renderPv()"></select></span>
     <span class="grp" id="gStu"><span class="lb">សិស្ស</span><select class="fc" id="pvStu" onchange="PV.stu=this.value;renderPv()"></select></span>
     <span class="grp" id="gMonth"><span class="lb">ខែ</span><select class="fc" id="pvMonth" onchange="PV.month=+this.value;renderPv()"></select></span>
@@ -1131,7 +1142,7 @@ function pgVars(){const p=GL.page,d=pgDim(p);return `--mt:${p.mt}mm;--mb:${p.mb}
 function sheet(inner,cls,th){return `<div class="sheet ${cls||''}" ${th?`data-th="${th}"`:''} style="${pgVars()}"><div class="inner">${inner}</div></div>`}
 
 /* ===== state ===== */
-let CUR={year:'',cls:''},D=null,GL={page:{...PAGE0},pDate:'',blank:10,follow:1},CLASSES=[],USERS=[],STUDENTS=[],TAB=0,TPL={tech:1,sup:1},FS=null,PV={k:'',tpl:1,stu:'all',month:calToday.m};
+let CUR={year:'',cls:''},D=null,GL={page:{...PAGE0},pDate:'',blank:10,follow:1},CLASSES=[],USERS=[],STUDENTS=[],TAB=0,TPL={tech:1,sup:1},FS=null,PV={k:'',tpl:1,stu:'all',month:calToday.m,rec:'all'};
 const MON=GM;
 const TABS=[
  {k:'insp',n:'អនុសាសន៍អធិការកិច្ច',ft:'ការចុះអធិការកិច្ច'},
@@ -1278,11 +1289,15 @@ function tm24Label(s){
   const H=+m[1],mi=m[2],per=H<12?'ព្រឹក':H<18?'រសៀល':'ល្ងាច',hh=H===0?12:(H>12?H-12:H);
   return toKh(hh)+':'+toKh(mi)+' '+per;
 }
+const IC_CLK='<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>';
+function tmLbl(s){const m=String(s||'').match(/^(.*?)\s+(ព្រឹក|រសៀល|ល្ងាច)\s*$/);return m?`<b>${esc(m[1])}</b><em class="tp p${TM_P.indexOf(m[2])}">${m[2]}</em>`:(s?`<b>${esc(s)}</b>`:'<span class="ph">ជ្រើសម៉ោង</span>')}
+const TM_P=['ព្រឹក','រសៀល','ល្ងាច'];
 function tmHtml(f,val){
-  return `<div class="tmr" id="tm_${f}"><input type="hidden" data-f="${f}" value="${esc(val)}"><input type="time" class="fc" value="${tmTo24(val)}" onchange="tmChg('${f}')"><button type="button" class="ib d" title="លុប" onclick="tmClr('${f}')">${IC.trash}</button></div>`;
+  return `<div class="tmf ${val?'has':''}" id="tm_${f}"><input type="hidden" data-f="${f}" value="${esc(val)}"><span class="ci">${IC_CLK}</span><span class="tv">${tmLbl(val)}</span><input type="time" value="${tmTo24(val)}" onclick="try{this.showPicker&&this.showPicker()}catch(e){}" onchange="tmChg('${f}')"><button type="button" class="tx" title="លុប" onclick="tmClr('${f}')">✕</button></div>`;
 }
-function tmChg(f){const b=$('tm_'+f);if(!b)return;b.querySelector('input[data-f]').value=tm24Label(b.querySelector('input[type=time]').value)}
-function tmClr(f){const b=$('tm_'+f);if(!b)return;b.querySelector('input[data-f]').value='';b.querySelector('input[type=time]').value=''}
+function tmSet(f,v){const b=$('tm_'+f);if(!b)return;b.querySelector('input[data-f]').value=v;b.querySelector('.tv').innerHTML=tmLbl(v);b.classList.toggle('has',!!v)}
+function tmChg(f){const b=$('tm_'+f);if(!b)return;tmSet(f,tm24Label(b.querySelector('input[type=time]').value))}
+function tmClr(f){const b=$('tm_'+f);if(!b)return;b.querySelector('input[type=time]').value='';tmSet(f,'')}
 function fieldHtml(sp,v){
   const [f,l,t]=sp,val=v[f]??'';let inner='',cls='';
   if(t==='d'||t==='dh'){cls=t==='d'?'full':'';inner=`<button type="button" class="fc dbtn ${val?'has':''}" onclick="pickFD('${f}','${esc(l)}')">${IC.cal}<span id="fd_${f}">${esc(dLabel(val))}</span></button>`}
@@ -1332,7 +1347,7 @@ function saveForm(){
 const yrTxt=()=>toKh(CUR.year);
 const fl=(v,w)=>`<span class="fl${v?' has':''}" style="min-width:${v?0:(w||6)}em">${v?esc(v):'&nbsp;'}</span>`;
 const flw=v=>`<span class="fl w${v?' has':''}">${v?esc(v):'&nbsp;'}</span>`;
-const rl=(t,n)=>`<div class="rl" style="min-height:${n*2.1}em">${esc(t)}</div>`;
+const rl=(t,n)=>`<div class="rl">${esc(t)}</div>`;
 const rb=n=>Array.from({length:n},()=>'<div class="rb"></div>').join('');
 const R=(t,n)=>String(t||'').trim()?rl(t,n):rb(n);
 function head(title,sub){
@@ -1360,6 +1375,7 @@ function sigD(){
   return `<div class="sg" style="min-width:32%;margin-top:3.8em"><div class="tt">បានឃើញ និងឯកភាព</div><div class="tt">${esc(dirTitleTxt())}</div>${pp?`<div style="font-size:.92em">${esc(solarTxt(pp))}</div>`:''}${gapP('4.4em')}<div style="font-weight:700">${dirNameHtml()}</div></div>`;
 }
 const signIso=def=>D.signDate||(def?todayIso():'');
+const pickRec=a=>(PV.rec&&PV.rec!=='all'&&a.some(r=>r.id===PV.rec))?a.filter(r=>r.id===PV.rec):a;
 const byDate=a=>a.map((r,i)=>[r,i]).sort((x,y)=>(x[0].date||'9999').localeCompare(y[0].date||'9999')||x[1]-y[1]).map(x=>x[0]);
 
 function repInsp(){
@@ -1375,8 +1391,8 @@ function repInsp(){
        <div class="sg">${dateLines(r.date)}<div class="tt">ប្រធានក្រុមអធិការកិច្ច</div>${r.head?`<div style="height:3.4em"></div><div style="font-weight:700">${esc(r.head)}</div>`:rb(4)}</div></div>`;
     return sheet(html,'one');
   };
-  const a=byDate(D.insp||[]).map(one);
-  for(let i=0;i<(GL.blank||0);i++)a.push(one(null));
+  const a=pickRec(byDate(D.insp||[])).map(one);
+  if(PV.rec==='all')for(let i=0;i<(GL.blank||0);i++)a.push(one(null));
   return a.length?a:[one(null)];
 }
 function repTech(){
@@ -1395,7 +1411,7 @@ function repTech(){
      <div class="sig" style="margin-top:.6em"><div></div>${sigT(signIso(false))}</div>`;
     return sheet(html,'one');
   };
-  const a=byDate((D.tech||[]).filter(r=>(r.tpl||1)===1)).map(one);
+  const a=pickRec(byDate((D.tech||[]).filter(r=>(r.tpl||1)===1))).map(one);
   return a.length?a:[one(null)];
 }
 function repMeet(){
@@ -1415,7 +1431,7 @@ function repMeet(){
      <div class="sig" style="margin-top:.4em"><div class="sg" style="flex:1"><div class="tt">ប្រធានអង្គប្រជុំ</div><div style="height:3.4em"></div><div style="font-weight:700">${r.chair?esc(r.chair):DOTS}</div></div><div class="sg" style="flex:1"><div class="tt">លេខាកត់ត្រា</div><div style="height:3.4em"></div><div style="font-weight:700">${r.sec?esc(r.sec):DOTS}</div></div></div>`;
     return sheet(html,'one');
   };
-  const a=byDate(D.meet||[]).map(one);
+  const a=pickRec(byDate(D.meet||[])).map(one);
   return a.length?a:[one(null)];
 }
 function repSup(){
@@ -1473,7 +1489,7 @@ function repInv(){
 }
 const REPS={insp:repInsp,tech:repTech,meet:repMeet,sup:repSup,par:repPar,plan:repPlan,inv:repInv};
 const PVTPL={tech:['១ · កំណត់ហេតុប្រជុំ'],sup:['១ · ប្រគល់ និងទទួលសម្ភារៈ (៧ ជួរឈរ)','២ · ទទួលសម្ភារៈ (៦ ជួរឈរ)'],plan:['១ · ជួរឈរ ៤ សប្តាហ៍','២ · ជួរដេក ៤ សប្តាហ៍ (B12)']};
-const PVUI={insp:['gBlank'],tech:['gTpl','gSign'],meet:['gFollow'],sup:['gTpl','gSign1'],par:['gStu','gSign'],plan:['gMonth','gTpl','gSign'],inv:['gSign']};
+const PVUI={insp:['gRec','gBlank'],tech:['gRec','gTpl','gSign'],meet:['gRec','gFollow'],sup:['gTpl','gSign1'],par:['gStu','gSign'],plan:['gMonth','gTpl','gSign'],inv:['gSign']};
 
 /* ===== preview ===== */
 function setSel(id,opts,val){
@@ -1481,12 +1497,13 @@ function setSel(id,opts,val){
   if(!s._cs)csEnhance(s);else csSync(s);
 }
 function openPv(k){
-  saveNow();PV.k=k;PV.tpl=1;PV.stu='all';PV.month=calToday.m;
+  saveNow();PV.k=k;PV.tpl=1;PV.stu='all';PV.month=calToday.m;PV.rec='all';
   const ui=PVUI[k]||[];
-  ['gBlank','gFollow','gStu','gMonth','gTpl','gSign'].forEach(g=>{$(g).style.display=(ui.includes(g)||(g==='gSign'&&ui.includes('gSign1')))?'':'none'});
+  ['gRec','gBlank','gFollow','gStu','gMonth','gTpl','gSign'].forEach(g=>{$(g).style.display=(ui.includes(g)||(g==='gSign'&&ui.includes('gSign1')))?'':'none'});
   const two=!ui.includes('gSign1');$('lbT').style.display=two?'':'none';$('lbD').style.display=two?'':'none';$('pvPd').style.display=two?'':'none';
   if(ui.includes('gSign1'))$('lbT').style.display='none';
   setSel('pvBlank',[0,1,2,3,4,5,6,8,10].map(n=>[n,String(n)]),GL.blank);
+  setSel('pvRec',[['all','ទាំងអស់ ('+toKh((D[k]||[]).filter(r=>k!=='tech'||(r.tpl||1)===1).length)+')'],...byDate((D[k]||[]).filter(r=>k!=='tech'||(r.tpl||1)===1)).map((r,i)=>[r.id,toKh(i+1)+' · '+(r.date?dLabel(r.date):'គ្មានថ្ងៃ')])],'all');
   setSel('pvFollow',[[1,'ដាក់'],[0,'មិនដាក់']],GL.follow);
   setSel('pvStu',[['all','សិស្សទាំងអស់ ('+toKh(STUDENTS.length)+')'],...STUDENTS.map(s=>[s.name,s.name])],'all');
   setSel('pvMonth',MON.map((n,i)=>[i+1,n]),PV.month);
