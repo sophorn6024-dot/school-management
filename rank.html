@@ -283,8 +283,8 @@ async function stRows(){
     .footer-left { text-align: center; width: 40%; }
     .sig-space { height: 15mm; display: flex; align-items: center; justify-content: center; margin-top: 2px; }
     .sig-space img { max-height: 15mm; max-width: 45mm; object-fit: contain; }
-    .stamp-space { display: flex; justify-content: center; margin-top: -10mm; position: relative; z-index: 1; pointer-events: none; }
-    .stamp-circle { position: relative; width: 34mm; height: 34mm; flex: none; }
+    .stamp-space { display: flex; justify-content: center; margin-top: calc(-10mm / var(--sz, 1)); position: relative; z-index: 1; pointer-events: none; }
+    .stamp-circle { position: relative; width: calc(34mm / var(--sz, 1)); height: calc(34mm / var(--sz, 1)); flex: none; }   /* --sz = កម្រិតបង្រួមទំព័រ → ត្រាទំហំពិត ៣៤ មម ជានិច្ច */
     .stamp-circle img { position: absolute; max-width: none; max-height: none; height: auto; mix-blend-mode: multiply; }
     .dir-name { font-family: 'Moul', cursive; font-size: 12px; margin-top: 6px; min-height: 0; }
     .footer-right { text-align: center; width: 55%; }
@@ -2151,8 +2151,9 @@ exports.default = {
       if (!m) return false;
       const img = document.getElementById('stampImg'), box = document.getElementById('stampBox'), K = 34 / m.d;
       img.src = m.url;
-      img.style.width = (m.w * K) + 'mm'; img.style.left = (-m.x * K) + 'mm'; img.style.top = (-m.y * K) + 'mm';
-      document.getElementById('stampSpace').style.marginBottom = Math.max(0, (m.h - (m.y + m.d)) * K) + 'mm';
+      const Z = v => 'calc(' + v + 'mm / var(--sz, 1))';
+      img.style.width = Z(m.w * K); img.style.left = Z(-m.x * K); img.style.top = Z(-m.y * K);
+      document.getElementById('stampSpace').style.marginBottom = Z(Math.max(0, (m.h - (m.y + m.d)) * K));
       return true;
     }
 
@@ -2267,10 +2268,17 @@ exports.default = {
         cl.style.cssText += ';display:block;zoom:1;width:1050px;transform:none;margin:0;box-shadow:none;';
         host.appendChild(cl); document.body.appendChild(host);
         await new Promise(r => setTimeout(r, 150));
-        const W = 1050, H = Math.ceil(cl.scrollHeight);
+        const W = 1050;
         const PM = paperMM(), PW = PM[0], PH = PM[1];
         const availW = (PW - 2 * TS.mg), availH = (PH - 2 * TS.mg);   /* mm */
-        const k = Math.min(availW / (W / 96 * 25.4), availH / (H / 96 * 25.4));   /* កម្រិតបង្រួម */
+        let k = availW / (W / 96 * 25.4), H = Math.ceil(cl.scrollHeight);
+        for (let i = 0; i < 5; i++) {   /* ត្រាទំហំពិត ៣៤ មម → គណនាកម្ពស់ឡើងវិញតាមកម្រិតបង្រួម */
+          cl.style.setProperty('--sz', k.toFixed(4));
+          H = Math.ceil(cl.scrollHeight);
+          k = Math.min(availW / (W / 96 * 25.4), availH / (H / 96 * 25.4));
+        }
+        cl.style.setProperty('--sz', k.toFixed(4)); H = Math.ceil(cl.scrollHeight);
+        k = Math.min(k, availH / (H / 96 * 25.4));
         const wmm = W / 96 * 25.4 * k, hmm = H / 96 * 25.4 * k;
         const mobile = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
         let sc = (wmm / 25.4 * 300) / W;                                 /* ~300dpi */
@@ -2302,7 +2310,7 @@ exports.default = {
         window.removeEventListener('afterprint', onAfterPrint);
       });
       const el = document.getElementById('printPage');
-      const restore = () => { if (el) { el.style.removeProperty('--pz'); } };
+      const restore = () => { if (el) { el.style.removeProperty('--pz'); el.style.removeProperty('--sz'); } };
       window.addEventListener('afterprint', function onAP() { restore(); window.removeEventListener('afterprint', onAP); });
       setTimeout(() => {
         try {
@@ -2312,7 +2320,16 @@ exports.default = {
           const h = el.scrollHeight;
           el.style.zoom = sv.z; el.style.width = sv.w; el.style.paddingBottom = sv.pb;
           const PM = paperMM(), availW = (PM[0] - 2 * TS.mg) / 25.4 * 96, availH = (PM[1] - 2 * TS.mg) / 25.4 * 96 - 6;
-          const z = Math.max(0.35, Math.min(availW / 1050, availH / h));
+          let z = Math.max(0.35, Math.min(availW / 1050, availH / h));
+          /* ត្រាទំហំពិត ៣៤ មម → ទំហំត្រាក្នុងទំព័រធំឡើងតាម 1/z ដូច្នេះត្រូវគណនាកម្ពស់ឡើងវិញ */
+          for (let i = 0; i < 4; i++) {
+            el.style.setProperty('--sz', z.toFixed(4));
+            el.style.zoom = '1'; el.style.width = '1050px'; el.style.paddingBottom = '20px';
+            const h2 = el.scrollHeight;
+            el.style.zoom = sv.z; el.style.width = sv.w; el.style.paddingBottom = sv.pb;
+            z = Math.max(0.35, Math.min(availW / 1050, availH / h2));
+          }
+          el.style.setProperty('--sz', z.toFixed(4));
           el.style.setProperty('--pz', z.toFixed(4));
         } catch (e) {}
         window.print();
