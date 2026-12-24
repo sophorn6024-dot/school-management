@@ -73,7 +73,7 @@ textarea.fc{height:auto;min-height:62px;padding:10px 12px;line-height:1.7;resize
 .fg .dbtn{display:inline-flex;align-items:center;gap:10px;width:50%;min-width:200px;cursor:pointer;text-align:left;color:var(--muted)}
 .fg .dbtn.has{color:var(--text)}
 .fg .csb{width:100%;height:40px;border-radius:12px;font-size:13.5px}
-.fg .tmr{display:flex;gap:8px}.fg .tmr .csb{width:auto;flex:1 1 0;min-width:0}
+.fg .tmr{display:flex;gap:6px;align-items:center}.fg .tmr .fc{flex:1 1 0}
 .facts{display:flex;justify-content:flex-end;gap:12px;margin-top:22px}
 .facts .b1,.facts .b2{height:40px;padding:0 16px}
 .itm{border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px;background:color-mix(in srgb,var(--in) 70%,transparent)}
@@ -118,6 +118,7 @@ table.dt td.c{text-align:center}
 .dots{display:inline-block;min-width:9em;letter-spacing:.06em}
 .fl{display:inline-block;border-bottom:1px dotted #222;text-align:center;padding:0 .35em;min-height:1.4em;vertical-align:baseline;white-space:pre-wrap}
 .fl.w{display:block;text-align:left}
+.fl.has{border-bottom:0;padding:0 .15em}
 .rl{line-height:1.9em;background-image:linear-gradient(to bottom,transparent calc(1.9em - 1px),#8a8f98 calc(1.9em - 1px));background-size:100% 1.9em;white-space:pre-wrap;word-break:break-word;text-align:justify}
 .rb{height:1.9em;border-bottom:1px dotted #222}
 .bl{font-weight:700;margin-top:.35em}
@@ -1265,25 +1266,23 @@ function editRec(id){const k=TABS[TAB].k,r=(D[k]||[]).find(x=>x.id===id);if(!r)r
 async function delRec(id){if(!(await ask('លុបកំណត់ត្រានេះ ?','លុប')))return;const k=TABS[TAB].k;D[k]=(D[k]||[]).filter(x=>x.id!==id);saveNow();renderEd();toast('បានលុប')}
 function cancelForm(){FS=null;renderEd()}
 const TIMES=(()=>{const o=[];for(let h=5;h<=21;h++)for(const m of [0,30]){if(h===21&&m)continue;const p=h<12?'ព្រឹក':h<18?'រសៀល':'ល្ងាច',hh=h>12?h-12:h;o.push(toKh(hh)+':'+toKh(String(m).padStart(2,'0'))+' '+p)}return o})();
-/* ម៉ោង៖ ជ្រើស ម៉ោង + នាទី + ពេល (ព្រឹក/រសៀល/ល្ងាច) → ផ្ទុកជាអក្សរ «៧:០០ ព្រឹក» ដូចមុន */
-const TM_P=['ព្រឹក','រសៀល','ល្ងាច'];
+/* ម៉ោង៖ ប្រើកញ្ចក់ម៉ោងរបស់ឧបករណ៍ (input type=time) → ផ្ទុកជាអក្សរ «៧:៣០ ព្រឹក» ដូចមុន */
 function tmParse(v){const m=String(v||'').match(/^\s*([០-៩0-9]+)\s*[:.]\s*([០-៩0-9]+)\s*(ព្រឹក|រសៀល|ល្ងាច)?/);return m?{h:+fromKh(m[1]),mi:+fromKh(m[2]),p:m[3]||''}:null}
+function tmTo24(v){
+  const p=tmParse(v);if(!p||p.h>23||p.mi>59)return '';
+  let H=p.h;if(p.p==='រសៀល'||p.p==='ល្ងាច'){if(H<12)H+=12}else if(p.p==='ព្រឹក'&&H===12)H=0;
+  return String(H).padStart(2,'0')+':'+String(p.mi).padStart(2,'0');
+}
+function tm24Label(s){
+  const m=String(s||'').match(/^(\d{1,2}):(\d{2})/);if(!m)return '';
+  const H=+m[1],mi=m[2],per=H<12?'ព្រឹក':H<18?'រសៀល':'ល្ងាច',hh=H===0?12:(H>12?H-12:H);
+  return toKh(hh)+':'+toKh(mi)+' '+per;
+}
 function tmHtml(f,val){
-  const p=tmParse(val),h=p&&p.h>=1&&p.h<=12?p.h:0,mi=p?p.mi:0;
-  const ms=[];for(let i=0;i<60;i+=5)ms.push(i);if(p&&ms.indexOf(mi)<0&&mi<60){ms.push(mi);ms.sort((a,b)=>a-b)}
-  const pad=n=>toKh(String(n).padStart(2,'0'));
-  return `<div class="tmr" id="tm_${f}"><input type="hidden" data-f="${f}" value="${esc(val)}">
-   <select onchange="tmChg('${f}')"><option value="">ម៉ោង</option>${Array.from({length:12},(_,i)=>`<option value="${i+1}" ${h===i+1?'selected':''}>${toKh(i+1)}</option>`).join('')}</select>
-   <select onchange="tmChg('${f}')">${ms.map(n=>`<option value="${n}" ${mi===n?'selected':''}>${pad(n)} នាទី</option>`).join('')}</select>
-   <select onchange="tmChg('${f}')"><option value="">ពេល</option>${TM_P.map(x=>`<option ${p&&p.p===x?'selected':''}>${x}</option>`).join('')}</select></div>`;
+  return `<div class="tmr" id="tm_${f}"><input type="hidden" data-f="${f}" value="${esc(val)}"><input type="time" class="fc" value="${tmTo24(val)}" onchange="tmChg('${f}')"><button type="button" class="ib d" title="លុប" onclick="tmClr('${f}')">${IC.trash}</button></div>`;
 }
-function tmChg(f){
-  const box=$('tm_'+f);if(!box)return;const s=box.querySelectorAll('select'),hid=box.querySelector('input[data-f]');
-  if(!s[0].value){hid.value='';s[2].value='';csSync(s[2]);return}
-  const h=+s[0].value;
-  if(!s[2].value){s[2].value=(h>=6&&h<=11)?'ព្រឹក':'រសៀល';csSync(s[2])}
-  hid.value=toKh(h)+':'+toKh(String(s[1].value).padStart(2,'0'))+' '+s[2].value;
-}
+function tmChg(f){const b=$('tm_'+f);if(!b)return;b.querySelector('input[data-f]').value=tm24Label(b.querySelector('input[type=time]').value)}
+function tmClr(f){const b=$('tm_'+f);if(!b)return;b.querySelector('input[data-f]').value='';b.querySelector('input[type=time]').value=''}
 function fieldHtml(sp,v){
   const [f,l,t]=sp,val=v[f]??'';let inner='',cls='';
   if(t==='d'||t==='dh'){cls=t==='d'?'full':'';inner=`<button type="button" class="fc dbtn ${val?'has':''}" onclick="pickFD('${f}','${esc(l)}')">${IC.cal}<span id="fd_${f}">${esc(dLabel(val))}</span></button>`}
@@ -1331,8 +1330,8 @@ function saveForm(){
 
 /* ===== report builders ===== */
 const yrTxt=()=>toKh(CUR.year);
-const fl=(v,w)=>`<span class="fl" style="min-width:${w||6}em">${v?esc(v):'&nbsp;'}</span>`;
-const flw=v=>`<span class="fl w">${v?esc(v):'&nbsp;'}</span>`;
+const fl=(v,w)=>`<span class="fl${v?' has':''}" style="min-width:${v?0:(w||6)}em">${v?esc(v):'&nbsp;'}</span>`;
+const flw=v=>`<span class="fl w${v?' has':''}">${v?esc(v):'&nbsp;'}</span>`;
 const rl=(t,n)=>`<div class="rl" style="min-height:${n*2.1}em">${esc(t)}</div>`;
 const rb=n=>Array.from({length:n},()=>'<div class="rb"></div>').join('');
 const R=(t,n)=>String(t||'').trim()?rl(t,n):rb(n);
