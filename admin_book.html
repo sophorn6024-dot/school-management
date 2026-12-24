@@ -73,6 +73,7 @@ textarea.fc{height:auto;min-height:62px;padding:10px 12px;line-height:1.7;resize
 .fg .dbtn{display:inline-flex;align-items:center;gap:10px;width:50%;min-width:200px;cursor:pointer;text-align:left;color:var(--muted)}
 .fg .dbtn.has{color:var(--text)}
 .fg .csb{width:100%;height:40px;border-radius:12px;font-size:13.5px}
+.fg .tmr{display:flex;gap:8px}.fg .tmr .csb{width:auto;flex:1 1 0;min-width:0}
 .facts{display:flex;justify-content:flex-end;gap:12px;margin-top:22px}
 .facts .b1,.facts .b2{height:40px;padding:0 16px}
 .itm{border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px;background:color-mix(in srgb,var(--in) 70%,transparent)}
@@ -147,6 +148,7 @@ table.dt td.c{text-align:center}
 .pg4 button:active{transform:scale(.95)}
 .pg4 button b{font-size:13.5px}.pg4 button small{font-size:12px;color:var(--muted)}
 .pg4 button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pg4.p5{grid-template-columns:repeat(5,1fr);gap:6px}.pg4.p5 button{padding:8px 0}.pg4.p5 button b{font-size:13px}.pg4.p5 button small{font-size:11px}
 .pg4 button.on{background:#2563eb;color:#fff}.pg4 button.on small{color:rgba(255,255,255,.85)}
 .psrow{display:flex;align-items:center;gap:10px}
 .psrow>label{width:64px;font-size:14px;font-weight:800;color:var(--text);flex:none;margin:0}
@@ -353,6 +355,7 @@ select{font-family:'Battambang',sans-serif!important}
   <div class="pvbar" id="pvbar">
     <button class="btn" onclick="closePv()"><svg class="i" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>ត្រឡប់</button>
     <span class="grp" id="gBlank"><span class="lb">សន្លឹកទទេ</span><select class="fc" id="pvBlank" onchange="GL.blank=+this.value;saveG();renderPv()"></select></span>
+    <span class="grp" id="gFollow"><span class="lb">ការងារបន្ត</span><select class="fc" id="pvFollow" onchange="GL.follow=+this.value;saveG();renderPv()"></select></span>
     <span class="grp" id="gStu"><span class="lb">សិស្ស</span><select class="fc" id="pvStu" onchange="PV.stu=this.value;renderPv()"></select></span>
     <span class="grp" id="gMonth"><span class="lb">ខែ</span><select class="fc" id="pvMonth" onchange="PV.month=+this.value;renderPv()"></select></span>
     <span class="grp" id="gTpl"><span class="lb">ទម្រង់</span><select class="fc" id="pvTpl" onchange="PV.tpl=+this.value;renderPv()"></select></span>
@@ -1121,13 +1124,13 @@ function ask(q,okLbl){
     $('askN').onclick=()=>{closeMd();res(false)};$('askY').onclick=()=>{closeMd();res(true)};
   });
 }
-const PAPERS={A4:[210,297],F4:[216,330]};
+const PAPERS={A4:[210,297],A5:[148,210],F4:[216,330]};
 function pgDim(p){p=p||GL.page;const d=PAPERS[p.paper]||PAPERS.A4;return p.or==='L'?[d[1],d[0]]:[d[0],d[1]]}
 function pgVars(){const p=GL.page,d=pgDim(p);return `--mt:${p.mt}mm;--mb:${p.mb}mm;--ms:${p.ms}mm;--fz:${(p.fz/100).toFixed(3)};--pw:${d[0]}mm;--ph:${d[1]}mm;--lh:${p.lh?(p.lh/100).toFixed(2):'1.75'}`}
 function sheet(inner,cls,th){return `<div class="sheet ${cls||''}" ${th?`data-th="${th}"`:''} style="${pgVars()}"><div class="inner">${inner}</div></div>`}
 
 /* ===== state ===== */
-let CUR={year:'',cls:''},D=null,GL={page:{...PAGE0},pDate:'',blank:10},CLASSES=[],USERS=[],STUDENTS=[],TAB=0,TPL={tech:1,sup:1},FS=null,PV={k:'',tpl:1,stu:'all',month:calToday.m};
+let CUR={year:'',cls:''},D=null,GL={page:{...PAGE0},pDate:'',blank:10,follow:1},CLASSES=[],USERS=[],STUDENTS=[],TAB=0,TPL={tech:1,sup:1},FS=null,PV={k:'',tpl:1,stu:'all',month:calToday.m};
 const MON=GM;
 const TABS=[
  {k:'insp',n:'អនុសាសន៍អធិការកិច្ច',ft:'ការចុះអធិការកិច្ច'},
@@ -1194,7 +1197,7 @@ async function syncDown(){
   }catch(err){const m=String(err.message||err);setDb('err','មិនទាន់ភ្ជាប់ Database');
     if(/function|does not exist|schema cache|relation/i.test(m))toast('⚠️ មិនទាន់ Run SQL (admin_book.sql) — ប្រើទិន្នន័យក្នុងឧបករណ៍នេះ')}
 }
-function loadG(){try{const g=JSON.parse(localStorage.getItem(gkey())||'null');if(g){GL.pDate=g.pDate||'';GL.blank=g.blank===undefined?10:g.blank;GL.page=Object.assign({},PAGE0,g.page||{})}}catch(e){}}
+function loadG(){try{const g=JSON.parse(localStorage.getItem(gkey())||'null');if(g){GL.pDate=g.pDate||'';GL.blank=g.blank===undefined?10:g.blank;GL.follow=g.follow===0?0:1;GL.page=Object.assign({},PAGE0,g.page||{})}}catch(e){}}
 function saveG(){try{localStorage.setItem(gkey(),JSON.stringify(GL))}catch(e){}}
 
 /* ===== helpers ===== */
@@ -1262,12 +1265,31 @@ function editRec(id){const k=TABS[TAB].k,r=(D[k]||[]).find(x=>x.id===id);if(!r)r
 async function delRec(id){if(!(await ask('លុបកំណត់ត្រានេះ ?','លុប')))return;const k=TABS[TAB].k;D[k]=(D[k]||[]).filter(x=>x.id!==id);saveNow();renderEd();toast('បានលុប')}
 function cancelForm(){FS=null;renderEd()}
 const TIMES=(()=>{const o=[];for(let h=5;h<=21;h++)for(const m of [0,30]){if(h===21&&m)continue;const p=h<12?'ព្រឹក':h<18?'រសៀល':'ល្ងាច',hh=h>12?h-12:h;o.push(toKh(hh)+':'+toKh(String(m).padStart(2,'0'))+' '+p)}return o})();
+/* ម៉ោង៖ ជ្រើស ម៉ោង + នាទី + ពេល (ព្រឹក/រសៀល/ល្ងាច) → ផ្ទុកជាអក្សរ «៧:០០ ព្រឹក» ដូចមុន */
+const TM_P=['ព្រឹក','រសៀល','ល្ងាច'];
+function tmParse(v){const m=String(v||'').match(/^\s*([០-៩0-9]+)\s*[:.]\s*([០-៩0-9]+)\s*(ព្រឹក|រសៀល|ល្ងាច)?/);return m?{h:+fromKh(m[1]),mi:+fromKh(m[2]),p:m[3]||''}:null}
+function tmHtml(f,val){
+  const p=tmParse(val),h=p&&p.h>=1&&p.h<=12?p.h:0,mi=p?p.mi:0;
+  const ms=[];for(let i=0;i<60;i+=5)ms.push(i);if(p&&ms.indexOf(mi)<0&&mi<60){ms.push(mi);ms.sort((a,b)=>a-b)}
+  const pad=n=>toKh(String(n).padStart(2,'0'));
+  return `<div class="tmr" id="tm_${f}"><input type="hidden" data-f="${f}" value="${esc(val)}">
+   <select onchange="tmChg('${f}')"><option value="">ម៉ោង</option>${Array.from({length:12},(_,i)=>`<option value="${i+1}" ${h===i+1?'selected':''}>${toKh(i+1)}</option>`).join('')}</select>
+   <select onchange="tmChg('${f}')">${ms.map(n=>`<option value="${n}" ${mi===n?'selected':''}>${pad(n)} នាទី</option>`).join('')}</select>
+   <select onchange="tmChg('${f}')"><option value="">ពេល</option>${TM_P.map(x=>`<option ${p&&p.p===x?'selected':''}>${x}</option>`).join('')}</select></div>`;
+}
+function tmChg(f){
+  const box=$('tm_'+f);if(!box)return;const s=box.querySelectorAll('select'),hid=box.querySelector('input[data-f]');
+  if(!s[0].value){hid.value='';s[2].value='';csSync(s[2]);return}
+  const h=+s[0].value;
+  if(!s[2].value){s[2].value=(h>=6&&h<=11)?'ព្រឹក':'រសៀល';csSync(s[2])}
+  hid.value=toKh(h)+':'+toKh(String(s[1].value).padStart(2,'0'))+' '+s[2].value;
+}
 function fieldHtml(sp,v){
   const [f,l,t]=sp,val=v[f]??'';let inner='',cls='';
   if(t==='d'||t==='dh'){cls=t==='d'?'full':'';inner=`<button type="button" class="fc dbtn ${val?'has':''}" onclick="pickFD('${f}','${esc(l)}')">${IC.cal}<span id="fd_${f}">${esc(dLabel(val))}</span></button>`}
   else if(t==='a'){cls='full';inner=`<textarea class="fc" data-f="${f}" rows="2">${esc(val)}</textarea>`}
   else if(t==='n'){inner=`<input class="fc" data-f="${f}" inputmode="numeric" value="${esc(val)}">`}
-  else if(t==='tm'){inner=`<select data-f="${f}"><option value=""></option>${TIMES.map(x=>`<option ${x===val?'selected':''}>${x}</option>`).join('')}</select>`}
+  else if(t==='tm'){inner=tmHtml(f,val)}
   else if(t==='m'){inner=`<select data-f="${f}"><option value="">ជ្រើសខែ</option>${MON.map((n,i)=>`<option value="${i+1}" ${+val===i+1?'selected':''}>${n}</option>`).join('')}</select>`}
   else if(t==='s'){const names=STUDENTS.map(s=>s.name);if(val&&!names.includes(val))names.unshift(val);
     inner=names.length?`<select data-f="${f}"><option value="">ជ្រើសសិស្ស</option>${names.map(n=>`<option ${n===val?'selected':''} value="${esc(n)}">${esc(n)}</option>`).join('')}</select>`:`<input class="fc" data-f="${f}" placeholder="ឈ្មោះសិស្ស" value="${esc(val)}">`}
@@ -1388,7 +1410,7 @@ function repMeet(){
      <div class="bl">II. របៀបវារៈ:</div>${R(r.agenda,2)}
      <div class="bl">III. ខ្លឹមសារអង្គប្រជុំ</div>${body}
      <div class="bl">IV. សេចក្តីសម្រេចរបស់អង្គប្រជុំ</div>${R(r.decision,2)}
-     <div class="bl" style="font-weight:600">ការងារបន្ត និងអ្នកទទួលខុសត្រូវ</div>${R(r.follow,2)}
+     ${GL.follow===0?'':`<div class="bl" style="font-weight:600">ការងារបន្ត និងអ្នកទទួលខុសត្រូវ</div>${R(r.follow,2)}`}
      <div style="margin-top:.8em">អង្គប្រជុំបានបញ្ចប់នៅវេលាម៉ោង ${fl(r.end,8)} នាថ្ងៃខែឆ្នាំដដែល ។</div>
      <div style="text-align:center;margin-top:.3em">${lunarFill(r.date)}</div>
      <div class="sig" style="margin-top:.4em"><div class="sg" style="flex:1"><div class="tt">ប្រធានអង្គប្រជុំ</div><div style="height:3.4em"></div><div style="font-weight:700">${r.chair?esc(r.chair):DOTS}</div></div><div class="sg" style="flex:1"><div class="tt">លេខាកត់ត្រា</div><div style="height:3.4em"></div><div style="font-weight:700">${r.sec?esc(r.sec):DOTS}</div></div></div>`;
@@ -1452,7 +1474,7 @@ function repInv(){
 }
 const REPS={insp:repInsp,tech:repTech,meet:repMeet,sup:repSup,par:repPar,plan:repPlan,inv:repInv};
 const PVTPL={tech:['១ · កំណត់ហេតុប្រជុំ'],sup:['១ · ប្រគល់ និងទទួលសម្ភារៈ (៧ ជួរឈរ)','២ · ទទួលសម្ភារៈ (៦ ជួរឈរ)'],plan:['១ · ជួរឈរ ៤ សប្តាហ៍','២ · ជួរដេក ៤ សប្តាហ៍ (B12)']};
-const PVUI={insp:['gBlank'],tech:['gTpl','gSign'],meet:[],sup:['gTpl','gSign1'],par:['gStu','gSign'],plan:['gMonth','gTpl','gSign'],inv:['gSign']};
+const PVUI={insp:['gBlank'],tech:['gTpl','gSign'],meet:['gFollow'],sup:['gTpl','gSign1'],par:['gStu','gSign'],plan:['gMonth','gTpl','gSign'],inv:['gSign']};
 
 /* ===== preview ===== */
 function setSel(id,opts,val){
@@ -1462,10 +1484,11 @@ function setSel(id,opts,val){
 function openPv(k){
   saveNow();PV.k=k;PV.tpl=1;PV.stu='all';PV.month=calToday.m;
   const ui=PVUI[k]||[];
-  ['gBlank','gStu','gMonth','gTpl','gSign'].forEach(g=>{$(g).style.display=(ui.includes(g)||(g==='gSign'&&ui.includes('gSign1')))?'':'none'});
+  ['gBlank','gFollow','gStu','gMonth','gTpl','gSign'].forEach(g=>{$(g).style.display=(ui.includes(g)||(g==='gSign'&&ui.includes('gSign1')))?'':'none'});
   const two=!ui.includes('gSign1');$('lbT').style.display=two?'':'none';$('lbD').style.display=two?'':'none';$('pvPd').style.display=two?'':'none';
   if(ui.includes('gSign1'))$('lbT').style.display='none';
   setSel('pvBlank',[0,1,2,3,4,5,6,8,10].map(n=>[n,String(n)]),GL.blank);
+  setSel('pvFollow',[[1,'ដាក់'],[0,'មិនដាក់']],GL.follow);
   setSel('pvStu',[['all','សិស្សទាំងអស់ ('+toKh(STUDENTS.length)+')'],...STUDENTS.map(s=>[s.name,s.name])],'all');
   setSel('pvMonth',MON.map((n,i)=>[i+1,n]),PV.month);
   if(PVTPL[k])setSel('pvTpl',PVTPL[k].map((n,i)=>[i+1,n]),1);
@@ -1528,7 +1551,7 @@ function openSet(){
   const I={doc:'<svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>',lay:'<svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>',port:'<svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>',land:'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M15 6v4h4"/></svg>',rs:'<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></svg>'};
   $('md').innerHTML=`<header><h4>ការរៀបចំទំព័រ</h4><button class="psr" onclick="resetSet()">${I.rs}<span>ដើមវិញ</span></button><button class="x" onclick="closeMd()">✕</button></header><div class="bd2 set">
    <div class="pst">${I.doc}<span>ក្រដាស</span><i></i></div>
-   <div class="pg4"><button type="button" data-k="paper" data-v="A4" onclick="psSet('paper','A4')"><b>A4</b><small>210×297</small></button><button type="button" data-k="paper" data-v="F4" onclick="psSet('paper','F4')"><b>F4</b><small>216×330</small></button><button type="button" data-k="or" data-v="P" onclick="psSet('or','P')">${I.port}<b>បញ្ឈរ</b></button><button type="button" data-k="or" data-v="L" onclick="psSet('or','L')">${I.land}<b>ផ្តេក</b></button></div>
+   <div class="pg4 p5"><button type="button" data-k="paper" data-v="A4" onclick="psSet('paper','A4')"><b>A4</b><small>210×297</small></button><button type="button" data-k="paper" data-v="A5" onclick="psSet('paper','A5')"><b>A5</b><small>148×210</small></button><button type="button" data-k="paper" data-v="F4" onclick="psSet('paper','F4')"><b>F4</b><small>216×330</small></button><button type="button" data-k="or" data-v="P" onclick="psSet('or','P')">${I.port}<b>បញ្ឈរ</b></button><button type="button" data-k="or" data-v="L" onclick="psSet('or','L')">${I.land}<b>ផ្តេក</b></button></div>
    <div class="pg4"><button type="button" data-m="2" onclick="psMar(2)"><b>តូច</b><small>2</small></button><button type="button" data-m="5" onclick="psMar(5)"><b>មធ្យម</b><small>5</small></button><button type="button" data-m="10" onclick="psMar(10)"><b>ធំ</b><small>10</small></button><button type="button" data-m="15" onclick="psMar(15)"><b>ធំបំផុត</b><small>15</small></button></div>
    <div class="psrow"><label>គែម</label><div class="stp"><button type="button" onclick="psMarStep(-1)">−</button><div class="val"><b id="psMv"></b><span>mm</span></div><button type="button" onclick="psMarStep(1)">+</button></div><div class="note" id="psArea"></div></div>
    <div class="pst">${I.lay}<span>អក្សរ និងក្រឡា</span><i></i></div>
