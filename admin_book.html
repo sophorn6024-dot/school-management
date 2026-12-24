@@ -81,7 +81,24 @@ textarea.fc{height:auto;min-height:62px;padding:10px 12px;line-height:1.7;resize
 .tmf .tp{font-style:normal;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--acs);color:var(--ac)}
 .tmf .tp.p1{background:#fef3c7;color:#b45309}.tmf .tp.p2{background:#ede9fe;color:#6d28d9}
 [data-theme=dark] .tmf .tp.p1{background:#4a3410;color:#fbbf24}[data-theme=dark] .tmf .tp.p2{background:#2e2350;color:#c4b5fd}
-.tmf input[type=time]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px;z-index:1}
+.tpov{position:fixed;inset:0;z-index:4500;background:rgba(10,18,32,.55);display:none;align-items:center;justify-content:center;padding:12px}
+.tpov.show{display:flex}
+.tpd{display:flex;width:min(100%,600px);background:var(--card);color:var(--text);border-radius:28px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.45);animation:pop .2s ease-out}
+.tpl{background:#0b57d0;color:#fff;width:38%;min-width:190px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px 8px}
+.tpt{display:flex;align-items:center;font-family:'Battambang',sans-serif}.tpt i{font-style:normal;font-size:38px;font-weight:300;line-height:1;opacity:.85;margin:0 2px}
+.tpt button{border:0;background:transparent;color:#fff;font:300 42px/1 'Battambang',sans-serif;opacity:.6;cursor:pointer;padding:4px 6px;border-radius:12px}.tpt button.on{opacity:1;background:rgba(255,255,255,.16)}
+.tpp{display:flex;flex-direction:column;gap:4px;align-items:center}
+.tpp button{border:0;background:transparent;color:#fff;opacity:.65;font:700 17px 'Battambang',sans-serif;padding:6px 18px;border-radius:12px;cursor:pointer}.tpp button.on{opacity:1;background:rgba(255,255,255,.2)}
+.tpr{flex:1;display:flex;flex-direction:column;align-items:center;padding:16px 14px 10px;min-width:0}
+#tpDial{width:min(100%,268px);aspect-ratio:1;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none}
+#tpDial .dbg{fill:#eee}[data-theme=dark] #tpDial .dbg{fill:#233350}
+#tpDial .dh{stroke:#0b57d0;stroke-width:2.4}#tpDial .dc{fill:#0b57d0}#tpDial .dk{fill:#0b57d0}
+#tpDial .dn{font:500 19px 'Battambang',sans-serif;fill:var(--text);pointer-events:none}#tpDial .dn.sel{fill:#fff}
+.tpb{display:flex;align-items:center;gap:6px;width:100%;margin-top:10px}.tpb .sp{flex:1}
+.tpb button{border:0;background:transparent;color:#0b57d0;font:700 15px 'Battambang',sans-serif;padding:10px 12px;border-radius:12px;cursor:pointer}.tpb button:active{background:var(--acs)}
+.tpb .tpc{color:var(--muted)}
+@media(max-width:560px) and (orientation:portrait){.tpd{flex-direction:column;width:min(100%,360px)}.tpl{width:auto;flex-direction:row;justify-content:space-between;padding:14px 18px}.tpt button{font-size:38px}.tpp{flex-direction:column}}
+@media(max-height:520px){.tpd{border-radius:20px}#tpDial{width:min(100%,210px)}.tpt button{font-size:34px}.tpr{padding:8px 12px 4px}.tpl{gap:8px}}
 .tmf .tx{display:none;position:relative;z-index:2;width:30px;height:30px;border:0;border-radius:50%;background:var(--chip);color:var(--muted);font-size:13px;cursor:pointer}
 .tmf.has .tx{display:block}.tmf .tx:hover{background:var(--bads);color:var(--bad)}
 .facts{display:flex;justify-content:flex-end;gap:12px;margin-top:22px}
@@ -1293,11 +1310,66 @@ const IC_CLK='<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/>
 function tmLbl(s){const m=String(s||'').match(/^(.*?)\s+(ព្រឹក|រសៀល|ល្ងាច)\s*$/);return m?`<b>${esc(m[1])}</b><em class="tp p${TM_P.indexOf(m[2])}">${m[2]}</em>`:(s?`<b>${esc(s)}</b>`:'<span class="ph">ជ្រើសម៉ោង</span>')}
 const TM_P=['ព្រឹក','រសៀល','ល្ងាច'];
 function tmHtml(f,val){
-  return `<div class="tmf ${val?'has':''}" id="tm_${f}"><input type="hidden" data-f="${f}" value="${esc(val)}"><span class="ci">${IC_CLK}</span><span class="tv">${tmLbl(val)}</span><input type="time" value="${tmTo24(val)}" onclick="try{this.showPicker&&this.showPicker()}catch(e){}" onchange="tmChg('${f}')"><button type="button" class="tx" title="លុប" onclick="tmClr('${f}')">✕</button></div>`;
+  return `<div class="tmf ${val?'has':''}" id="tm_${f}" onclick="tpOpen('${f}')"><input type="hidden" data-f="${f}" value="${esc(val)}"><span class="ci">${IC_CLK}</span><span class="tv">${tmLbl(val)}</span><button type="button" class="tx" title="លុប" onclick="event.stopPropagation();tmClr('${f}')">✕</button></div>`;
 }
 function tmSet(f,v){const b=$('tm_'+f);if(!b)return;b.querySelector('input[data-f]').value=v;b.querySelector('.tv').innerHTML=tmLbl(v);b.classList.toggle('has',!!v)}
-function tmChg(f){const b=$('tm_'+f);if(!b)return;tmSet(f,tm24Label(b.querySelector('input[type=time]').value))}
-function tmClr(f){const b=$('tm_'+f);if(!b)return;b.querySelector('input[type=time]').value='';tmSet(f,'')}
+function tmClr(f){tmSet(f,'')}
+
+/* ===== កញ្ចក់ម៉ោង (រចនាដូចនាឡិកា Android) ===== */
+let TP=null;
+const tp2=n=>toKh(String(n).padStart(2,'0'));
+function tpBuild(){
+  if($('tpOv'))return;
+  const d=document.createElement('div');d.id='tpOv';d.className='tpov';
+  d.innerHTML=`<div class="tpd" onclick="event.stopPropagation()">
+   <div class="tpl"><div class="tpt"><button type="button" id="tpH" onclick="tpMode('h')"></button><i>:</i><button type="button" id="tpM" onclick="tpMode('m')"></button></div>
+    <div class="tpp"><button type="button" id="tpAm" onclick="tpPm(0)">ព្រឹក</button><button type="button" id="tpPm" onclick="tpPm(1)"></button></div></div>
+   <div class="tpr"><svg id="tpDial" viewBox="0 0 260 260"></svg>
+    <div class="tpb"><button type="button" class="tpc" onclick="tpClear()">ជម្រះ</button><span class="sp"></span><button type="button" onclick="tpClose()">បោះបង់</button><button type="button" onclick="tpOk()">កំណត់</button></div></div></div>`;
+  d.addEventListener('click',tpClose);document.body.appendChild(d);
+  const sv=d.querySelector('#tpDial');let dn=false;
+  sv.addEventListener('pointerdown',e=>{dn=true;try{sv.setPointerCapture(e.pointerId)}catch(x){}tpPtr(e)});
+  sv.addEventListener('pointermove',e=>{if(dn)tpPtr(e)});
+  sv.addEventListener('pointerup',e=>{if(!dn)return;dn=false;if(TP.mode==='h'){TP.mode='m';tpRender()}});
+}
+function tpOpen(f){
+  const hid=document.querySelector('#tm_'+f+' input[data-f]');if(!hid)return;
+  let t=tmTo24(hid.value);
+  if(!t){const n=new Date();t=String(n.getHours()).padStart(2,'0')+':'+String(Math.round(n.getMinutes()/5)*5%60).padStart(2,'0')}
+  const [H,M]=t.split(':').map(Number);
+  TP={f,h:H%12||12,m:M,pm:H>=12,mode:'h'};
+  tpBuild();$('tpOv').classList.add('show');tpRender();
+}
+function tpClose(){const o=$('tpOv');if(o)o.classList.remove('show');TP=null}
+function tpMode(m){TP.mode=m;tpRender()}
+function tpPm(v){TP.pm=!!v;tpRender()}
+function tpPtr(e){
+  const r=$('tpDial').getBoundingClientRect(),x=e.clientX-(r.left+r.width/2),y=e.clientY-(r.top+r.height/2);
+  let a=Math.atan2(x,-y)*180/Math.PI;if(a<0)a+=360;
+  if(TP.mode==='h')TP.h=Math.round(a/30)%12||12;else TP.m=Math.round(a/6)%60;
+  tpRender();
+}
+function tpRender(){
+  const T=TP,H=T.mode==='h';
+  $('tpH').textContent=toKh(T.h);$('tpM').textContent=tp2(T.m);
+  $('tpH').className=H?'on':'';$('tpM').className=H?'':'on';
+  $('tpPm').textContent=(T.h>=6&&T.h<=11)?'ល្ងាច':'រសៀល';
+  $('tpAm').className=T.pm?'':'on';$('tpPm').className=T.pm?'on':'';
+  const c=130,R=102,val=H?T.h:T.m,ang=(H?val*30:val*6)*Math.PI/180,kx=c+R*Math.sin(ang),ky=c-R*Math.cos(ang);
+  const five=H||T.m%5===0;let s='<circle cx="130" cy="130" r="128" class="dbg"/>';
+  s+=`<line x1="130" y1="130" x2="${kx.toFixed(1)}" y2="${ky.toFixed(1)}" class="dh"/><circle cx="130" cy="130" r="4.5" class="dc"/><circle cx="${kx.toFixed(1)}" cy="${ky.toFixed(1)}" r="22" class="dk"/>`;
+  if(!five)s+=`<circle cx="${kx.toFixed(1)}" cy="${ky.toFixed(1)}" r="3" fill="#fff"/>`;
+  for(let i=1;i<=12;i++){
+    const a=i*30*Math.PI/180,x=c+R*Math.sin(a),y=c-R*Math.cos(a),v=H?i:(i%12)*5,sel=five&&v===val;
+    s+=`<text x="${x.toFixed(1)}" y="${(y+6).toFixed(1)}" text-anchor="middle" class="dn${sel?' sel':''}">${H?toKh(v):tp2(v)}</text>`;
+  }
+  $('tpDial').innerHTML=s;
+}
+function tpOk(){
+  const T=TP;if(!T)return;const H24=T.pm?(T.h===12?12:T.h+12):(T.h===12?0:T.h);
+  tmSet(T.f,tm24Label(String(H24).padStart(2,'0')+':'+String(T.m).padStart(2,'0')));tpClose();
+}
+function tpClear(){const f=TP&&TP.f;tpClose();if(f)tmSet(f,'')}
 function fieldHtml(sp,v){
   const [f,l,t]=sp,val=v[f]??'';let inner='',cls='';
   if(t==='d'||t==='dh'){cls=t==='d'?'full':'';inner=`<button type="button" class="fc dbtn ${val?'has':''}" onclick="pickFD('${f}','${esc(l)}')">${IC.cal}<span id="fd_${f}">${esc(dLabel(val))}</span></button>`}
