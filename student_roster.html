@@ -80,15 +80,15 @@ body{background:var(--bg);color:var(--text);padding:14px 14px 70px;min-height:10
 .doc-main-title{text-align:center;margin:4px 0 12px}
 .doc-main-title h1{font-size:17px;margin-bottom:4px}
 .doc-main-title .sub-meta{font-size:12px;font-weight:700}
-.is-portrait .table-roster{table-layout:fixed;width:100%}
-.is-portrait .table-roster th,.is-portrait .table-roster td{white-space:normal!important;word-break:break-word;overflow-wrap:anywhere;line-height:1.35}
+.table-roster{table-layout:fixed;width:100%}
+.table-roster th,.table-roster td{white-space:normal!important;word-break:break-word;overflow-wrap:anywhere;line-height:1.35}
 .is-portrait.dense .table-roster th,.is-portrait.dense .table-roster td{padding:3px 1.5px}
 .is-portrait.dense .table-roster thead th,.is-portrait.dense .table-roster tbody td{font-size:8.6px}
 .table-roster td.l{text-align:left;padding-left:6px}
 /* ⚙️ ទំហំអក្សរ/កម្ពស់ជួរតាមការកំណត់ក្រដាស (មុននេះ font-size px ថេរក្នុងក្រឡា មិនតាម %) */
-.report-paper .table-roster thead th{font-size:calc(10.5px*var(--ps-fs,1))!important}
-.report-paper .table-roster tbody td{font-size:calc(10.5px*var(--ps-fs,1))!important;padding-top:0!important;padding-bottom:0!important;line-height:1.25!important}
-.report-paper.is-portrait.dense .table-roster thead th,.report-paper.is-portrait.dense .table-roster tbody td{font-size:calc(8.6px*var(--ps-fs,1))!important}
+.report-paper .table-roster thead th{font-size:calc(16px*var(--ps-fs,1))!important}
+.report-paper .table-roster tbody td{font-size:calc(16px*var(--ps-fs,1))!important;padding-top:0!important;padding-bottom:0!important;line-height:1.25!important}
+.report-paper.is-portrait.dense .table-roster thead th,.report-paper.is-portrait.dense .table-roster tbody td{font-size:calc(16px*var(--ps-fs,1))!important}
 .table-roster{width:100%;border-collapse:collapse;text-align:center;margin-bottom:16px;border:1px solid #000;font-size:10.5px}
 .table-roster th,.table-roster td{border:1px solid #000;padding:5px 3px;vertical-align:middle;white-space:nowrap}
 .table-roster thead th{background:#f1f5f9;font-weight:700;font-size:10.5px}
@@ -237,14 +237,14 @@ window.addEventListener('storage',e=>{if(e.key==='krou_theme_manual'&&e.newValue
 @media(min-width:721px){.top-toolbar .tb-group{display:contents}.top-toolbar .tb-sep{display:none}}
 </style>
 <style id="splitStyle">
-.stop-line{margin:2px 0 0;font-size:calc(11.5px*var(--ps-fs,1));font-weight:700;text-align:left;outline:none;padding:2px 0;line-height:1.5}
+.stop-line{margin:2px 0 0;font-size:calc(16px*var(--ps-fs,1));font-weight:700;text-align:left;outline:none;padding:2px 0;line-height:1.5}
 .stop-line:focus{background:rgba(2,132,199,.08);border-radius:4px}
 .att-sheet{position:relative;box-sizing:border-box}
 .att-spacer{display:flex;align-items:flex-end;justify-content:flex-end;box-sizing:border-box;padding-bottom:3mm}
-.att-count,.att-count strong{font-size:calc(14px*var(--ps-fs,1));font-weight:700;white-space:nowrap}
+.att-count,.att-count strong{font-size:calc(16px*var(--ps-fs,1));font-weight:700;white-space:nowrap}
 .att-part2{margin-top:10mm;padding-top:0;border-top:2px dashed #94a3b8;break-before:page;page-break-before:always}
 .pdf-cap .att-part2{margin-top:0;padding-top:0;border-top:0}
-.report-paper.is-split .table-roster thead th,.report-paper.is-split .table-roster tbody td{font-size:calc(13px*var(--ps-fs,1))!important}
+.report-paper.is-split .table-roster thead th,.report-paper.is-split .table-roster tbody td{font-size:calc(16px*var(--ps-fs,1))!important}
 .report-paper.is-split .table-roster thead th{padding-top:0;padding-bottom:0;line-height:1.15}
 .sign-row{break-inside:avoid;page-break-inside:avoid}
 @media print{.att-part2{break-before:page;page-break-before:always;margin:0!important;padding:0!important;border:0!important}}
@@ -1509,8 +1509,9 @@ function applyPsStyles() {
   /* បញ្ឈរ៖ ប្រើទទឹងជួរតាម % ដើម្បីតារាងមិនហួសក្រដាស · ផ្តេក៖ px */
   document.querySelectorAll('.table-roster').forEach(tb => {
     const ths = [...tb.querySelectorAll('thead th')];
-    let tot = 0; ths.forEach(th => { tot += parseFloat(th.dataset.wp) || 60; });
-    ths.forEach(th => { th.style.width = isL ? `${parseFloat(th.dataset.w) || 60}px` : `${((parseFloat(th.dataset.wp) || 60) / tot * 100).toFixed(2)}%`; });
+    const key = isL ? 'w' : 'wp';
+    let tot = 0; ths.forEach(th => { tot += parseFloat(th.dataset[key]) || 60; });
+    ths.forEach(th => { th.style.width = `${((parseFloat(th.dataset[key]) || 60) / tot * 100).toFixed(2)}%`; });
   });
   document.querySelectorAll('.table-roster thead tr').forEach(r => { r.style.height = ''; });
   document.querySelectorAll('.table-roster tbody tr').forEach(r => { r.style.height = `${PS.rowH}mm`; });
