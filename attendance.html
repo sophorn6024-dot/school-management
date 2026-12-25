@@ -3991,11 +3991,7 @@ exports.default = {
                 <div class="f-moul" style="font-size:14.5px; margin-bottom:2px;">បញ្ជីវត្តមានប្រចាំខែ ${mName} ឆ្នាំ ${toKhmerNum(currentYear)}</div>
                 <div style="font-size:12px; font-weight:bold;">ឆ្នាំសិក្សា ២០២៦-២០២៧</div>
               </div>
-              ${`<div class="att-cnt-top" style="text-align:right; font-size:11.5px; font-weight:700; line-height:1.6; white-space:nowrap;">
-                <div>សិស្សសរុប&nbsp;<strong>${totalStudents} នាក់</strong></div>
-                <div>ស្រី&nbsp;<strong>${femaleCount} នាក់</strong></div>
-                <div>ប្រុស&nbsp;<strong>${totalStudents - femaleCount} នាក់</strong></div>
-              </div>`}
+              <div></div>
             </div>
           </div>`;
 
@@ -4076,7 +4072,8 @@ exports.default = {
             <div class="rpt-sign" style="display:flex; justify-content:flex-end; align-items:flex-start; margin-top:20px; padding:0 20px;">${teacherDiv}</div>
           </div>`;
         } else {
-          html = topHtml + mkTable(1, daysCount, true, true, '') + summaryHtml + `
+          var cntRow = `<div class="att-count-row" style="text-align:right; margin:2px 0 4px; font-size:12px; white-space:nowrap;">សិស្សសរុប &nbsp;<strong>${totalStudents} នាក់</strong> / ស្រី &nbsp;<strong>${femaleCount} នាក់</strong> / ប្រុស &nbsp;<strong>${totalStudents - femaleCount} នាក់</strong></div>`;
+          html = topHtml + cntRow + mkTable(1, daysCount, true, true, '') + summaryHtml + `
           <div class="rpt-sign" style="display:flex; justify-content:space-between; align-items:flex-start; margin-top:20px; padding:0 20px;">
             ${principalDiv}
             ${teacherDiv}
