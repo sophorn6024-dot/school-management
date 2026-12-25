@@ -236,6 +236,16 @@ window.addEventListener('storage',e=>{if(e.key==='krou_theme_manual'&&e.newValue
 .top-toolbar .tb-sep{background:var(--tb-line)}
 @media(min-width:721px){.top-toolbar .tb-group{display:contents}.top-toolbar .tb-sep{display:none}}
 </style>
+<style id="splitStyle">
+.stop-line{margin:2px 0 0;font-size:calc(11.5px*var(--ps-fs,1));font-weight:700;text-align:left;outline:none;padding:2px 0;line-height:1.5}
+.stop-line:focus{background:rgba(2,132,199,.08);border-radius:4px}
+.att-part2{margin-top:10mm;padding-top:8mm;border-top:2px dashed #94a3b8;break-before:page;page-break-before:always}
+.pdf-cap .att-part2{margin-top:0;padding-top:0;border-top:0}
+.split-cap{text-align:center;font-size:13px;margin:0 0 8px}
+.report-paper.is-split .table-roster thead th,.report-paper.is-split .table-roster tbody td{font-size:calc(12px*var(--ps-fs,1))!important}
+.sign-row{break-inside:avoid;page-break-inside:avoid}
+@media print{.att-part2{break-before:page;page-break-before:always;margin:0!important;padding:0!important;border:0!important}}
+</style>
 </head>
 <body>
 
@@ -310,6 +320,9 @@ window.addEventListener('storage',e=>{if(e.key==='krou_theme_manual'&&e.newValue
     <div class="tb-sep"></div>
 
     <div class="tb-group">
+      <button type="button" class="tb-btn" id="btnSplit" style="--c:#0ea5e9" onclick="toggleSplit()" title="បំបែកតារាងជា ២ សន្លឹក (ជួរខ្លះទៅសន្លឹកទី២)">
+        <span class="ic"><i class="fa-solid fa-scissors"></i></span><span class="lbl">បំបែក ២ ផ្នែក</span>
+      </button>
       <button type="button" class="tb-btn" style="--c:#c084fc" onclick="openPageSetup()" title="កំណត់ទំព័រ">
         <span class="ic"><i class="fa-solid fa-file-lines"></i></span><span class="lbl">កំណត់ទំព័រ</span>
       </button>
@@ -373,6 +386,16 @@ window.addEventListener('storage',e=>{if(e.key==='krou_theme_manual'&&e.newValue
             <tr><td colspan="13" style="padding:30px; color:#64748b;">កំពុងទាញទិន្នន័យ...</td></tr>
           </tbody>
         </table>
+
+        <div class="att-part2" id="splitPart2" style="display:none">
+          <div class="f-moul split-cap" id="splitCap"></div>
+          <table class="table-roster" id="rosterTable2">
+            <thead id="rosterHead2"><tr></tr></thead>
+            <tbody id="rosterTableBody2"></tbody>
+          </table>
+        </div>
+
+        <div class="stop-line" id="stopLine" contenteditable="true" spellcheck="false" title="អាចកែអត្ថបទបាន"></div>
 
         <div class="sign-row">
           <div class="sign-col" style="margin-top:36px;">
@@ -981,6 +1004,8 @@ try { const o = JSON.parse(localStorage.getItem(RV2_KEY) || 'null'); if (o) {
   if (o.pickOrient==='landscape'||o.pickOrient==='portrait') RV2.pickOrient = o.pickOrient;
   if (o.titleOpt===1||o.titleOpt===2) RV2.titleOpt = o.titleOpt;
   if (['ឆមាសទី១','ឆមាសទី២','ទាំងអស់'].includes(o.semester)) RV2.semester = o.semester;
+  if (o.split) RV2.split = 1;
+  if (o.prevOrient==='landscape'||o.prevOrient==='portrait') RV2.prevOrient = o.prevOrient;
 } } catch(e){}
 function saveRV2(){ try{ localStorage.setItem(RV2_KEY, JSON.stringify(RV2)); }catch(e){} }
 function todayISO(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
@@ -1031,7 +1056,7 @@ function activeCols(VS){
 function setLayout(v){
   if (v !== 'pick' && !LAYOUTS[v]) v = 'bio';
   RV2.layout = v;
-  PS.orient = v === 'pick' ? RV2.pickOrient : LAYOUTS[v].orient;
+  PS.orient = RV2.split ? 'portrait' : (v === 'pick' ? RV2.pickOrient : LAYOUTS[v].orient);
   saveRV2(); renderRosterTable(); updatePsPanel();
 }
 function setOrientFromBar(o){
@@ -1091,6 +1116,30 @@ function dropMark(s){
   return '';
 }
 function setSemester(v){ RV2.semester = v; saveRV2(); renderRosterTable(); }
+/* ✂️ បំបែកតារាងជា ២ សន្លឹក៖ ល.រ + ឈ្មោះ នៅទាំង ២ ផ្នែក · ជួរផ្សេងៗចែកជា ២ តាមទទឹង */
+function splitCols(cols){
+  if (!RV2.split) return null;
+  const isLead = c => c.k === 'no' || c.k === 'name';
+  const lead = cols.filter(isLead), rest = cols.filter(c => !isLead(c));
+  if (rest.length < 2) return null;
+  const tot = rest.reduce((t, c) => t + (c.wp || 60), 0);
+  let acc = 0, i = 0;
+  while (i < rest.length - 1 && acc + (rest[i].wp || 60) / 2 < tot / 2) { acc += rest[i].wp || 60; i++; }
+  i = Math.max(1, Math.min(rest.length - 1, i));
+  const g1 = rest.slice(0, i), g2 = rest.slice(i);
+  return [cols.filter(c => isLead(c) || g1.includes(c)), lead.concat(g2)];
+}
+function syncSplitBtn(){
+  const b = document.getElementById('btnSplit'); if (!b) return;
+  b.classList.toggle('solid', !!RV2.split);
+  const l = b.querySelector('.lbl'); if (l) l.textContent = RV2.split ? 'បំបែក ២ ផ្នែក ✓' : 'បំបែក ២ ផ្នែក';
+}
+function toggleSplit(){
+  RV2.split = RV2.split ? 0 : 1;
+  if (RV2.split) { RV2.prevOrient = PS.orient; PS.orient = 'portrait'; }
+  else { PS.orient = RV2.prevOrient || (RV2.layout === 'pick' ? RV2.pickOrient : LAYOUTS[RV2.layout].orient); }
+  saveRV2(); renderRosterTable(); updatePsPanel();
+}
 function renderRosterTable() {
   const VS = visibleStudents();
   const L = RV2.layout, cols = activeCols(VS);
@@ -1128,18 +1177,37 @@ function renderRosterTable() {
       document.getElementById('colChips').dataset.sig = RV2.pickOrder.join(',') + '|' + RV2.pickOn.join(',');
     }
   }
-  /* តារាង */
-  document.getElementById('rosterHead').innerHTML = '<tr>' + cols.map(c => `<th data-w="${c.w}" data-wp="${c.wp}">${c.l}</th>`).join('') + '</tr>';
+  /* តារាង (អាចបំបែកជា ២ សន្លឹក៖ ជួរ ល.រ + ឈ្មោះ ដដែលទាំង ២ ផ្នែក) */
   const tbody = document.getElementById('rosterTableBody');
+  const parts = (cols.length && total) ? splitCols(cols) : null;
+  const headHTML = cs => '<tr>' + cs.map(c => `<th data-w="${c.w}" data-wp="${c.wp}">${c.l}</th>`).join('') + '</tr>';
+  const bodyHTML = cs => VS.map((s, idx) => '<tr>' + cs.map(c => `<td${c.c?` class="${c.c}"`:''}>${c.g(s, idx, L)}</td>`).join('') + '</tr>').join('');
+  document.getElementById('rosterHead').innerHTML = headHTML(parts ? parts[0] : cols);
   if (!cols.length) {
     tbody.innerHTML = `<tr><td style="padding:26px;color:#64748b;">សូមជ្រើសរើសជួរយ៉ាងហោចណាស់មួយ</td></tr>`;
   } else if (!total) {
     tbody.innerHTML = `<tr><td colspan="${cols.length}" style="padding:26px; color:#64748b;">មិនមានទិន្នន័យសិស្សសម្រាប់ថ្នាក់នេះទេ</td></tr>`;
   } else {
-    const LL = L;
-    tbody.innerHTML = VS.map((s, idx) =>
-      '<tr>' + cols.map(c => `<td${c.c?` class="${c.c}"`:''}>${c.g(s, idx, LL)}</td>`).join('') + '</tr>').join('');
+    tbody.innerHTML = bodyHTML(parts ? parts[0] : cols);
   }
+  const p2 = document.getElementById('splitPart2');
+  p2.style.display = parts ? '' : 'none';
+  if (parts) {
+    document.getElementById('splitCap').textContent = title.innerText + ' (ផ្នែកទី២)';
+    document.getElementById('rosterHead2').innerHTML = headHTML(parts[1]);
+    document.getElementById('rosterTableBody2').innerHTML = bodyHTML(parts[1]);
+  } else {
+    document.getElementById('rosterHead2').innerHTML = '<tr></tr>';
+    document.getElementById('rosterTableBody2').innerHTML = '';
+  }
+  document.getElementById('printableReportPaper').classList.toggle('is-split', !!parts);
+  /* បញ្ឈប់បញ្ជី */
+  const sl = document.getElementById('stopLine');
+  if (total) {
+    sl.textContent = `បញ្ឈប់បញ្ជីត្រឹមលេខរៀង ${toKhmerNum(total)} ត្រង់សិស្សឈ្មោះ ${VS[total - 1].name || ''}`;
+    sl.style.display = '';
+  } else { sl.textContent = ''; sl.style.display = 'none'; }
+  syncSplitBtn();
   applyPsStyles();
   fitPaper();
 }
@@ -1387,11 +1455,15 @@ function applyPsStyles() {
   paper.style.fontSize = `${(11 * PS.font) / 100}px`;
   paper.style.setProperty('--ps-fs', PS.font / 100);
   paper.classList.toggle('is-portrait', !isL);
-  paper.classList.toggle('dense', document.querySelectorAll('#rosterTable thead th').length > 8);
+  const isSplitNow = paper.classList.contains('is-split');
+  const maxC = Math.max(...[...document.querySelectorAll('.table-roster')].map(t => t.querySelectorAll('thead th').length));
+  paper.classList.toggle('dense', !isSplitNow && maxC > 8);
   /* បញ្ឈរ៖ ប្រើទទឹងជួរតាម % ដើម្បីតារាងមិនហួសក្រដាស · ផ្តេក៖ px */
-  const ths = [...document.querySelectorAll('#rosterTable thead th')];
-  let tot = 0; ths.forEach(th => { tot += parseFloat(th.dataset.wp) || 60; });
-  ths.forEach(th => { th.style.width = isL ? `${parseFloat(th.dataset.w) || 60}px` : `${((parseFloat(th.dataset.wp) || 60) / tot * 100).toFixed(2)}%`; });
+  document.querySelectorAll('.table-roster').forEach(tb => {
+    const ths = [...tb.querySelectorAll('thead th')];
+    let tot = 0; ths.forEach(th => { tot += parseFloat(th.dataset.wp) || 60; });
+    ths.forEach(th => { th.style.width = isL ? `${parseFloat(th.dataset.w) || 60}px` : `${((parseFloat(th.dataset.wp) || 60) / tot * 100).toFixed(2)}%`; });
+  });
   document.querySelectorAll('.table-roster thead tr').forEach(r => { r.style.height = ''; });
   document.querySelectorAll('.table-roster tbody tr').forEach(r => { r.style.height = `${PS.rowH}mm`; });
   /* ✅ ឱ្យការព្រីនប្រើទំហំ/ទិស/រឹមក្រដាសតាមការកំណត់ (មុននេះ browser ប្រើតម្លៃលំនាំដើម) */
@@ -1439,6 +1511,8 @@ function downloadPDF() {
     html2canvas: { scale: 2.5, useCORS: true },
     jsPDF: { unit: 'mm', format: [Math.min(pDim[0], pDim[1]), Math.max(pDim[0], pDim[1])], orientation: PS.orient }
   };
+  if (element.classList.contains('is-split')) opt.pagebreak = { mode: ['css', 'legacy'], avoid: ['tr'] };
+  element.classList.add('pdf-cap');
   /* ក្រដាសមានរឹម (padding) ស្រាប់ → ដក padding ពេលថត ដើម្បីកុំឱ្យរឹមជាន់គ្នា ២ដង */
   const isL = PS.orient === 'landscape';
   const w = isL ? pDim[1] : pDim[0];
@@ -1447,7 +1521,7 @@ function downloadPDF() {
   element.style.padding = '0';
   element.style.minHeight = '0';
   element.style.width = `${w - PS.margin * 2}mm`;
-  const restore = () => { Object.assign(element.style, old); fitPaper(); };
+  const restore = () => { element.classList.remove('pdf-cap'); Object.assign(element.style, old); fitPaper(); };
   html2pdf().from(element).set(opt).save().then(restore).catch(restore);
 }
 function printReport() { closePageSetup(); window.print(); }
@@ -1574,7 +1648,7 @@ async function loadKit(done){
 window.addEventListener('DOMContentLoaded', async () => {
   const isAuth = await checkAuthentication();
   if (!isAuth) return;
-  PS.orient = RV2.layout === 'pick' ? RV2.pickOrient : LAYOUTS[RV2.layout].orient;
+  PS.orient = RV2.split ? 'portrait' : (RV2.layout === 'pick' ? RV2.pickOrient : LAYOUTS[RV2.layout].orient);
   updateAgeLbl();
   await initAdminClassDropdown();
   await loadRosterData();
