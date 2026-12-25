@@ -239,12 +239,27 @@ window.addEventListener('storage',e=>{if(e.key==='krou_theme_manual'&&e.newValue
 <style id="splitStyle">
 .stop-line{margin:2px 0 0;font-size:calc(11.5px*var(--ps-fs,1));font-weight:700;text-align:left;outline:none;padding:2px 0;line-height:1.5}
 .stop-line:focus{background:rgba(2,132,199,.08);border-radius:4px}
-.att-part2{margin-top:10mm;padding-top:8mm;border-top:2px dashed #94a3b8;break-before:page;page-break-before:always}
+.att-sheet{position:relative;box-sizing:border-box}
+.att-spacer{display:flex;align-items:flex-end;justify-content:flex-end;box-sizing:border-box;padding-bottom:3mm}
+.att-count,.att-count strong{font-size:calc(14px*var(--ps-fs,1));font-weight:700;white-space:nowrap}
+.att-part2{margin-top:10mm;padding-top:0;border-top:2px dashed #94a3b8;break-before:page;page-break-before:always}
 .pdf-cap .att-part2{margin-top:0;padding-top:0;border-top:0}
-.split-cap{text-align:center;font-size:13px;margin:0 0 8px}
-.report-paper.is-split .table-roster thead th,.report-paper.is-split .table-roster tbody td{font-size:calc(12px*var(--ps-fs,1))!important}
+.report-paper.is-split .table-roster thead th,.report-paper.is-split .table-roster tbody td{font-size:calc(13px*var(--ps-fs,1))!important}
+.report-paper.is-split .table-roster thead th{padding-top:0;padding-bottom:0;line-height:1.15}
 .sign-row{break-inside:avoid;page-break-inside:avoid}
 @media print{.att-part2{break-before:page;page-break-before:always;margin:0!important;padding:0!important;border:0!important}}
+/* ===== 🧰 Toolbar៖ ប៊ូតុងហូរបន្តគ្នាមួយស៊េរី ហើយធ្លាក់ជួរតាមទំហំ device ===== */
+.top-toolbar{display:flex!important;flex-wrap:wrap!important;align-items:center;justify-content:flex-start;gap:7px!important}
+.top-toolbar .tb-group{display:contents!important}
+.top-toolbar .tb-sep,.top-toolbar .tb-spacer{display:none!important}
+.top-toolbar .tb-btn .lbl,.top-toolbar .tb-btn .tb-badge{display:inline!important}
+@media(max-width:1100px){
+  .top-toolbar{padding:6px 8px!important;gap:6px!important;border-radius:16px!important}
+  .top-toolbar .tb-btn{height:34px!important;padding:0 10px 0 8px!important;font-size:12px!important;gap:6px!important;border-radius:11px!important}
+  .top-toolbar .tb-btn .ic,.top-toolbar .tb-ico{width:18px!important;height:18px!important;font-size:14px!important}
+  .top-toolbar .tb-select{height:34px!important;font-size:12px!important;border-radius:11px!important;padding:0 8px!important}
+  .top-toolbar .tb-lbl{font-size:11.5px!important}
+}
 </style>
 </head>
 <body>
@@ -360,6 +375,7 @@ window.addEventListener('storage',e=>{if(e.key==='krou_theme_manual'&&e.newValue
   <div class="report-paper-wrap">
     <div id="paperScaler">
       <div class="report-paper" id="printableReportPaper">
+<div class="att-sheet att-s1" id="attS1">
 
         <div class="doc-header-national">
           <h2 class="f-moul">ព្រះរាជាណាចក្រកម្ពុជា</h2>
@@ -387,18 +403,10 @@ window.addEventListener('storage',e=>{if(e.key==='krou_theme_manual'&&e.newValue
           </tbody>
         </table>
 
-        <div class="att-part2" id="splitPart2" style="display:none">
-          <div class="f-moul split-cap" id="splitCap"></div>
-          <table class="table-roster" id="rosterTable2">
-            <thead id="rosterHead2"><tr></tr></thead>
-            <tbody id="rosterTableBody2"></tbody>
-          </table>
-        </div>
-
         <div class="stop-line" id="stopLine" contenteditable="true" spellcheck="false" title="អាចកែអត្ថបទបាន"></div>
 
-        <div class="sign-row">
-          <div class="sign-col" style="margin-top:36px;">
+        <div class="sign-row" id="signRow">
+          <div class="sign-col" id="dirCol" style="margin-top:36px;">
             <div id="lblPrincipalDate" style="font-size:11px;margin-bottom:4px;display:none;line-height:1.5;"></div>
             <div class="f-moul sign-title">បានឃើញនិងឯកភាព</div>
             <div class="f-moul sign-title" id="kitDirTitle" style="margin-top:4px;">នាយកសាលា</div>
@@ -406,7 +414,7 @@ window.addEventListener('storage',e=>{if(e.key==='krou_theme_manual'&&e.newValue
             <div class="sign-name" id="lblPrincipalName"></div>
           </div>
 
-          <div class="sign-col">
+          <div class="sign-col" id="teaCol">
             <input type="text" class="editable-input" id="lblLunarDate" value="ថ្ងៃសុក្រ ៥កើត ខែអស្សុជ ឆ្នាំមមែ អដ្ឋស័ក ពុទ្ធសករាជ ២៥៧០">
             <input type="text" class="editable-input" id="lblSolarDate" value="កំពង់ល្ពៅ ថ្ងៃទី១៦ ខែតុលា ឆ្នាំ២០២៦">
             <div class="f-moul sign-title" style="margin-top:6px;">គ្រូទទួលបន្ទុកថ្នាក់</div>
@@ -414,6 +422,16 @@ window.addEventListener('storage',e=>{if(e.key==='krou_theme_manual'&&e.newValue
             <div class="sign-name" id="lblTeacherName">សេង សុភាន់</div>
           </div>
         </div>
+
+</div>
+<div class="att-sheet att-s2 att-part2" id="splitPart2" style="display:none">
+  <div class="att-spacer" id="attSpacer"><div class="att-count" id="attCount"></div></div>
+  <table class="table-roster" id="rosterTable2">
+    <thead id="rosterHead2"><tr></tr></thead>
+    <tbody id="rosterTableBody2"></tbody>
+  </table>
+  <div class="sign-row" id="signRowB" style="justify-content:flex-end"></div>
+</div>
 
       </div>
     </div>
@@ -1006,6 +1024,7 @@ try { const o = JSON.parse(localStorage.getItem(RV2_KEY) || 'null'); if (o) {
   if (['ឆមាសទី១','ឆមាសទី២','ទាំងអស់'].includes(o.semester)) RV2.semester = o.semester;
   if (o.split) RV2.split = 1;
   if (o.prevOrient==='landscape'||o.prevOrient==='portrait') RV2.prevOrient = o.prevOrient;
+  if (o.prevPaper==='A4'||o.prevPaper==='F4') RV2.prevPaper = o.prevPaper;
 } } catch(e){}
 function saveRV2(){ try{ localStorage.setItem(RV2_KEY, JSON.stringify(RV2)); }catch(e){} }
 function todayISO(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
@@ -1127,7 +1146,34 @@ function splitCols(cols){
   while (i < rest.length - 1 && acc + (rest[i].wp || 60) / 2 < tot / 2) { acc += rest[i].wp || 60; i++; }
   i = Math.max(1, Math.min(rest.length - 1, i));
   const g1 = rest.slice(0, i), g2 = rest.slice(i);
-  return [cols.filter(c => isLead(c) || g1.includes(c)), lead.concat(g2)];
+  return [cols.filter(c => isLead(c) || g1.includes(c)), g2];
+}
+/* ផ្លាស់ទី ហត្ថលេខា + បន្ទាត់បញ្ឈប់បញ្ជី រវាងសន្លឹកទី១ និងទី២ (ដូចស្រង់វត្តមាន៖ សន្លឹក១ = នាយក · សន្លឹក២ = គ្រូ) */
+function placeSplit(on){
+  const g = id => document.getElementById(id);
+  const sr = g('signRow'), tea = g('teaCol'), sb = g('signRowB'), sl = g('stopLine');
+  if (on) { sb.appendChild(tea); sr.style.justifyContent = 'flex-start'; sb.parentNode.insertBefore(sl, sb); }
+  else { sr.appendChild(tea); sr.style.justifyContent = ''; sr.parentNode.insertBefore(sl, sr); }
+}
+/* តម្រឹមជួរ ២ តារាងឱ្យត្រូវគ្នា (ក្បាល + កម្ពស់ជួរ + កន្លែងចាប់ផ្តើមតារាង) ដូចស្រង់វត្តមាន */
+function alignSplit(){
+  const paper = document.getElementById('printableReportPaper');
+  if (!paper || !paper.classList.contains('is-split')) return;
+  const t1 = document.getElementById('rosterTable'), t2 = document.getElementById('rosterTable2');
+  const sp = document.getElementById('attSpacer');
+  t1.querySelectorAll('tbody tr, thead tr').forEach(r => r.style.height = '');
+  t2.querySelectorAll('tbody tr, thead tr').forEach(r => r.style.height = '');
+  t1.querySelectorAll('tbody tr').forEach(r => r.style.height = PS.rowH + 'mm');
+  t2.querySelectorAll('tbody tr').forEach(r => r.style.height = PS.rowH + 'mm');
+  const h1 = t1.querySelector('thead tr'), h2 = t2.querySelector('thead tr');
+  const hh = Math.max(h1.offsetHeight, h2.offsetHeight);
+  h1.style.height = hh + 'px'; h2.style.height = hh + 'px';
+  const r1 = t1.querySelectorAll('tbody tr'), r2 = t2.querySelectorAll('tbody tr');
+  const hs = [];
+  r1.forEach((r, i) => hs.push(Math.max(r.offsetHeight, r2[i] ? r2[i].offsetHeight : 0)));
+  r1.forEach((r, i) => { r.style.height = hs[i] + 'px'; if (r2[i]) r2[i].style.height = hs[i] + 'px'; });
+  sp.style.height = '0px';
+  sp.style.height = t1.offsetTop + 'px';
 }
 function syncSplitBtn(){
   const b = document.getElementById('btnSplit'); if (!b) return;
@@ -1136,8 +1182,8 @@ function syncSplitBtn(){
 }
 function toggleSplit(){
   RV2.split = RV2.split ? 0 : 1;
-  if (RV2.split) { RV2.prevOrient = PS.orient; PS.orient = 'portrait'; }
-  else { PS.orient = RV2.prevOrient || (RV2.layout === 'pick' ? RV2.pickOrient : LAYOUTS[RV2.layout].orient); }
+  if (RV2.split) { RV2.prevOrient = PS.orient; RV2.prevPaper = PS.paper; PS.orient = 'portrait'; PS.paper = 'A4'; savePS(); }
+  else { if (RV2.prevPaper && PAPERS[RV2.prevPaper]) { PS.paper = RV2.prevPaper; savePS(); } PS.orient = RV2.prevOrient || (RV2.layout === 'pick' ? RV2.pickOrient : LAYOUTS[RV2.layout].orient); }
   saveRV2(); renderRosterTable(); updatePsPanel();
 }
 function renderRosterTable() {
@@ -1193,7 +1239,7 @@ function renderRosterTable() {
   const p2 = document.getElementById('splitPart2');
   p2.style.display = parts ? '' : 'none';
   if (parts) {
-    document.getElementById('splitCap').textContent = title.innerText + ' (ផ្នែកទី២)';
+    document.getElementById('attCount').innerHTML = `សិស្សសរុប&nbsp;<strong>${toKhmerNum(total)} នាក់</strong> / ស្រី&nbsp;<strong>${toKhmerNum(female)} នាក់</strong> / ប្រុស&nbsp;<strong>${toKhmerNum(total - female)} នាក់</strong>`;
     document.getElementById('rosterHead2').innerHTML = headHTML(parts[1]);
     document.getElementById('rosterTableBody2').innerHTML = bodyHTML(parts[1]);
   } else {
@@ -1201,6 +1247,7 @@ function renderRosterTable() {
     document.getElementById('rosterTableBody2').innerHTML = '';
   }
   document.getElementById('printableReportPaper').classList.toggle('is-split', !!parts);
+  placeSplit(!!parts);
   /* បញ្ឈប់បញ្ជី */
   const sl = document.getElementById('stopLine');
   if (total) {
@@ -1481,6 +1528,7 @@ function updatePsPanel() {
   document.getElementById('psIn_rowH').value = PS.rowH;
 }
 function fitPaper() {
+  try { alignSplit(); } catch (e) {}
   const paper = document.getElementById('printableReportPaper');
   const sc = document.getElementById('paperScaler');
   if (!paper || !sc) return;
@@ -1521,10 +1569,11 @@ function downloadPDF() {
   element.style.padding = '0';
   element.style.minHeight = '0';
   element.style.width = `${w - PS.margin * 2}mm`;
+  try { alignSplit(); } catch (e) {}
   const restore = () => { element.classList.remove('pdf-cap'); Object.assign(element.style, old); fitPaper(); };
   html2pdf().from(element).set(opt).save().then(restore).catch(restore);
 }
-function printReport() { closePageSetup(); window.print(); }
+function printReport() { closePageSetup(); try { alignSplit(); } catch (e) {} window.print(); }
 
 const USER=CURRENT_USER;
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
