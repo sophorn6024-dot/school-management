@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>តេស្តល្បឿនអំណាន - សាលាបឋមសិក្សាកំពង់ល្ពៅ</title>
 <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Moul&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
 <script id="stRowsJs">
 /* 🔒 អានសិស្សតាមមុខងារ staff_student_list (គ្រូឃើញតែថ្នាក់ខ្លួន · Admin ឃើញទាំងអស់) */
 async function stRows(){
@@ -54,6 +55,7 @@ select.in,input.in{height:42px;border-radius:12px;border:1.5px solid var(--borde
 .pcap{color:var(--muted);font-size:12.5px;margin-top:6px}
 h3.t{font-size:15px;font-weight:800;margin-bottom:8px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
 .fld{display:flex;flex-direction:column;gap:5px;min-width:150px;flex:1}
 .fld>label{color:var(--muted);font-size:12.5px}
 .seg{display:flex;background:var(--elev);border-radius:13px;padding:4px;border:1.5px solid var(--border)}
@@ -145,22 +147,43 @@ textarea.tx{width:100%;min-height:190px;border-radius:14px;border:1.5px solid va
 .verdict.y{color:var(--ok)}.verdict.x{color:var(--danger)}
 .spick .st{cursor:pointer}.spick .st:hover{background:rgba(59,130,246,.12)}
 @media(max-width:560px){.tiles{gap:7px}.tile b{font-size:24px}.hbtns{width:100%}.hbtns .btn{flex:1}.clock{font-size:46px}.rd{font-size:22px}}
-/* ===== Print ===== */
-#paper{display:none}
-@page{size:210mm 297mm;margin:0}
+/* ===== Preview / Print ===== */
+#pv{position:fixed;inset:0;z-index:7000;background:#4b5563;display:none;flex-direction:column}
+#pv.show{display:flex}
+#pv .tb{display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:8px 10px;background:#262a31;color:#fff}
+#pv .tb .btn{height:38px;padding:0 12px;background:#3a3f48;border-color:#4a505b;color:#fff;font-size:13px}
+#pv .tb .btn.pri{background:#2563eb;border-color:#2563eb}
+#pv .tb .lb{color:#e5e7eb;font-weight:800;font-size:13px;white-space:nowrap}
+#pv .tb .lb2{color:#cbd5e1;font-size:13px;white-space:nowrap}
+#pv .tb input[type=date]{height:38px;border-radius:11px;border:1.5px solid #4a505b;background:#1f2329;color:#fff;padding:0 8px;font-size:13px;color-scheme:dark;min-width:0}
+#pv .scr{flex:1;overflow:auto;padding:14px 0 40px;text-align:center}
+#pvScale{display:inline-block;transform-origin:top left;text-align:left}
+#paper{box-shadow:0 6px 28px rgba(0,0,0,.45);background:#fff;display:inline-block}
+.pvmenu{position:absolute;z-index:7100;background:#262a31;color:#fff;border:1.5px solid #4a505b;border-radius:14px;padding:12px;display:none;min-width:240px;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+.pvmenu.show{display:block}
+.pvmenu label{display:block;font-size:12.5px;color:#cbd5e1;margin:8px 0 4px}
+.pvmenu select,.pvmenu input{width:100%;height:38px;border-radius:10px;border:1.5px solid #4a505b;background:#1f2329;color:#fff;padding:0 8px}
+@page{size:A4 portrait;margin:0}
 @media print{
-  body{background:#fff!important;color:#000!important;padding:0!important}
-  body>*:not(#paper){display:none!important}
-  #paper{display:block!important}
+  html,body{background:#fff!important;color:#000!important;padding:0!important;margin:0!important;min-height:0!important}
+  body>*:not(#pv){display:none!important}
+  #pv{position:static!important;display:block!important;background:#fff!important}
+  #pv .tb,#pv .pvmenu{display:none!important}
+  #pv .scr{overflow:visible!important;padding:0!important}
+  #pvScale{transform:none!important;width:auto!important;height:auto!important;display:block!important}
+  #paper{box-shadow:none!important;display:block!important}
 }
-#paper .pg{width:210mm;min-height:297mm;padding:14mm 15mm;background:#fff;color:#000;font-size:12pt;font-family:'Khmer OS Battambang','Battambang',sans-serif}
+#paper .pg{background:#fff;color:#000;font-size:12pt;font-family:'Khmer OS Battambang','Battambang',sans-serif;padding:14mm 15mm;box-sizing:border-box}
+#paper .pg.p{width:210mm;min-height:297mm}
+#paper .pg.l{width:297mm;min-height:210mm}
 #paper .c{text-align:center}
 #paper .m{font-family:'Moul','Khmer OS Muol Light',serif;font-weight:400}
-#paper table{width:100%;border-collapse:collapse;margin-top:6mm}
-#paper th,#paper td{border:1px solid #000;padding:1.2mm 2mm;text-align:center;font-size:12pt}
+#paper table{width:100%;border-collapse:collapse;margin-top:4mm}
+#paper th,#paper td{border:1px solid #000;padding:1.2mm 2mm;text-align:center;font-size:inherit}
 #paper td.l{text-align:left}
 #paper th{background:#eaf1fb}
-#paper .sg{display:flex;justify-content:space-between;margin-top:10mm;text-align:center;break-inside:avoid}
+#paper tr{break-inside:avoid}
+#paper .sg{display:flex;justify-content:space-between;margin-top:8mm;text-align:center;break-inside:avoid;gap:10mm}
 </style>
 </head>
 <body>
@@ -194,13 +217,11 @@ textarea.tx{width:100%;min-height:190px;border-radius:14px;border:1.5px solid va
  </div>
 
  <div class="card">
-  <div class="row">
-   <div class="fld" style="flex:1.2"><label>ដំណាក់</label><div class="seg"><button id="phA" class="on" onclick="setPh('a')">ដើមឆ្នាំ</button><button id="phB" onclick="setPh('b')">ចុងឆ្នាំ</button></div></div>
-   <div class="fld" style="flex:1"><label>ថ្ងៃធ្វើតេស្ត</label><input class="in" id="dtIn" type="date" onchange="onDate()"></div>
-  </div>
-  <div class="row" style="margin-top:12px">
-   <button class="btn pri" style="flex:2;height:50px;font-size:16px" onclick="openPick()"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>ប្រើកម្មវិធីវាស់</button>
-   <button class="btn ok" id="saveBtn" style="flex:1;height:50px;font-size:16px" onclick="save()"><svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2zM17 21v-8H7v8M7 3v5h8"/></svg>រក្សាទុក</button>
+  <div class="ctl">
+   <div class="fld" style="flex:1.3 1 230px"><label>ដំណាក់</label><div class="seg"><button id="phA" class="on" onclick="setPh('a')">ដើមឆ្នាំ</button><button id="phB" onclick="setPh('b')">ចុងឆ្នាំ</button></div></div>
+   <div class="fld" style="flex:1 1 180px"><label>ថ្ងៃធ្វើតេស្ត</label><input class="in" id="dtIn" type="date" onchange="onDate()" style="width:100%"></div>
+   <button class="btn pri" style="flex:1.6 1 220px;height:50px;font-size:16px" onclick="openPick()"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>ប្រើកម្មវិធីវាស់</button>
+   <button class="btn ok" id="saveBtn" style="flex:1 1 150px;height:50px;font-size:16px" onclick="save()"><svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2zM17 21v-8H7v8M7 3v5h8"/></svg>រក្សាទុក</button>
   </div>
  </div>
 
@@ -232,7 +253,25 @@ textarea.tx{width:100%;min-height:190px;border-radius:14px;border:1.5px solid va
  </div>
 </div>
 
-<div id="paper"></div>
+<div id="pv">
+ <div class="tb">
+  <button class="btn" onclick="closePv()"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>ត្រឡប់</button>
+  <span class="lb">ថ្ងៃចុះហត្ថលេខា៖</span>
+  <span class="lb2">អ្នកធ្វើ</span><input type="date" id="pvDt" onchange="PV.dt=this.value;renderPv()">
+  <span class="lb2">នាយក</span><input type="date" id="pvDd" onchange="PV.dd=this.value;renderPv()">
+  <button class="btn" onclick="togglePvMenu(event)"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>កំណត់ទំព័រ</button>
+  <button class="btn" onclick="dlExcel()"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h8"/></svg>ទាញយក Excel</button>
+  <button class="btn" onclick="dlPdf()"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 21h16"/></svg>ទាញយក PDF</button>
+  <button class="btn pri" onclick="window.print()"><svg viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z"/></svg>បោះពុម្ព</button>
+ </div>
+ <div class="pvmenu" id="pvMenu" onclick="event.stopPropagation()">
+  <label>ទិសក្រដាស</label><select id="pvOr" onchange="PV.or=this.value;renderPv()"><option value="p">បញ្ឈរ</option><option value="l">ផ្តេក</option></select>
+  <label>ទំហំអក្សរតារាង (pt)</label><select id="pvFs" onchange="PV.fs=+this.value;renderPv()"><option>10</option><option>11</option><option selected>12</option><option>13</option><option>14</option></select>
+  <label>កម្ពស់ជួរ (mm)</label><select id="pvRh" onchange="PV.rh=+this.value;renderPv()"><option>5</option><option>6</option><option selected>7</option><option>8</option><option>9</option></select>
+ </div>
+ <div class="scr" id="pvScr" onclick="document.getElementById('pvMenu').classList.remove('show')"><div id="pvScale"><div id="paper"></div></div></div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -474,17 +513,45 @@ function saveRes(){const c=calc();recs()[W.sid]={w:c.wpm,read:c.read,err:c.err,s
 function headLines(){const d=PROF||{},school=(d.school_name||'').trim()||'សាលាបឋមសិក្សាកំពង់ល្ពៅ',t=d.head_type||'oc',L=[];
   if(t==='doc'&&d.dept)L.push(d.dept);if(t!=='s'&&d.office)L.push(d.office);if((t==='oc'||t==='doc')&&d.cluster)L.push(d.cluster);L.push(school);return L}
 function dateKh(iso){if(!iso)return '';const p=iso.split('-');if(p.length<3)return '';const M=['មករា','កុម្ភៈ','មីនា','មេសា','ឧសភា','មិថុនា','កក្កដា','សីហា','កញ្ញា','តុលា','វិច្ឆិកា','ធ្នូ'];return 'ថ្ងៃទី'+kn(+p[2])+' ខែ'+M[+p[1]-1]+' ឆ្នាំ'+kn(p[0])}
-function rowsRpt(){const s=stdVal();return students.map((x,i)=>{const w=wpmOf(x.id),p=pass(w);return{i:i+1,name:x.name,sex:x.sex,w:w==null?'':w,res:p===true?'ដល់':p===false?'មិនទាន់ដល់':''}})}
+let PV={or:'p',fs:12,rh:7,dt:'',dd:''},pvFrameSaved=null;
+function rowsRpt(){return students.map((x,i)=>{const w=wpmOf(x.id),p=pass(w),r=recs()[x.id]||{};return{i:i+1,name:x.name,sex:x.sex,w:w==null?'':w,res:p===true?'ដល់':p===false?'មិនទាន់ដល់':'',d:w==null?'':(r.d||(D.date||{})[PH]||document.getElementById('dtIn').value||'')}})}
+function dshort(iso){if(!iso)return '';const p=iso.split('-');return p.length<3?'':kn(+p[2])+'/'+kn(+p[1])+'/'+kn(p[0])}
 function printRpt(){
-  const rows=rowsRpt(),std=stdVal(),dt=dateKh(document.getElementById('dtIn').value);
-  document.getElementById('paper').innerHTML='<div class="pg"><div class="c m" style="font-size:14pt">ព្រះរាជាណាចក្រកម្ពុជា</div><div class="c m" style="font-size:12pt">ជាតិ សាសនា ព្រះមហាក្សត្រ</div><div class="c">─── ❖ ───</div>'
-   +'<div class="m" style="font-size:11pt;line-height:1.9;margin-top:2mm">'+headLines().map(esc).join('<br>')+'<br>ថ្នាក់ទី'+esc(curClass)+'</div>'
-   +'<div class="c m" style="font-size:14pt;margin-top:3mm">តារាងតេស្តល្បឿនអំណាន'+PHN[PH]+'</div><div class="c">ឆ្នាំសិក្សា '+kn(schoolYear())+(std!=null?' · ស្តង់ដារ ≥ '+kn(std)+' ពាក្យ/នាទី':'')+'</div>'
-   +'<table><thead><tr><th style="width:9%">ល.រ</th><th>ឈ្មោះ</th><th style="width:10%">ភេទ</th><th style="width:18%">ពាក្យ/នាទី</th><th style="width:20%">តាមស្តង់ដារ</th></tr></thead><tbody>'
-   +rows.map(r=>'<tr><td>'+kn(r.i)+'</td><td class="l">'+esc(r.name)+'</td><td>'+esc(r.sex)+'</td><td>'+(r.w===''?'':kn(r.w))+'</td><td>'+r.res+'</td></tr>').join('')+'</tbody></table>'
-   +'<div style="margin-top:4mm">សិស្សសរុប '+kn(rows.length)+' នាក់ · បានតេស្ត '+kn(rows.filter(r=>r.w!=='').length)+' នាក់'+(std!=null?' · ដល់ស្តង់ដារ '+kn(rows.filter(r=>r.res==='ដល់').length)+' នាក់':'')+'</div>'
-   +'<div class="sg"><div><br><span class="m" style="font-size:11pt">បានឃើញ និងឯកភាព</span><br>នាយកសាលា</div><div>'+esc(dt)+'<br><span class="m" style="font-size:11pt">គ្រូបន្ទុកថ្នាក់</span></div></div></div>';
-  setTimeout(()=>window.print(),150);
+  PV.dt=PV.dt||document.getElementById('dtIn').value||new Date().toISOString().slice(0,10);
+  document.getElementById('pvDt').value=PV.dt;document.getElementById('pvDd').value=PV.dd||'';
+  document.getElementById('pv').classList.add('show');
+  /* បើកជំនួសផ្ទាំង index (ក្នុង iframe) · ត្រឡប់មកវិញពេលបិទ */
+  try{const fe=window.frameElement;if(fe&&!pvFrameSaved){pvFrameSaved=fe.getAttribute('style')||'';fe.style.cssText+=';position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;z-index:2147483000!important;border:0!important;margin:0!important;border-radius:0!important;background:#4b5563'}}catch(e){}
+  renderPv();
+}
+function closePv(){document.getElementById('pv').classList.remove('show');document.getElementById('pvMenu').classList.remove('show');
+  try{const fe=window.frameElement;if(fe&&pvFrameSaved!==null){fe.setAttribute('style',pvFrameSaved);pvFrameSaved=null}}catch(e){}}
+function togglePvMenu(ev){ev.stopPropagation();const m=document.getElementById('pvMenu'),r=ev.currentTarget.getBoundingClientRect();m.style.left=Math.max(8,Math.min(r.left,innerWidth-260))+'px';m.style.top=(r.bottom+6)+'px';m.classList.toggle('show')}
+function pvFit(){const sc=document.getElementById('pvScale'),pg=document.querySelector('#paper .pg');if(!pg)return;sc.style.transform='none';sc.style.width='';sc.style.height='';
+  const w=pg.offsetWidth,h=pg.offsetHeight,avail=document.getElementById('pvScr').clientWidth-16,k=Math.min(1,avail/w);
+  sc.style.transform='scale('+k+')';sc.style.width=w+'px';sc.style.height=h+'px';sc.style.marginBottom=(h*k-h)+'px';sc.style.marginRight=(w*k-w)+'px'}
+window.addEventListener('resize',()=>{if(document.getElementById('pv').classList.contains('show'))pvFit()});
+function placeDate(iso){return 'កំពង់ល្ពៅ '+(iso?dateKh(iso):'ថ្ងៃទី......... ខែ......... ឆ្នាំ២០.........')}
+function renderPv(){
+  const rows=rowsRpt(),std=stdVal(),o=PV.or;
+  let st='<style id="pgSz">@page{size:A4 '+(o==='l'?'landscape':'portrait')+';margin:0}</style>';
+  const old=document.getElementById('pgSz');if(old)old.remove();document.head.insertAdjacentHTML('beforeend',st);
+  const tested=rows.filter(r=>r.w!=='').length,ok=rows.filter(r=>r.res==='ដល់').length;
+  document.getElementById('paper').innerHTML='<div class="pg '+o+'" style="font-size:'+PV.fs+'pt"><div class="c m" style="font-size:15pt">ព្រះរាជាណាចក្រកម្ពុជា</div><div class="c m" style="font-size:12.5pt">ជាតិ សាសនា ព្រះមហាក្សត្រ</div><div class="c">────── ❖ ──────</div>'
+   +'<div class="m" style="font-size:11.5pt;line-height:1.9;margin-top:1mm">'+headLines().map(esc).join('<br>')+'<br>ថ្នាក់ទី'+esc(curClass)+'</div>'
+   +'<div class="c m" style="font-size:15pt;margin-top:2mm">របាយការណ៍តេស្តល្បឿនអំណាន'+(PH==='a'?'ដើមឆ្នាំ':'ដំណាច់ឆ្នាំ')+'</div><div class="c">ឆ្នាំសិក្សា '+kn(schoolYear())+(std!=null?' · ស្តង់ដារ ≥ '+kn(std)+' ពាក្យ/នាទី':'')+'</div>'
+   +'<table><thead><tr><th style="width:7%">ល.រ</th><th style="width:9%">ថ្នាក់</th><th>ឈ្មោះ</th><th style="width:8%">ភេទ</th><th style="width:13%">ពាក្យ/នាទី</th><th style="width:15%">តាមស្តង់ដារ</th><th style="width:15%">ថ្ងៃធ្វើតេស្ត</th></tr></thead><tbody>'
+   +(rows.length?rows.map(r=>'<tr style="height:'+PV.rh+'mm"><td>'+kn(r.i)+'</td><td>'+esc(curClass)+'</td><td class="l">'+esc(r.name)+'</td><td>'+esc(r.sex)+'</td><td>'+(r.w===''?'':kn(r.w))+'</td><td>'+r.res+'</td><td>'+dshort(r.d)+'</td></tr>').join(''):'<tr><td colspan="7">មិនទាន់មានលទ្ធផលតេស្តអំណានសម្រាប់ឆ្នាំនេះទេ។</td></tr>')+'</tbody></table>'
+   +'<div style="margin-top:3mm">សិស្សសរុប '+kn(rows.length)+' នាក់ · បានតេស្ត '+kn(tested)+' នាក់'+(std!=null?' · ដល់ស្តង់ដារ '+kn(ok)+' នាក់':'')+'</div>'
+   +'<div class="sg"><div style="flex:1;text-align:left">'+esc(placeDate(PV.dd))+'<br><span class="m" style="font-size:11pt">នាយកសាលា</span></div><div style="flex:1;text-align:center">'+esc(placeDate(PV.dt))+'<br><span class="m" style="font-size:11pt">អ្នកធ្វើ</span><br><br><br><br>.......................................</div></div></div>';
+  setTimeout(pvFit,30);
+}
+function dlPdf(){
+  const el=document.querySelector('#paper .pg');if(!el)return;
+  if(typeof html2pdf==='undefined'){toast('❌ មិនទាន់ផ្ទុក PDF engine — សាកម្តងទៀត ឬប្រើបោះពុម្ព');return}
+  const sc=document.getElementById('pvScale'),tr=sc.style.transform,mb=sc.style.marginBottom,mr=sc.style.marginRight;sc.style.transform='none';sc.style.marginBottom='0';sc.style.marginRight='0';
+  const rest=()=>{sc.style.transform=tr;sc.style.marginBottom=mb;sc.style.marginRight=mr};
+  html2pdf().from(el).set({margin:0,filename:'reading_'+curClass+'_'+PH+'.pdf',image:{type:'jpeg',quality:.98},html2canvas:{scale:2,useCORS:true,backgroundColor:'#fff',scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:'a4',orientation:PV.or==='l'?'landscape':'portrait'},pagebreak:{mode:['css','legacy'],avoid:['tr']}}).save().then(rest).catch(e=>{rest();toast('❌ PDF៖ '+(e&&e.message||e))});
 }
 function dlExcel(){const rows=rowsRpt();
   let h='<html><head><meta charset="UTF-8"></head><body><table border="1"><tr><th>ល.រ</th><th>ឈ្មោះ</th><th>ភេទ</th><th>ពាក្យ/នាទី</th><th>តាមស្តង់ដារ</th></tr>';
