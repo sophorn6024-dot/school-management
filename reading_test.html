@@ -183,6 +183,7 @@ textarea.tx{width:100%;min-height:190px;border-radius:14px;border:1.5px solid va
 #paper td.l{text-align:left}
 #paper th{background:#eaf1fb}
 #paper tr{break-inside:avoid}
+#paper .kit-stamp{display:flex;justify-content:center;margin-top:-1mm;position:relative;z-index:1;pointer-events:none}#paper .kit-circle{position:relative;width:34mm;height:34mm;flex:none}#paper .kit-circle img{position:absolute;max-width:none;max-height:none;height:auto}
 #paper .sg{display:flex;justify-content:space-between;margin-top:8mm;text-align:center;break-inside:avoid;gap:10mm}
 </style>
 </head>
@@ -329,7 +330,86 @@ async function init(){
     if(mine&&cls.includes(mine))sel.value=mine;curClass=sel.value;await load();
   }catch(e){sel.innerHTML='<option value="">កំហុសទាញថ្នាក់</option>'}
 }
-async function loadKit(){try{const d=await rpc('staff_school_get');if(d&&d.ok)PROF=d.data||{}}catch(e){}}
+    /* 🔍 ស្កេនរូបត្រា៖ កាត់គែមទទេ រួចរកខ្សែបន្ទាត់រង្វង់ត្រា (ក្រហម) → {url,x,y,d,w,h}  (ហត្ថលេខា/ឈ្មោះដែលលើសរង្វង់ មិនគិតក្នុងទំហំត្រា) */
+    function analyzeStamp(src) {
+      return new Promise(res => {
+        const im = new Image();
+        im.onerror = () => res(null);
+        im.onload = () => {
+          try {
+            const w = im.naturalWidth, h = im.naturalHeight, c = document.createElement('canvas');
+            c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0);
+            const d = x.getImageData(0, 0, w, h).data;
+            const cr = (cx, cy) => { const i = (cy * w + cx) * 4; return [d[i], d[i + 1], d[i + 2], d[i + 3]]; };
+            const cs = [cr(0, 0), cr(w - 1, 0), cr(0, h - 1), cr(w - 1, h - 1)];
+            const bg = [0, 1, 2, 3].map(k => Math.round(cs.reduce((t, q) => t + q[k], 0) / 4));
+            const ink = i => {
+              const a = d[i + 3];
+              if (bg[3] < 30) return a > 40;
+              if (Math.abs(a - bg[3]) > 60) return true;
+              return Math.abs(d[i] - bg[0]) + Math.abs(d[i + 1] - bg[1]) + Math.abs(d[i + 2] - bg[2]) > 90;
+            };
+            let x0 = w, y0 = h, x1 = -1, y1 = -1; const all = [], red = [];
+            for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) {
+              const i = (yy * w + xx) * 4;
+              if (!ink(i)) continue;
+              if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy;
+              all.push(xx, yy);
+              if (d[i] > d[i + 2] + 25 && d[i] > d[i + 1] + 15) red.push(xx, yy);   // ក្រហម (ត្រា + ឈ្មោះ) មិនមែនខៀវ (ហត្ថលេខា)
+            }
+            if (x1 < 0) return res(null);
+            const cw = x1 - x0 + 1, ch = y1 - y0 + 1, o = document.createElement('canvas');
+            o.width = cw; o.height = ch; o.getContext('2d').drawImage(c, x0, y0, cw, ch, 0, 0, cw, ch);
+            /* ផ្ទៃរូបមិនថ្លា (ស/ប្រផេះ) → ធ្វើឱ្យថ្លា ដើម្បីមិនបាំងអក្សរ */
+            if (bg[3] >= 30) {
+              const oc = o.getContext('2d', { willReadFrequently: true }), od = oc.getImageData(0, 0, cw, ch), q = od.data;
+              for (let i = 0; i < q.length; i += 4) {
+                const dist = Math.abs(q[i] - bg[0]) + Math.abs(q[i + 1] - bg[1]) + Math.abs(q[i + 2] - bg[2]);
+                if (dist < 40) q[i + 3] = 0; else if (dist < 110) q[i + 3] = Math.round(q[i + 3] * (dist - 40) / 70);
+              }
+              oc.putImageData(od, 0, 0);
+            }
+            const url = o.toDataURL('image/png');
+            let pts = red.length >= 200 ? red : all;
+            const stride = Math.max(2, Math.floor(pts.length / 2 / 5000) * 2); const P = [];
+            for (let i = 0; i < pts.length; i += stride) P.push(pts[i] - x0, pts[i + 1] - y0);
+            let L = cw, T = ch; for (let i = 0; i < P.length; i += 2) { if (P[i] < L) L = P[i]; if (P[i + 1] < T) T = P[i + 1]; }
+            const maxR = Math.min(cw - L, ch - T) / 2, minR = Math.max(20, Math.min(cw, ch) * 0.2);
+            let best = null;
+            for (let r = Math.floor(minR); r <= maxR; r += 2) {
+              const cx = L + r, cy = T + r, tol = Math.max(2.5, r * 0.04), bins = new Uint8Array(72); let cnt = 0;
+              for (let i = 0; i < P.length; i += 2) {
+                const dx = P[i] - cx, dy = P[i + 1] - cy, dist = Math.sqrt(dx * dx + dy * dy);
+                if (Math.abs(dist - r) <= tol) { bins[Math.min(71, Math.floor((Math.atan2(dy, dx) + Math.PI) / (2 * Math.PI) * 72))] = 1; cnt++; }
+              }
+              let cov = 0; for (let b = 0; b < 72; b++) cov += bins[b]; cov /= 72;
+              if (!best || cov > best.cov + 0.02 || (Math.abs(cov - best.cov) <= 0.02 && cnt > best.cnt)) best = { r, cov, cnt };
+            }
+            if (!best || best.cov < 0.5) return res({ url, x: 0, y: 0, d: Math.min(cw, ch), w: cw, h: ch, fallback: true });
+            res({ url, x: L, y: T, d: best.r * 2, w: cw, h: ch });
+          } catch (e) { res(null); }
+        };
+        im.src = src;
+      });
+    }
+let PROFILE_SIG='',STAMP_META=null;
+function kitStamp(){const m=STAMP_META;if(!m)return '';const K=34/m.d,mb=Math.max(0,(m.h-(m.y+m.d))*K);
+  return '<div class="kit-stamp" style="margin-bottom:'+mb+'mm"><div class="kit-circle"><img alt="" src="'+m.url+'" style="width:'+(m.w*K)+'mm;left:'+(-m.x*K)+'mm;top:'+(-m.y*K)+'mm"></div></div>'}
+function kitSig(){return PROFILE_SIG?'<img alt="" src="'+PROFILE_SIG+'" style="height:16mm;width:auto;max-width:55mm;object-fit:contain;display:block;margin:0 auto">':''}
+function kitDirName(){return STAMP_META?'':(((PROF&&PROF.director_name)||'').trim())}
+async function loadKit(){
+  try{
+    let pw='';try{pw=localStorage.getItem('krou_pw')||''}catch(e){}
+    if(!USER||!USER.username||!pw)return;
+    const a={p_u:USER.username,p_p:pw};
+    const [pr,sc]=await Promise.all([sb.rpc('staff_my_profile_get',a),sb.rpc('staff_school_get',a)]);
+    PROFILE_SIG=(pr.data&&pr.data.signature_url)||'';
+    const sd=sc.data;
+    if(sd&&sd.ok){PROF=sd.data||{};
+      if(sd.stamp_url){const m=PROF.stamp_circle&&PROF.stamp_circle.d?Object.assign({},PROF.stamp_circle,{url:sd.stamp_url}):await analyzeStamp(sd.stamp_url);if(m)STAMP_META=m}}
+    if(document.getElementById('pv').classList.contains('show'))renderPv();
+  }catch(e){console.warn('kit',e)}
+}
 async function onClass(){
   if(dirty&&!confirm('មានការកែមិនទាន់រក្សាទុក។ ប្តូរថ្នាក់ហើយបោះបង់?')){document.getElementById('clsSel').value=curClass;return}
   curClass=document.getElementById('clsSel').value;await load();
@@ -513,19 +593,30 @@ function saveRes(){const c=calc();recs()[W.sid]={w:c.wpm,read:c.read,err:c.err,s
 function headLines(){const d=PROF||{},school=(d.school_name||'').trim()||'សាលាបឋមសិក្សាកំពង់ល្ពៅ',t=d.head_type||'oc',L=[];
   if(t==='doc'&&d.dept)L.push(d.dept);if(t!=='s'&&d.office)L.push(d.office);if((t==='oc'||t==='doc')&&d.cluster)L.push(d.cluster);L.push(school);return L}
 function dateKh(iso){if(!iso)return '';const p=iso.split('-');if(p.length<3)return '';const M=['មករា','កុម្ភៈ','មីនា','មេសា','ឧសភា','មិថុនា','កក្កដា','សីហា','កញ្ញា','តុលា','វិច្ឆិកា','ធ្នូ'];return 'ថ្ងៃទី'+kn(+p[2])+' ខែ'+M[+p[1]-1]+' ឆ្នាំ'+kn(p[0])}
-let PV={or:'p',fs:12,rh:7,dt:'',dd:''},pvFrameSaved=null;
+let PV={or:'p',fs:12,rh:7,dt:'',dd:''};
 function rowsRpt(){return students.map((x,i)=>{const w=wpmOf(x.id),p=pass(w),r=recs()[x.id]||{};return{i:i+1,name:x.name,sex:x.sex,w:w==null?'':w,res:p===true?'ដល់':p===false?'មិនទាន់ដល់':'',d:w==null?'':(r.d||(D.date||{})[PH]||document.getElementById('dtIn').value||'')}})}
 function dshort(iso){if(!iso)return '';const p=iso.split('-');return p.length<3?'':kn(+p[2])+'/'+kn(+p[1])+'/'+kn(p[0])}
 function printRpt(){
   PV.dt=PV.dt||document.getElementById('dtIn').value||new Date().toISOString().slice(0,10);
   document.getElementById('pvDt').value=PV.dt;document.getElementById('pvDd').value=PV.dd||'';
   document.getElementById('pv').classList.add('show');
-  /* បើកជំនួសផ្ទាំង index (ក្នុង iframe) · ត្រឡប់មកវិញពេលបិទ */
-  try{const fe=window.frameElement;if(fe&&!pvFrameSaved){pvFrameSaved=fe.getAttribute('style')||'';fe.style.cssText+=';position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;z-index:2147483000!important;border:0!important;margin:0!important;border-radius:0!important;background:#4b5563'}}catch(e){}
+  pvFrameOn();
   renderPv();
 }
+let pvSaved=[];
+function pvFrameOn(){
+  try{const fe=window.frameElement;if(!fe||pvSaved.length)return;const pd=fe.ownerDocument;
+    const keep=(el,props)=>{pvSaved.push([el,el.getAttribute('style')]);props.forEach(([k,v])=>el.style.setProperty(k,v,'important'))};
+    let e=fe;
+    while(e&&e!==pd.documentElement){
+      if(e!==fe)keep(e,[['transform','none'],['filter','none'],['backdrop-filter','none'],['-webkit-backdrop-filter','none'],['contain','none'],['perspective','none'],['animation','none'],['will-change','auto'],['overflow','visible']]);
+      const par=e.parentElement;if(par)[...par.children].forEach(sib=>{if(sib!==e&&!/^(SCRIPT|STYLE|LINK|META)$/.test(sib.tagName)&&getComputedStyle(sib).display!=='none')keep(sib,[['display','none']])});
+      e=par}
+    keep(fe,[['position','fixed'],['inset','0'],['top','0'],['left','0'],['width','100vw'],['height','100vh'],['max-width','none'],['max-height','none'],['z-index','2147483000'],['border','0'],['margin','0'],['border-radius','0'],['animation','none'],['transform','none']]);
+  }catch(e){console.warn('pvFrame',e)}}
+function pvFrameOff(){try{pvSaved.reverse().forEach(([el,st])=>{if(st===null)el.removeAttribute('style');else el.setAttribute('style',st)})}catch(e){}pvSaved=[]}
 function closePv(){document.getElementById('pv').classList.remove('show');document.getElementById('pvMenu').classList.remove('show');
-  try{const fe=window.frameElement;if(fe&&pvFrameSaved!==null){fe.setAttribute('style',pvFrameSaved);pvFrameSaved=null}}catch(e){}}
+  pvFrameOff();}
 function togglePvMenu(ev){ev.stopPropagation();const m=document.getElementById('pvMenu'),r=ev.currentTarget.getBoundingClientRect();m.style.left=Math.max(8,Math.min(r.left,innerWidth-260))+'px';m.style.top=(r.bottom+6)+'px';m.classList.toggle('show')}
 function pvFit(){const sc=document.getElementById('pvScale'),pg=document.querySelector('#paper .pg');if(!pg)return;sc.style.transform='none';sc.style.width='';sc.style.height='';
   const w=pg.offsetWidth,h=pg.offsetHeight,avail=document.getElementById('pvScr').clientWidth-16,k=Math.min(1,avail/w);
@@ -543,7 +634,7 @@ function renderPv(){
    +'<table><thead><tr><th style="width:7%">ល.រ</th><th style="width:9%">ថ្នាក់</th><th>ឈ្មោះ</th><th style="width:8%">ភេទ</th><th style="width:13%">ពាក្យ/នាទី</th><th style="width:15%">តាមស្តង់ដារ</th><th style="width:15%">ថ្ងៃធ្វើតេស្ត</th></tr></thead><tbody>'
    +(rows.length?rows.map(r=>'<tr style="height:'+PV.rh+'mm"><td>'+kn(r.i)+'</td><td>'+esc(curClass)+'</td><td class="l">'+esc(r.name)+'</td><td>'+esc(r.sex)+'</td><td>'+(r.w===''?'':kn(r.w))+'</td><td>'+r.res+'</td><td>'+dshort(r.d)+'</td></tr>').join(''):'<tr><td colspan="7">មិនទាន់មានលទ្ធផលតេស្តអំណានសម្រាប់ឆ្នាំនេះទេ។</td></tr>')+'</tbody></table>'
    +'<div style="margin-top:3mm">សិស្សសរុប '+kn(rows.length)+' នាក់ · បានតេស្ត '+kn(tested)+' នាក់'+(std!=null?' · ដល់ស្តង់ដារ '+kn(ok)+' នាក់':'')+'</div>'
-   +'<div class="sg"><div style="flex:1;text-align:left">'+esc(placeDate(PV.dd))+'<br><span class="m" style="font-size:11pt">នាយកសាលា</span></div><div style="flex:1;text-align:center">'+esc(placeDate(PV.dt))+'<br><span class="m" style="font-size:11pt">អ្នកធ្វើ</span><br><br><br><br>.......................................</div></div></div>';
+   +'<div class="sg"><div style="flex:1;text-align:center"><div>'+esc(placeDate(PV.dd))+'</div><div class="m" style="font-size:11pt;margin-top:1mm">បានឃើញនិងឯកភាព</div><div class="m" style="font-size:11pt">នាយកសាលា</div>'+(kitStamp()||'<div style="height:22mm"></div>')+(kitDirName()?'<div style="margin-top:2mm">'+esc(kitDirName())+'</div>':'')+'</div><div style="flex:1;text-align:center"><div>'+esc(placeDate(PV.dt))+'</div><div class="m" style="font-size:11pt;margin-top:1mm">អ្នកធ្វើ</div><div style="height:22mm;display:flex;align-items:center;justify-content:center">'+kitSig()+'</div><div>.......................................</div></div></div></div>';
   setTimeout(pvFit,30);
 }
 function dlPdf(){
