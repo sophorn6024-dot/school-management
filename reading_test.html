@@ -90,7 +90,7 @@ html.wopen #wBg{background:rgba(5,10,20,.55)}
 .ch{position:relative}
 .ch.err{background:rgba(248,113,113,.28);border-color:var(--danger);color:var(--danger)}
 .ch.err::after{content:'✗';position:absolute;top:-9px;right:-7px;width:20px;height:20px;border-radius:50%;background:var(--danger);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;line-height:1}
-.ch.stop{border-bottom:4px solid var(--primary)}
+.ch.stop{background:var(--primary);color:#fff}
 .ch.cur{background:var(--primary);color:#fff}
 .modal.full .ch{font-size:26px;min-height:60px;padding:8px 20px}
 .tbar{height:10px;border-radius:99px;background:var(--elev);overflow:hidden;flex:1}.tbar i{display:block;height:100%;background:var(--primary);width:0;transition:width .3s linear}
@@ -579,7 +579,7 @@ function r2(body,foot){
   f.innerHTML='<button class="btn pri" style="height:58px;font-size:18px" onclick="goRead()">▶ ចាប់ផ្តើម '+kn(W.secs)+' វិនាទី</button>'
    +'<div class="rdbtn"><button class="btn" onclick="W.step=1;renderW()">ប្តូរអត្ថបទ</button><button class="btn" onclick="lpPrint()">🖨 បោះពុម្ព</button><button class="btn'+(W.big?' on':'')+'" onclick="W.big=!W.big;renderW()">អក្សរធំ</button></div>';
 }
-function goRead(){W.step=3;W.stop=-1;W.elapsed=0;W.err=new Set();W.skip=false;W.skipFrom=-1;W.phase='run';renderW();beginRead()}
+function goRead(){W.step=3;W.stop=-1;W.elapsed=0;W.err=new Set();W.skip=false;W.mark=false;W.skipFrom=-1;W.phase='run';renderW();beginRead()}
 function fmt(s){s=Math.max(0,Math.ceil(s));return kn(Math.floor(s/60))+':'+kn(String(s%60).padStart(2,'0'))}
 function textHtml(cls){return tokenize(W.text).map(t=>t.w<0?esc(t.t):'<span class="w'+(cls?cls(t.w):'')+'" data-i="'+t.w+'">'+esc(t.t)+'</span>').join('')}
 function segs(){const out=[];let cur=[];
@@ -587,28 +587,29 @@ function segs(){const out=[];let cur=[];
   if(cur.length)out.push(cur);return out}
 function r3(body,foot){
   const run=W.phase==='run',left=Math.max(0,W.secs-W.elapsed);
-  const hint=run?(W.skip?(W.skipFrom>=0?'ចុចពាក្យចុងក្រោយដែលសិស្សរំលង':'ចុចពាក្យដំបូងដែលសិស្សរំលង'):'ចុចពាក្យដែលសិស្សអានខុស ឬរំលង · ចុចម្ដងទៀត = ដកចេញ'):'ចុចពាក្យដែលសិស្សអានដល់ រួចចុច «លទ្ធផល»';
-  body.innerHTML='<div class="tmr" id="tmr"><b id="clk">'+kn(Math.ceil(left))+'</b><div class="tbar"><i id="tbi" style="width:'+Math.min(100,W.elapsed/W.secs*100)+'%"></i></div></div>'
+  const hint=run?(W.mark?'ចុចពាក្យដែលសិស្សអានដល់ឥឡូវនេះ':W.skip?(W.skipFrom>=0?'ចុចពាក្យចុងក្រោយដែលសិស្សរំលង':'ចុចពាក្យដំបូងដែលសិស្សរំលង'):'ចុចពាក្យដែលសិស្សអានខុស ឬរំលង · ចុចម្ដងទៀត = ដកចេញ'):'ចុចពាក្យដែលសិស្សអានដល់ រួចចុច «លទ្ធផល» (បើអានអស់ ចុច «លទ្ធផល» ត្រង់ៗ)';
+  body.innerHTML='<div class="tmr" id="tmr"><b id="clk">'+kn(Math.ceil(left))+'</b><div class="tbar"><i id="tbi" style="width:'+Math.max(0,100-W.elapsed/W.secs*100)+'%"></i></div></div>'
    +'<div class="note" style="text-align:center;margin:0 0 10px" id="hint">'+hint+'</div><div id="rd">'
-   +segs().map(sg=>'<div class="chseg">'+sg.map(c=>'<button class="ch'+(W.err.has(c.w)?' err':'')+(W.skip&&W.skipFrom===c.w?' cur':'')+(!run&&W.stop>=0?(c.w<W.stop?' up':c.w===W.stop?' stop':''):'')+'" data-i="'+c.w+'">'+esc(c.t)+'</button>').join('')+'</div>').join('')+'</div>';
+   +segs().map(sg=>'<div class="chseg">'+sg.map(c=>'<button class="ch'+(W.err.has(c.w)?' err':'')+(W.skip&&W.skipFrom===c.w?' cur':'')+(W.stop>=0?(c.w<W.stop?' up':c.w===W.stop?' stop':''):'')+'" data-i="'+c.w+'">'+esc(c.t)+'</button>').join('')+'</div>').join('')+'</div>';
   document.getElementById('rd').onclick=e=>{const b=e.target.closest('.ch');if(!b)return;const i=+b.dataset.i;
     if(W.phase!=='run'){W.stop=i;paintStop();return}
+    if(W.mark){W.stop=i;W.mark=false;renderW();return}
     if(W.skip){if(W.skipFrom<0){W.skipFrom=i;renderW();return}const lo=Math.min(W.skipFrom,i),hi=Math.max(W.skipFrom,i);let all=true;for(let k=lo;k<=hi;k++)if(!W.err.has(k))all=false;for(let k=lo;k<=hi;k++)all?W.err.delete(k):W.err.add(k);W.skip=false;W.skipFrom=-1;renderW();return}
     if(W.err.has(i))W.err.delete(i);else W.err.add(i);
     b.classList.toggle('err',W.err.has(i))};
   foot.innerHTML='';const f=document.getElementById('wFoot');f.style.flexDirection='row';f.style.alignItems='';
-  f.innerHTML=run?'<div class="rdbtn" style="width:100%"><button class="btn" onclick="cancelRead()">បោះបង់</button><button class="btn'+(W.skip?' on':'')+'" onclick="W.skip=!W.skip;W.skipFrom=-1;renderW()">» រំលងកំណាត់</button><button class="btn pri" onclick="endRead()">✓ អានចប់</button></div>'
+  f.innerHTML=run?'<div class="rdbtn" style="width:100%"><button class="btn" onclick="cancelRead()">បោះបង់</button><button class="btn'+(W.skip?' on':'')+'" onclick="W.skip=!W.skip;W.mark=false;W.skipFrom=-1;renderW()">» រំលងកំណាត់</button><button class="btn'+(W.mark?' on':'')+'" onclick="W.mark=!W.mark;W.skip=false;W.skipFrom=-1;renderW()">📍 អានដល់</button><button class="btn pri" onclick="endRead()">✓ អានចប់</button></div>'
    :'<div class="rdbtn" style="width:100%"><button class="btn" onclick="W.step=2;renderW()">អានម្តងទៀត</button><button class="btn pri" onclick="toResult()">លទ្ធផល</button></div>';
 }
 function cancelRead(){stopTimer();W.step=2;W.phase='run';renderW()}
 function paintStop(){document.querySelectorAll('#rd .w,#rd .ch').forEach(el=>{const i=+el.dataset.i;el.classList.toggle('up',W.stop>=0&&i<W.stop);el.classList.toggle('stop',i===W.stop)})}
 function beginRead(){W.run=true;W.t0=Date.now();W.elapsed=0;W.stop=-1;
-  W.tm=setInterval(()=>{if(!W)return;W.elapsed=(Date.now()-W.t0)/1000;const c=document.getElementById('clk');if(c){c.textContent=kn(Math.ceil(Math.max(0,W.secs-W.elapsed)));document.getElementById('tmr').classList.toggle('low',W.secs-W.elapsed<=10);const bi=document.getElementById('tbi');if(bi)bi.style.width=Math.min(100,W.elapsed/W.secs*100)+'%'}
+  W.tm=setInterval(()=>{if(!W)return;W.elapsed=(Date.now()-W.t0)/1000;const c=document.getElementById('clk');if(c){c.textContent=kn(Math.ceil(Math.max(0,W.secs-W.elapsed)));document.getElementById('tmr').classList.toggle('low',W.secs-W.elapsed<=10);const bi=document.getElementById('tbi');if(bi)bi.style.width=Math.max(0,100-W.elapsed/W.secs*100)+'%'}
     if(W.elapsed>=W.secs){W.elapsed=W.secs;timeUp()}},200)}
 function timeUp(){stopTimer();try{navigator.vibrate&&navigator.vibrate([300,120,300])}catch(e){}
   try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator();o.connect(a.destination);o.frequency.value=880;o.start();setTimeout(()=>o.stop(),400)}catch(e){}
   W.phase='after';renderW()}
-function endRead(){W.elapsed=Math.max(1,(Date.now()-W.t0)/1000);stopTimer();W.stop=countWords(W.text)-1;toResult()}
+function endRead(){W.elapsed=Math.max(1,(Date.now()-W.t0)/1000);stopTimer();W.mark=false;W.skip=false;W.phase='after';renderW()}
 function toResult(){const n=countWords(W.text);if(W.stop<0)W.stop=n-1;[...W.err].forEach(i=>{if(i>W.stop)W.err.delete(i)});W.step=4;renderW()}
 function calc(){const read=W.stop+1,err=W.err.size,secs=Math.max(1,W.elapsed||W.secs),good=Math.max(0,read-err);return{read,err,secs,wpm:Math.round(good*60/secs)}}
 function r4(body,foot){
