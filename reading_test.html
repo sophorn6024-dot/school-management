@@ -139,7 +139,7 @@ html.wopen #wBg{background:rgba(5,10,20,.55)}
 .steps .s.done b{background:var(--ok);color:#042f1f}
 .steps hr{width:22px;border:0;border-top:1.5px solid var(--border);flex:none}
 .mb{padding:16px;overflow:auto;flex:1}
-.mf{padding:12px 16px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px}
+.mf{padding:12px 16px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
 .lbl{font-weight:800;margin-bottom:10px}
 .src3{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
 .src3 button{height:46px;border-radius:14px;border:0;background:var(--elev);font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
@@ -681,7 +681,7 @@ function r4(body,foot){
     const c=calc(),std=stdVal(),p=std==null?null:c.wpm>=std;
     document.getElementById('rErr').textContent=kn(c.err);document.getElementById('rWpm').textContent=kn(c.wpm);
     const v=document.getElementById('rVer');v.className='verdict '+(p===true?'y':p===false?'x':'');v.textContent=p===true?'✅ ដល់ស្តង់ដារ (≥ '+kn(std)+')':p===false?'⚠️ មិនទាន់ដល់ស្តង់ដារ (≥ '+kn(std)+')':'មិនទាន់មានស្តង់ដារ'};
-  foot.innerHTML='<button class="btn" style="height:48px" onclick="W.step=2;renderW()">វាស់ម្តងទៀត</button><button class="btn ok" style="height:48px;min-width:140px" onclick="saveRes()">រក្សាទុកលទ្ធផល</button>'+(hasNext()?'<button class="btn pri" style="height:48px;min-width:140px" onclick="saveRes(true)">រក្សាទុក ហើយទៅសិស្សបន្ទាប់ ›</button>':'');
+  foot.innerHTML='<button class="btn" style="height:48px;flex:1 1 110px;min-width:0" onclick="W.step=2;renderW()">វាស់ម្តងទៀត</button><button class="btn ok" style="height:48px;flex:1 1 150px;min-width:0;white-space:normal;line-height:1.25" onclick="saveRes()">រក្សាទុកលទ្ធផល</button>'+(hasNext()?'<button class="btn pri" style="height:48px;flex:1 1 150px;min-width:0;white-space:normal;line-height:1.25" onclick="saveRes(true)">រក្សាទុក ហើយទៅសិស្សបន្ទាប់ ›</button>':'');
 }
 function hasNext(){const i=students.findIndex(x=>x.id===W.sid);return i>=0&&i<students.length-1}
 function saveRes(next){const c=calc();const ni=next?students.findIndex(x=>x.id===W.sid)+1:-1;const keep={tab:W.tab,li:W.li,ii:W.ii,title:W.title,src:W.src,text:W.text,checked:W.checked,q:W.q,secs:W.secs,big:W.big,show:W.show};recs()[W.sid]={w:c.wpm,read:c.read,err:c.err,secs:Math.round(c.secs),lesson:W.title,d:document.getElementById('dtIn').value||''};
