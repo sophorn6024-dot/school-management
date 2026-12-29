@@ -45,6 +45,16 @@ button,input,select,textarea{font-family:inherit;color:inherit;font-size:inherit
 select.in,input.in{height:42px;border-radius:12px;border:1.5px solid var(--border);background:var(--elev);padding:0 12px;min-width:0}
 select.in{-webkit-appearance:none;appearance:none;cursor:pointer;font-family:'Khmer OS Battambang','Battambang',sans-serif;font-size:15px;font-weight:700;color:var(--text);padding:0 38px 0 14px;background-color:var(--elev);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%239aa8bd' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:18px;transition:border-color .15s,box-shadow .15s}
 select.in:hover{border-color:var(--primary)}
+select.in.dd-hid{display:none!important}
+.dd{position:relative;width:100%}
+.ddb{width:100%;height:44px;border-radius:12px;border:1.5px solid var(--border);background:var(--elev);color:var(--text);font-family:'Khmer OS Battambang','Battambang',sans-serif;font-size:16px;font-weight:700;padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;text-align:left}
+.ddb svg{width:18px;height:18px;stroke:var(--muted);fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;flex:none;transition:transform .15s}
+.dd.open .ddb{border-color:var(--primary);box-shadow:0 0 0 3px rgba(59,130,246,.25)}.dd.open .ddb svg{transform:rotate(180deg)}
+.ddl{position:absolute;left:0;right:0;z-index:4000;background:var(--surface);border:1.5px solid var(--border);border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.45);max-height:min(340px,60vh);overflow:auto;padding:6px;display:none}
+.dd.open .ddl{display:block}
+.ddl.up{bottom:calc(100% + 6px)}.ddl:not(.up){top:calc(100% + 6px)}
+.ddo{min-height:46px;display:flex;align-items:center;padding:0 14px;border-radius:10px;font-family:'Khmer OS Battambang','Battambang',sans-serif;font-size:17px;cursor:pointer;color:var(--text)}
+.ddo:hover{background:var(--elev)}.ddo.on{background:var(--primary);color:#fff;font-weight:700}
 select.in:focus{outline:0;border-color:var(--primary);box-shadow:0 0 0 3px rgba(59,130,246,.25)}
 select.in option{font-family:'Khmer OS Battambang','Battambang',sans-serif;font-size:16px;background:var(--surface);color:var(--text);padding:8px}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
@@ -751,7 +761,27 @@ function dlExcel(){const rows=rowsRpt();
   let h='<html><head><meta charset="UTF-8"></head><body><table border="1"><tr><th>ល.រ</th><th>ឈ្មោះ</th><th>ភេទ</th><th>ពាក្យអាន</th><th>អានខុស</th><th>អានត្រូវ</th><th>ពាក្យ/នាទី</th><th>តាមស្តង់ដារ</th></tr>';
   rows.forEach(r=>{h+='<tr><td>'+r.i+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.sex)+'</td><td>'+r.rd+'</td><td>'+r.er+'</td><td>'+r.ok+'</td><td>'+r.w+'</td><td>'+r.res+'</td></tr>'});h+='</table></body></html>';
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+h],{type:'application/vnd.ms-excel'}));a.download='reading_'+curClass+'_'+PH+'.xls';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+
+/* dropdown ផ្ទាល់ខ្លួន (ជំនួស picker របស់ប្រព័ន្ធ) */
+function ddInit(sel){
+  if(!sel||sel._dd)return;const d=document.createElement('div');d.className='dd';
+  d.innerHTML='<button type="button" class="ddb"><span></span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><div class="ddl"></div>';
+  sel.after(d);d.style.marginTop=sel.style.marginTop;d.style.width=sel.style.width||'auto';d.style.minWidth='150px';sel.classList.add('dd-hid');sel._dd=d;
+  const b=d.querySelector('.ddb'),l=d.querySelector('.ddl');
+  const sync=()=>{const o=sel.options[sel.selectedIndex];b.firstChild.textContent=o?o.textContent:'';[...l.children].forEach((e,i)=>e.classList.toggle('on',i===sel.selectedIndex))};
+  const build=()=>{l.innerHTML=[...sel.options].map((o,i)=>'<div class="ddo" data-i="'+i+'">'+esc(o.textContent)+'</div>').join('');sync()};
+  const vis=()=>{d.style.display=sel.style.display==='none'?'none':'block'};
+  const desc=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value');
+  Object.defineProperty(sel,'value',{get(){return desc.get.call(sel)},set(v){desc.set.call(sel,v);sync()}});
+  new MutationObserver(build).observe(sel,{childList:true});new MutationObserver(vis).observe(sel,{attributes:true,attributeFilter:['style']});
+  const close=()=>d.classList.remove('open');
+  b.onclick=e=>{e.stopPropagation();const o=!d.classList.contains('open');document.querySelectorAll('.dd.open').forEach(x=>x.classList.remove('open'));if(o){d.classList.add('open');const r=b.getBoundingClientRect();l.classList.toggle('up',innerHeight-r.bottom<Math.min(340,l.scrollHeight)+20&&r.top>innerHeight-r.bottom);const on=l.querySelector('.on');if(on)l.scrollTop=on.offsetTop-60}};
+  l.onclick=e=>{const o=e.target.closest('.ddo');if(!o)return;desc.set.call(sel,sel.options[+o.dataset.i].value);sync();close();sel.dispatchEvent(new Event('change'))};
+  document.addEventListener('click',e=>{if(!d.contains(e.target))close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+  build();vis();
+}
 init();
+['clsSel','mSel'].forEach(id=>ddInit(document.getElementById(id)));
 </script>
 </body>
 </html>
