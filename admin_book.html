@@ -1637,8 +1637,6 @@ function fitScreen(){
 }
 window.addEventListener('resize',()=>{if($('pv').style.display==='block')fitScreen()});
 function setTheme(v){D.theme=v;saveNow();renderPv()}
-function pickSign(){openCal('✍ ថ្ងៃខែហត្ថលេខា · អ្នកធ្វើ',D.signDate||todayIso(),true,v=>{D.signDate=v;saveNow();renderPv()})}
-function pickPd(){openCal('✍ ថ្ងៃខែហត្ថលេខា · នាយកសាលា',GL.pDate,true,v=>{GL.pDate=v;saveG();renderPv()})}
 
 /* ===== page settings ===== */
 function openSet(){

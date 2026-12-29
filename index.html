@@ -463,12 +463,6 @@ html,body{width:100%;height:100%;height:100dvh;background:var(--bg);color:var(--
 .rf-open.rf-open-sm svg{width:17px;height:17px}
 [data-theme="dark"] .rf-open{color:#34d399;background:rgba(52,211,153,.14)}
 [data-theme="dark"] .rf-open:hover{background:#059669;color:#fff}
-.rf-popup{position:fixed;z-index:10030;background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:6px;box-shadow:0 16px 44px rgba(0,0,0,.35);animation:rfIn .16s ease-out}
-.rf-item{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 18px;border-radius:16px;font-size:15px;font-weight:600;color:var(--text);cursor:pointer;white-space:nowrap}
-.rf-item:hover{background:var(--surface-elevated)}
-.rf-item.active{background:var(--primary-soft);color:var(--primary)}
-.rf-item svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-@keyframes rfIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
 @media (max-width:1024px){.reports-grid-clean{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:900px){.hero-banner-card{flex-direction:column;align-items:flex-start}.hero-banner-right{width:100%;justify-content:flex-start}.today-tasks-grid{grid-template-columns:1fr}.admin-classes-grid{grid-template-columns:repeat(2,1fr)}.pv-info-grid{grid-template-columns:1fr}}
 @media (max-width:768px){
@@ -3160,7 +3154,8 @@ function applyDayTheme() {
   syncThemeToIframe(isDark ? 'dark' : 'light');
 }
 
-let CURRENT_USER = JSON.parse(localStorage.getItem('krou_supabase_user') || 'null');
+let CURRENT_USER = null;
+try { CURRENT_USER = JSON.parse(localStorage.getItem('krou_supabase_user') || 'null'); } catch (e) { CURRENT_USER = null; try { localStorage.removeItem('krou_supabase_user'); } catch (_) {} }
 let TEACHER_NAME = CURRENT_USER?.teacher_name || "";
 let TEACHER_PHOTO_URL = CURRENT_USER?.photo_url || "";
 let USER_ROLE = CURRENT_USER?.role || "teacher";
@@ -4046,7 +4041,7 @@ html:root:root[data-skin] :is(.card,.panel,.box,.sc2,.stat-card,.tile,.sec,.sect
 window.__skinPhotos = {};
 window.__angkorPhoto = false;
 function skinPhotoSync(root, k) { try { if (k && window.__skinPhotos && window.__skinPhotos[k]) root.setAttribute('data-photo', k); else root.removeAttribute('data-photo'); } catch (e) {} }
-(function(){ ['angkor','khmer','winter','sakura','forest','sunset','royal'].forEach(function(k){ try { var im = new Image(); im.onload = function(){ window.__skinPhotos[k] = true; if (k === 'angkor') window.__angkorPhoto = true; try { skinPhotoSync(document.documentElement, document.documentElement.getAttribute('data-skin') || ''); var f = document.getElementById('pageFrame'); if (f && f.contentDocument && typeof injectSkin === 'function') injectSkin(f.contentDocument); } catch(e) {} }; im.src = (k === 'angkor') ? 'angkor.jpg' : ('skin-' + k + '.jpg'); } catch(e) {} }); })();
+(function(){ ['angkor','khmer','sunset'].forEach(function(k){ try { var im = new Image(); im.onload = function(){ window.__skinPhotos[k] = true; if (k === 'angkor') window.__angkorPhoto = true; try { skinPhotoSync(document.documentElement, document.documentElement.getAttribute('data-skin') || ''); var f = document.getElementById('pageFrame'); if (f && f.contentDocument && typeof injectSkin === 'function') injectSkin(f.contentDocument); } catch(e) {} }; im.src = (k === 'angkor') ? 'angkor.jpg' : ('skin-' + k + '.jpg'); } catch(e) {} }); })();
 function injectSkin(d) {
   try {
     if (!d || !d.documentElement || !d.head) return;
@@ -5116,51 +5111,6 @@ async function saveMyProfile(ev) {
   return false;
 }
 
-/* ROSTER FORMAT PICKER (ទម្រង់ 1 → roster.html · ទម្រង់ 2 → roster2.html) */
-const ROSTER_FORMATS = [{ key: 'roster', label: 'ទម្រង់ 1' }, { key: 'roster2', label: 'ទម្រង់ 2' }];
-let rosterFormat = (() => { const s = localStorage.getItem('krou_roster_format'); return ROSTER_FORMATS.some(f => f.key === s) ? s : 'roster'; })();
-let rfPopup = null;
-function renderRosterFormat() {
-  const f = ROSTER_FORMATS.find(x => x.key === rosterFormat) || ROSTER_FORMATS[0];
-  const l = document.getElementById('rfLabel');
-  if (l) l.textContent = f.label;
-}
-function closeRosterFormatMenu() {
-  if (rfPopup) { rfPopup.remove(); rfPopup = null; }
-  document.getElementById('rfTrigger')?.classList.remove('open');
-}
-function toggleRosterFormatMenu(ev) {
-  if (ev) ev.stopPropagation();
-  if (rfPopup) { closeRosterFormatMenu(); return; }
-  const trg = document.getElementById('rfTrigger');
-  const pop = document.createElement('div');
-  pop.className = 'rf-popup';
-  pop.setAttribute('role', 'listbox');
-  pop.innerHTML = ROSTER_FORMATS.map(f => `<div class="rf-item${f.key === rosterFormat ? ' active' : ''}" role="option" data-k="${f.key}"><span>${f.label}</span>${f.key === rosterFormat ? '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : ''}</div>`).join('');
-  pop.style.visibility = 'hidden';
-  document.body.appendChild(pop);
-  rfPopup = pop;
-  const r = trg.getBoundingClientRect();
-  pop.style.minWidth = r.width + 'px';
-  const h = pop.offsetHeight;
-  let top = r.bottom + 6;
-  if (top + h > innerHeight - 10) top = Math.max(10, r.top - h - 6);
-  const left = Math.max(8, Math.min(r.left, innerWidth - pop.offsetWidth - 8));
-  pop.style.top = top + 'px';
-  pop.style.left = left + 'px';
-  pop.style.visibility = 'visible';
-  trg.classList.add('open');
-  pop.addEventListener('click', e => {
-    const it = e.target.closest('.rf-item');
-    if (!it) return;
-    e.stopPropagation();
-    rosterFormat = it.dataset.k;
-    try { localStorage.setItem('krou_roster_format', rosterFormat); } catch(_) {}
-    renderRosterFormat();
-    closeRosterFormatMenu();
-  });
-}
-function openRosterFormat() { closeRosterFormatMenu(); openInTab(rosterFormat); }
 /* បើករបាយការណ៍ក្នុង tab ថ្មី (session ចែករំលែកតាម localStorage) */
 function openInTab(page, view) {
   if (!page) return;
@@ -5168,10 +5118,6 @@ function openInTab(page, view) {
   try { w = window.open(location.href.split('#')[0].split('?')[0] + '?only=1' + (view ? '&view=' + encodeURIComponent(view) : '') + '#' + encodeURIComponent(page), '_blank'); } catch(e) {}
   if (!w) { PENDING_VIEW = view || ''; PENDING_PAGE = page; navigate(page, null); }   // browser រារាំង popup → បើកក្នុង tab ដដែល
 }
-document.addEventListener('click', e => { if (rfPopup && !e.target.closest('.rf-popup')) closeRosterFormatMenu(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeRosterFormatMenu(); });
-window.addEventListener('resize', closeRosterFormatMenu);
-document.getElementById('reportsHubView').addEventListener('scroll', closeRosterFormatMenu, { passive: true });
 
 /* BOOTSTRAP */
 document.getElementById('loginYear').innerText = new Date().getFullYear();
@@ -5179,7 +5125,6 @@ window.addEventListener('resize', updateMobileNavIndicator);
 window.addEventListener('DOMContentLoaded', async () => {
   applyTheme(isThemeAuto() ? autoThemeNow() : (localStorage.getItem('krou_theme_manual') === 'light' ? 'light' : 'dark'));
   initDobCalendarSelectors();
-  renderRosterFormat();
   applyDayTheme();
   try {
     const inner = document.getElementById('mnavInner');
@@ -5791,7 +5736,7 @@ try { refreshAutoThemeUI(); } catch (e) {}
   window.addEventListener('resize', function(){ pos(0); });
   dots(); go(0); play();
   /* រូបរបស់អ្នក: login_hero_1..5 ជំនួសសន្លឹកទី 1..5 (login_hero ធម្មតា → សន្លឹកទី 1) */
-  var pending = 6, custom = {};
+  var pending = 5, custom = {};
   function settle(){
     if (--pending > 0) return;
     var keys = Object.keys(custom); if (!keys.length) return;
@@ -5814,7 +5759,6 @@ try { refreshAutoThemeUI(); } catch (e) {}
     im.onerror = function(){ tryLoad(base, idx, k + 1); };
     im.src = base + '.' + exts[k];
   }
-  tryLoad('login_hero', 0, 0);
   for (var n = 1; n <= 5; n++) tryLoad('login_hero_' + n, n - 1, 0);
 })();
 /* ===== 🎊 ថ្ងៃឈប់សម្រាកប្រចាំឆ្នាំ + 👩‍🏫🏫 សរុបសម្រាប់ admin ===== */

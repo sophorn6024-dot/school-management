@@ -941,9 +941,6 @@ function activeStu(){return STU.filter(s=>!String(s.dropout_semester||'').trim()
 function ageOf(s){const d=parseDob(s.dob);return d?ageAt(d,refDate()):null}
 
 /* ===== DB ===== */
-function lsKey(){return 'ageTbl_v1:'+CUR.year+':'+CUR.cls}
-function lsLoad(){try{return JSON.parse(localStorage.getItem(lsKey())||'{}')}catch(e){return {}}}
-function lsSave(){try{localStorage.setItem(lsKey(),JSON.stringify({flags:[...FLAGS],info:INFO}))}catch(e){}}
 function lsKey(){return 'vilAge_v1:'+(USER.username||'')+':'+CUR.year+':'+CUR.cls}
 function lsLoad(){try{return JSON.parse(localStorage.getItem(lsKey())||'{}')}catch(e){return {}}}
 function lsSave(){try{localStorage.setItem(lsKey(),JSON.stringify({flags:[...FLAGS],info:INFO}));return true}catch(e){return false}}
