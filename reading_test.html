@@ -321,7 +321,7 @@ textarea.tx{width:100%;min-height:190px;border-radius:14px;border:1.5px solid va
   <button class="btn" onclick="togglePvMenu(event)"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>កំណត់ទំព័រ</button>
   <button class="btn" onclick="dlExcel()"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h8"/></svg>ទាញយក Excel</button>
   <button class="btn" onclick="dlPdf()"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 21h16"/></svg>ទាញយក PDF</button>
-  <button class="btn pri" onclick="window.print()"><svg viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z"/></svg>បោះពុម្ព</button>
+  <button class="btn pri" onclick="printPv()"><svg viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z"/></svg>បោះពុម្ព</button>
  </div>
  <div class="pvmenu" id="pvMenu" onclick="event.stopPropagation()">
  <div class="ph"><b>ការរៀបចំទំព័រ</b><button class="prs" onclick="psReset()">↺ ដើមវិញ</button></div>
@@ -757,6 +757,22 @@ function renderPv(){
    +'<div style="margin-top:3mm">សិស្សសរុប '+kn(rows.length)+' នាក់ · បានតេស្ត '+kn(tested)+' នាក់'+(std!=null?' · ដល់ស្តង់ដារ '+kn(ok)+' នាក់':'')+'</div>'
    +'<div class="sg"><div style="flex:1;text-align:center"><div>'+esc(placeDate(PV.dd))+'</div><div class="m" style="font-size:11pt;margin-top:1mm">បានឃើញនិងឯកភាព</div><div class="m" style="font-size:11pt">នាយកសាលា</div>'+(kitStamp()||'<div style="height:22mm"></div>')+(kitDirName()?'<div style="margin-top:2mm">'+esc(kitDirName())+'</div>':'')+'</div><div style="flex:1;text-align:center"><div>'+esc(placeDate(PV.dt))+'</div><div class="m" style="font-size:11pt;margin-top:1mm">អ្នកធ្វើ</div><div style="height:22mm;display:flex;align-items:center;justify-content:center">'+kitSig()+'</div><div>.......................................</div></div></div></div>';
   setTimeout(pvFit,30);
+}
+function printPv(){
+  const pg=document.querySelector('#paper .pg');if(!pg){return}
+  let css='';
+  for(const sh of document.styleSheets){let rules;try{rules=sh.cssRules}catch(e){continue}
+    for(const r of rules){if(r.cssText&&(/^#paper|^@page/.test(r.cssText)))css+=r.cssText+'\n'}}
+  const dm=pageDim();
+  const html='<!DOCTYPE html><html><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Moul&display=swap" rel="stylesheet"><style>@page{size:'+dm.w+'mm '+dm.h+'mm;margin:0}html,body{margin:0;padding:0;background:#fff}#paper{display:block;box-shadow:none}#paper .pg{margin:0}'+css+'</style></head><body><div id="paper">'+pg.outerHTML+'</div></body></html>';
+  const old=document.getElementById('prFrame');if(old)old.remove();
+  const fr=document.createElement('iframe');fr.id='prFrame';fr.style.cssText='position:fixed;left:-99999px;top:0;width:'+dm.w+'mm;height:'+dm.h+'mm;border:0';
+  document.body.appendChild(fr);
+  const d=fr.contentDocument;d.open();d.write(html);d.close();
+  const go=async()=>{try{await Promise.race([d.fonts.ready,new Promise(r=>setTimeout(r,2500))])}catch(e){}
+    try{fr.contentWindow.focus();fr.contentWindow.print()}catch(e){window.print()}
+    setTimeout(()=>fr.remove(),60000)};
+  if(d.readyState==='complete')setTimeout(go,300);else fr.onload=()=>setTimeout(go,300);
 }
 function dlPdf(){
   const el=document.querySelector('#paper .pg');if(!el)return;
