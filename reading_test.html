@@ -254,7 +254,7 @@ textarea.tx{width:100%;min-height:190px;border-radius:14px;border:1.5px solid va
 
  <div class="card">
   <div class="ctl">
-   <div class="fld" style="flex:1.3 1 230px"><label>ដំណាក់</label><div class="seg"><button id="phA" class="on" onclick="setPh('a')">ដើមឆ្នាំ</button><button id="phB" onclick="setPh('b')">ចុងឆ្នាំ</button></div></div>
+   <div class="fld" style="flex:1.3 1 230px"><label>ដំណាក់</label><div class="seg"><button id="phA" class="on" onclick="setPh('a')">ដើមឆ្នាំ</button><button id="phB" onclick="setPh('b')">ចុងឆ្នាំ</button><button id="phM" onclick="setPh('m')">ប្រចាំខែ</button></div><select class="in" id="mSel" onchange="setPh('m')" style="display:none;width:100%;margin-top:6px"></select></div>
    <div class="fld" style="flex:1 1 180px"><label>ថ្ងៃធ្វើតេស្ត</label><input class="in" id="dtIn" type="date" onchange="onDate()" style="width:100%"></div>
    <button class="btn pri" style="flex:1.6 1 220px;height:50px;font-size:16px" onclick="openPick()"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>ប្រើកម្មវិធីវាស់</button>
    <button class="btn ok" id="saveBtn" style="flex:1 1 150px;height:50px;font-size:16px" onclick="save()"><svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2zM17 21v-8H7v8M7 3v5h8"/></svg>រក្សាទុក</button>
@@ -358,7 +358,10 @@ async function rpc(fn,args){
 function schoolYear(){const d=new Date(),s=d.getMonth()>=10?d.getFullYear():d.getFullYear()-1;return s+'-'+(s+1)}
 
 let curClass='',students=[],D={},dirty=false,seq=0,PH='a',TAB='all',PROF=null;
+const MON=['មករា','កុម្ភៈ','មីនា','មេសា','ឧសភា','មិថុនា','កក្កដា','សីហា','កញ្ញា','តុលា','វិច្ឆិកា','ធ្នូ'];
 const PHN={a:'ដើមឆ្នាំ',b:'ចុងឆ្នាំ'};
+function phName(p){p=p||PH;return p[0]==='m'?'ប្រចាំខែ'+MON[(+p.slice(1)||1)-1]:(PHN[p]||'')}
+function phRpt(p){p=p||PH;return p==='a'?'ដើមឆ្នាំ':p==='b'?'ដំណាច់ឆ្នាំ':'ប្រចាំខែ'+MON[(+p.slice(1)||1)-1]}
 function setDirty(v){dirty=v;document.getElementById('saveBtn').classList.toggle('dirty',v)}
 function recs(){D.rec=D.rec||{};D.rec[PH]=D.rec[PH]||{};return D.rec[PH]}
 function stdVal(){const s=D.std&&D.std[curClass];if(s!==undefined&&s!==''&&s!=null)return +s;const m=MIN_STD[gradeNum(curClass)];return m==null?null:m}
@@ -488,7 +491,13 @@ async function save(){
 }
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
 
-function setPh(p){PH=p;document.getElementById('phA').classList.toggle('on',p==='a');document.getElementById('phB').classList.toggle('on',p==='b');
+function setPh(p){
+  const ms=document.getElementById('mSel');
+  if(!ms.options.length){ms.innerHTML=MON.map((m,i)=>'<option value="'+(i+1)+'">ខែ'+m+'</option>').join('');ms.value=String(new Date().getMonth()+1)}
+  if(p==='m'){p='m'+ms.value}else if(p[0]==='m'){ms.value=p.slice(1)}
+  PH=p;const isM=p[0]==='m';
+  document.getElementById('phA').classList.toggle('on',p==='a');document.getElementById('phB').classList.toggle('on',p==='b');document.getElementById('phM').classList.toggle('on',isM);
+  ms.style.display=isM?'block':'none';
   const dd=(D.date||{})[p];document.getElementById('dtIn').value=dd||new Date().toISOString().slice(0,10);draw()}
 function onDate(){D.date=D.date||{};D.date[PH]=document.getElementById('dtIn').value;setDirty(true)}
 function setTab(t){TAB=t;document.getElementById('tbAll').classList.toggle('on',t==='all');document.getElementById('tbNo').classList.toggle('on',t==='no');drawList()}
@@ -528,7 +537,7 @@ function setW(id,v,el){const r=recs();if(v===''){delete r[id]}else{r[id]=Object.
 
 /* ===== ជ្រើសសិស្ស ===== */
 function openPick(){if(!students.length){toast('មិនទាន់មានសិស្សក្នុងថ្នាក់');return}
-  document.getElementById('pickPh').textContent=PHN[PH];document.getElementById('pickQ').value='';drawPick();document.getElementById('pickBg').classList.add('show')}
+  document.getElementById('pickPh').textContent=phName(PH);document.getElementById('pickQ').value='';drawPick();document.getElementById('pickBg').classList.add('show')}
 function closePick(){document.getElementById('pickBg').classList.remove('show')}
 function drawPick(){const q=document.getElementById('pickQ').value.trim();
   document.getElementById('pickList').innerHTML=students.map((x,i)=>({x,i})).filter(o=>!q||o.x.name.includes(q)).map(o=>{const v=wpmOf(o.x.id);
@@ -551,7 +560,7 @@ function lessonsFor(){const g=gradeNum(curClass);return (typeof READING!=='undef
 function startW(i){
   closePick();const s=students[i];
   W={sid:s.id,name:s.name,step:1,tab:'book',li:-1,ii:-1,title:'',src:'',text:'',edit:false,checked:false,q:'',secs:60,run:false,t0:0,elapsed:0,stop:-1,err:new Set(),tm:null,show:'list'};
-  document.getElementById('wPh').textContent=PHN[PH];
+  document.getElementById('wPh').textContent=phName(PH);
   document.getElementById('wTitle').textContent='វាស់ល្បឿនអាន · '+s.name;
   document.getElementById('wBg').classList.add('show');wFrameOn();renderW();
 }
@@ -720,7 +729,7 @@ function renderPv(){
   const tested=rows.filter(r=>r.w!=='').length,ok=rows.filter(r=>r.res==='ដល់').length;
   document.getElementById('paper').innerHTML='<div class="pg '+o+'" style="width:'+dm.w+'mm;min-height:'+dm.h+'mm;padding:'+PV.mg+'mm;font-size:'+(12*PV.fs/100)+'pt"><div class="c m" style="font-size:15pt">ព្រះរាជាណាចក្រកម្ពុជា</div><div class="c m" style="font-size:12.5pt">ជាតិ សាសនា ព្រះមហាក្សត្រ</div><div class="c">────── ❖ ──────</div>'
    +'<div class="m" style="font-size:11.5pt;line-height:1.9;margin-top:1mm">'+headLines().map(esc).join('<br>')+'<br>ថ្នាក់ទី'+esc(clsKh(curClass))+'</div>'
-   +'<div class="c m" style="font-size:15pt;margin-top:2mm">របាយការណ៍តេស្តល្បឿនអំណាន'+(PH==='a'?'ដើមឆ្នាំ':'ដំណាច់ឆ្នាំ')+'</div><div class="c">ឆ្នាំសិក្សា '+kn(schoolYear())+(std!=null?' · ស្តង់ដារ ≥ '+kn(std)+' ពាក្យ/នាទី':'')+'</div>'
+   +'<div class="c m" style="font-size:15pt;margin-top:2mm">របាយការណ៍តេស្តល្បឿនអំណាន'+phRpt(PH)+'</div><div class="c">ឆ្នាំសិក្សា '+kn(schoolYear())+(std!=null?' · ស្តង់ដារ ≥ '+kn(std)+' ពាក្យ/នាទី':'')+'</div>'
    +'<table><thead><tr><th style="width:5%">ល.រ</th><th style="width:7%">ថ្នាក់</th><th>ឈ្មោះ</th><th style="width:6%">ភេទ</th><th style="width:9%">ពាក្យអាន</th><th style="width:9%">អានខុស</th><th style="width:9%">អានត្រូវ</th><th style="width:9%">ពាក្យ/នាទី</th><th style="width:11%">តាមស្តង់ដារ</th><th style="width:11%">ថ្ងៃធ្វើតេស្ត</th></tr></thead><tbody>'
    +(rows.length?rows.map(r=>'<tr style="height:'+rhMM()+'mm"><td>'+kn(r.i)+'</td><td>'+esc(clsKh(curClass))+'</td><td class="l">'+esc(r.name)+'</td><td>'+esc(r.sex)+'</td><td>'+(r.rd===''?'':kn(r.rd))+'</td><td>'+(r.er===''?'':kn(r.er))+'</td><td>'+(r.ok===''?'':kn(r.ok))+'</td><td>'+(r.w===''?'':kn(r.w))+'</td><td>'+r.res+'</td><td>'+dshort(r.d)+'</td></tr>').join(''):'<tr><td colspan="10">មិនទាន់មានលទ្ធផលតេស្តអំណានសម្រាប់ឆ្នាំនេះទេ។</td></tr>')+'</tbody></table>'
    +'<div style="margin-top:3mm">សិស្សសរុប '+kn(rows.length)+' នាក់ · បានតេស្ត '+kn(tested)+' នាក់'+(std!=null?' · ដល់ស្តង់ដារ '+kn(ok)+' នាក់':'')+'</div>'
