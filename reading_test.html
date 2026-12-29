@@ -653,7 +653,7 @@ function r3(body,foot){
     if(W.err.has(i))W.err.delete(i);else W.err.add(i);
     b.classList.toggle('err',W.err.has(i))};
   foot.innerHTML='';const f=document.getElementById('wFoot');f.style.flexDirection='row';f.style.alignItems='';
-  f.innerHTML=run?'<div class="rdbtn" style="width:100%"><button class="btn" onclick="cancelRead()">បោះបង់</button><button class="btn'+(W.skip?' on':'')+'" onclick="W.skip=!W.skip;W.mark=false;W.skipFrom=-1;renderW()">» រំលងកំណាត់</button><button class="btn'+(W.mark?' on':'')+'" onclick="W.mark=!W.mark;W.skip=false;W.skipFrom=-1;renderW()">📍 អានដល់</button><button class="btn pri" onclick="endRead()">✓ អានចប់</button></div>'
+  f.innerHTML=run?'<div class="rdbtn" style="width:100%"><button class="btn" onclick="cancelRead()">បោះបង់</button><button class="btn'+(W.skip?' on':'')+'" onclick="W.skip=!W.skip;W.mark=false;W.skipFrom=-1;renderW()">» រំលងកំណាត់</button><button class="btn pri" onclick="endRead()">✓ អានចប់</button></div>'
    :'<div class="rdbtn" style="width:100%"><button class="btn" onclick="W.step=2;renderW()">អានម្តងទៀត</button><button class="btn pri" onclick="toResult()">លទ្ធផល</button></div>';
 }
 function cancelRead(){stopTimer();W.step=2;W.phase='run';renderW()}
