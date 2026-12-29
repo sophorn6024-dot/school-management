@@ -579,7 +579,7 @@ function r2(body,foot){
   f.innerHTML='<button class="btn pri" style="height:58px;font-size:18px" onclick="goRead()">▶ ចាប់ផ្តើម '+kn(W.secs)+' វិនាទី</button>'
    +'<div class="rdbtn"><button class="btn" onclick="W.step=1;renderW()">ប្តូរអត្ថបទ</button><button class="btn" onclick="lpPrint()">🖨 បោះពុម្ព</button><button class="btn'+(W.big?' on':'')+'" onclick="W.big=!W.big;renderW()">អក្សរធំ</button></div>';
 }
-function goRead(){W.step=3;W.stop=-1;W.elapsed=0;W.err=new Set();W.skip=false;W.phase='run';renderW();beginRead()}
+function goRead(){W.step=3;W.stop=-1;W.elapsed=0;W.err=new Set();W.skip=false;W.skipFrom=-1;W.phase='run';renderW();beginRead()}
 function fmt(s){s=Math.max(0,Math.ceil(s));return kn(Math.floor(s/60))+':'+kn(String(s%60).padStart(2,'0'))}
 function textHtml(cls){return tokenize(W.text).map(t=>t.w<0?esc(t.t):'<span class="w'+(cls?cls(t.w):'')+'" data-i="'+t.w+'">'+esc(t.t)+'</span>').join('')}
 function segs(){const out=[];let cur=[];
@@ -587,17 +587,17 @@ function segs(){const out=[];let cur=[];
   if(cur.length)out.push(cur);return out}
 function r3(body,foot){
   const run=W.phase==='run',left=Math.max(0,W.secs-W.elapsed);
-  const hint=run?(W.skip?'ចុចពាក្យដំបូងនៃកំណាត់ដែលសិស្សរំលង':'ចុចពាក្យដែលសិស្សអានខុស ឬរំលង · ចុចម្ដងទៀត = ដកចេញ'):'ចុចពាក្យដែលសិស្សអានដល់ រួចចុច «លទ្ធផល»';
+  const hint=run?(W.skip?(W.skipFrom>=0?'ចុចពាក្យចុងក្រោយដែលសិស្សរំលង':'ចុចពាក្យដំបូងដែលសិស្សរំលង'):'ចុចពាក្យដែលសិស្សអានខុស ឬរំលង · ចុចម្ដងទៀត = ដកចេញ'):'ចុចពាក្យដែលសិស្សអានដល់ រួចចុច «លទ្ធផល»';
   body.innerHTML='<div class="tmr" id="tmr"><b id="clk">'+kn(Math.ceil(left))+'</b><div class="tbar"><i id="tbi" style="width:'+Math.min(100,W.elapsed/W.secs*100)+'%"></i></div></div>'
    +'<div class="note" style="text-align:center;margin:0 0 10px" id="hint">'+hint+'</div><div id="rd">'
-   +segs().map(sg=>'<div class="chseg">'+sg.map(c=>'<button class="ch'+(W.err.has(c.w)?' err':'')+(!run&&W.stop>=0?(c.w<W.stop?' up':c.w===W.stop?' stop':''):'')+'" data-i="'+c.w+'">'+esc(c.t)+'</button>').join('')+'</div>').join('')+'</div>';
+   +segs().map(sg=>'<div class="chseg">'+sg.map(c=>'<button class="ch'+(W.err.has(c.w)?' err':'')+(W.skip&&W.skipFrom===c.w?' cur':'')+(!run&&W.stop>=0?(c.w<W.stop?' up':c.w===W.stop?' stop':''):'')+'" data-i="'+c.w+'">'+esc(c.t)+'</button>').join('')+'</div>').join('')+'</div>';
   document.getElementById('rd').onclick=e=>{const b=e.target.closest('.ch');if(!b)return;const i=+b.dataset.i;
     if(W.phase!=='run'){W.stop=i;paintStop();return}
-    if(W.skip){const sg=segs().find(g=>g.some(c=>c.w===i));if(sg){const ids=sg.filter(c=>c.w>=i).map(c=>c.w);const all=ids.every(x=>W.err.has(x));ids.forEach(x=>all?W.err.delete(x):W.err.add(x))}W.skip=false;renderW();return}
+    if(W.skip){if(W.skipFrom<0){W.skipFrom=i;renderW();return}const lo=Math.min(W.skipFrom,i),hi=Math.max(W.skipFrom,i);let all=true;for(let k=lo;k<=hi;k++)if(!W.err.has(k))all=false;for(let k=lo;k<=hi;k++)all?W.err.delete(k):W.err.add(k);W.skip=false;W.skipFrom=-1;renderW();return}
     if(W.err.has(i))W.err.delete(i);else W.err.add(i);
     b.classList.toggle('err',W.err.has(i))};
   foot.innerHTML='';const f=document.getElementById('wFoot');f.style.flexDirection='row';f.style.alignItems='';
-  f.innerHTML=run?'<div class="rdbtn" style="width:100%"><button class="btn" onclick="cancelRead()">បោះបង់</button><button class="btn'+(W.skip?' on':'')+'" onclick="W.skip=!W.skip;renderW()">» រំលងកំណាត់</button><button class="btn pri" onclick="endRead()">✓ អានចប់</button></div>'
+  f.innerHTML=run?'<div class="rdbtn" style="width:100%"><button class="btn" onclick="cancelRead()">បោះបង់</button><button class="btn'+(W.skip?' on':'')+'" onclick="W.skip=!W.skip;W.skipFrom=-1;renderW()">» រំលងកំណាត់</button><button class="btn pri" onclick="endRead()">✓ អានចប់</button></div>'
    :'<div class="rdbtn" style="width:100%"><button class="btn" onclick="W.step=2;renderW()">អានម្តងទៀត</button><button class="btn pri" onclick="toResult()">លទ្ធផល</button></div>';
 }
 function cancelRead(){stopTimer();W.step=2;W.phase='run';renderW()}
@@ -625,11 +625,14 @@ function r4(body,foot){
     const c=calc(),std=stdVal(),p=std==null?null:c.wpm>=std;
     document.getElementById('rErr').textContent=kn(c.err);document.getElementById('rWpm').textContent=kn(c.wpm);
     const v=document.getElementById('rVer');v.className='verdict '+(p===true?'y':p===false?'x':'');v.textContent=p===true?'✅ ដល់ស្តង់ដារ (≥ '+kn(std)+')':p===false?'⚠️ មិនទាន់ដល់ស្តង់ដារ (≥ '+kn(std)+')':'មិនទាន់មានស្តង់ដារ'};
-  foot.innerHTML='<button class="btn" style="height:48px" onclick="W.step=2;renderW()">វាស់ម្តងទៀត</button><button class="btn ok" style="height:48px;min-width:140px" onclick="saveRes()">រក្សាទុកលទ្ធផល</button>';
+  foot.innerHTML='<button class="btn" style="height:48px" onclick="W.step=2;renderW()">វាស់ម្តងទៀត</button><button class="btn ok" style="height:48px;min-width:140px" onclick="saveRes()">រក្សាទុកលទ្ធផល</button>'+(hasNext()?'<button class="btn pri" style="height:48px;min-width:140px" onclick="saveRes(true)">រក្សាទុក ហើយទៅសិស្សបន្ទាប់ ›</button>':'');
 }
-function saveRes(){const c=calc();recs()[W.sid]={w:c.wpm,read:c.read,err:c.err,secs:Math.round(c.secs),lesson:W.title,d:document.getElementById('dtIn').value||''};
-  setDirty(true);stats();drawList();stopTimer();W=null;document.getElementById('wBg').classList.remove('show');document.getElementById('wModal').classList.remove('full');wFrameOff();
-  toast('✅ បានកត់ល្បឿន '+kn(c.wpm)+' ពាក្យ/នាទី');openPick()}
+function hasNext(){const i=students.findIndex(x=>x.id===W.sid);return i>=0&&i<students.length-1}
+function saveRes(next){const c=calc();const ni=next?students.findIndex(x=>x.id===W.sid)+1:-1;const keep={tab:W.tab,li:W.li,ii:W.ii,title:W.title,src:W.src,text:W.text,checked:W.checked,q:W.q,secs:W.secs,big:W.big,show:W.show};recs()[W.sid]={w:c.wpm,read:c.read,err:c.err,secs:Math.round(c.secs),lesson:W.title,d:document.getElementById('dtIn').value||''};
+  setDirty(true);stats();drawList();stopTimer();W=null;document.getElementById('wBg').classList.remove('show');document.getElementById('wModal').classList.remove('full');
+  toast('✅ បានកត់ល្បឿន '+kn(c.wpm)+' ពាក្យ/នាទី');
+  if(next&&ni>0&&ni<students.length){startW(ni);Object.assign(W,keep,{step:2});renderW();return}
+  wFrameOff();openPick()}
 
 /* ===== បោះពុម្ព / Excel ===== */
 function headLines(){const d=PROF||{},school=(d.school_name||'').trim()||'សាលាបឋមសិក្សាកំពង់ល្ពៅ',t=d.head_type||'oc',L=[];
