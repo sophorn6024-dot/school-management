@@ -179,16 +179,27 @@ textarea.tx{width:100%;min-height:190px;border-radius:14px;border:1.5px solid va
 #pv .scr{flex:1;overflow:auto;padding:14px 0 40px;text-align:center}
 #pvScale{display:inline-block;transform-origin:top left;text-align:left}
 #paper{box-shadow:0 6px 28px rgba(0,0,0,.45);background:#fff;display:inline-block}
-.pvmenu{position:absolute;z-index:7100;background:#262a31;color:#fff;border:1.5px solid #4a505b;border-radius:14px;padding:12px;display:none;min-width:240px;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+.pvmenu{position:fixed;z-index:7100;background:#26292f;color:#e8eaed;border:1px solid #3a3f48;border-radius:22px;padding:18px;display:none;width:min(520px,calc(100vw - 16px));max-height:calc(100vh - 100px);overflow:auto;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+.pvmenu .ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.pvmenu .ph b{font-size:18px}
+.pvmenu .prs{background:none;border:0;color:#aeb4bd;font-size:14px;cursor:pointer;font-family:inherit}
+.pvmenu .pse{color:#aeb4bd;font-weight:700;font-size:14px;margin:6px 0 10px}
+.pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.ptile{min-height:62px;border-radius:14px;border:1px solid #3a3f48;background:#33373e;color:#d7dbe0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;font-family:inherit;font-size:14px;padding:4px}
+.ptile b{font-size:17px}.ptile small{font-size:12px;color:#9aa1ab}
+.ptile.on{background:#0a84c6;border-color:#3aa6e0;color:#fff}.ptile.on small{color:#d6eefb}
+.prow{display:flex;align-items:center;gap:10px;margin:10px 0;flex-wrap:wrap}.prow .pl{min-width:60px;color:#aeb4bd;font-size:15px}
+.pst{width:42px;height:42px;border-radius:12px;border:0;background:#383c44;color:#e8eaed;font-size:20px;cursor:pointer}
+.pbox{display:flex;align-items:center;justify-content:center;gap:6px;width:120px;height:44px;border-radius:12px;background:#33373e}
+.pbox input{width:58px!important;height:auto!important;background:none!important;border:0!important;color:#fff;font-size:17px;text-align:center;padding:0!important;outline:none}
+.pbox span{color:#8b929c;font-size:14px}.pbox.auto input{color:#9aa1ab}
+.prow .pn{color:#8b929c;font-size:13px}
 .pvmenu.show{display:block}
-.pvmenu label{display:block;font-size:12.5px;color:#cbd5e1;margin:8px 0 4px}
-.pvmenu select,.pvmenu input{width:100%;height:38px;border-radius:10px;border:1.5px solid #4a505b;background:#1f2329;color:#fff;padding:0 8px}
 @page{size:A4 portrait;margin:0}
 @media print{
   html.wopen,html.wopen body.lpmode,body.lpmode{background:#fff!important}
   body.lpmode>*:not(#lpPrint){display:none!important}
   body.lpmode #lpPrint{display:block!important;padding:15mm;color:#000;background:#fff}
-  body.lpmode #lpPrint h1{font-size:20pt;text-align:center;margin:0 0 4mm}
+  body.lpmode #lpPrint h1{font-size:34pt;font-weight:800;text-align:center;margin:0 0 10mm;padding-bottom:5mm;border-bottom:3px solid #000;line-height:1.5}
   body.lpmode #lpPrint .m{text-align:center;font-size:12pt;margin-bottom:8mm}
   body.lpmode #lpPrint p{font-size:var(--lpfs,26pt);line-height:2;margin:0}
   html,body{background:#fff!important;color:#000!important;padding:0!important;margin:0!important;min-height:0!important}
@@ -199,9 +210,7 @@ textarea.tx{width:100%;min-height:190px;border-radius:14px;border:1.5px solid va
   #pvScale{transform:none!important;width:auto!important;height:auto!important;display:block!important}
   #paper{box-shadow:none!important;display:block!important}
 }
-#paper .pg{background:#fff;color:#000;font-size:12pt;font-family:'Khmer OS Battambang','Battambang',sans-serif;padding:14mm 15mm;box-sizing:border-box}
-#paper .pg.p{width:210mm;min-height:297mm}
-#paper .pg.l{width:297mm;min-height:210mm}
+#paper .pg{background:#fff;color:#000;font-size:12pt;font-family:'Khmer OS Battambang','Battambang',sans-serif;box-sizing:border-box}
 #paper .c{text-align:center}
 #paper .m{font-family:'Moul','Khmer OS Muol Light',serif;font-weight:400}
 #paper table{width:100%;border-collapse:collapse;margin-top:4mm}
@@ -293,11 +302,26 @@ textarea.tx{width:100%;min-height:190px;border-radius:14px;border:1.5px solid va
   <button class="btn pri" onclick="window.print()"><svg viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z"/></svg>បោះពុម្ព</button>
  </div>
  <div class="pvmenu" id="pvMenu" onclick="event.stopPropagation()">
-  <label>ទិសក្រដាស</label><select id="pvOr" onchange="PV.or=this.value;renderPv()"><option value="p">បញ្ឈរ</option><option value="l">ផ្តេក</option></select>
-  <label>ទំហំអក្សរតារាង (pt)</label><select id="pvFs" onchange="PV.fs=+this.value;renderPv()"><option>10</option><option>11</option><option selected>12</option><option>13</option><option>14</option></select>
-  <label>កម្ពស់ជួរ (mm)</label><select id="pvRh" onchange="PV.rh=+this.value;renderPv()"><option>5</option><option>6</option><option selected>7</option><option>8</option><option>9</option></select>
+ <div class="ph"><b>ការរៀបចំទំព័រ</b><button class="prs" onclick="psReset()">↺ ដើមវិញ</button></div>
+ <div class="pse">ក្រដាស</div>
+ <div class="pgrid">
+  <button class="ptile" data-paper="A4" onclick="setPaper('A4')"><b>A4</b><small>210×297</small></button>
+  <button class="ptile" data-paper="F4" onclick="setPaper('F4')"><b>F4</b><small>216×330</small></button>
+  <button class="ptile" data-or="p" onclick="setOrient('p')"><span>▯ បញ្ឈរ</span></button>
+  <button class="ptile" data-or="l" onclick="setOrient('l')"><span>▭ ផ្តេក</span></button>
  </div>
- <div class="scr" id="pvScr" onclick="document.getElementById('pvMenu').classList.remove('show')"><div id="pvScale"><div id="paper"></div></div></div>
+ <div class="pgrid">
+  <button class="ptile" data-mg="2" onclick="setMg(2)"><span>តូច</span><small>2</small></button>
+  <button class="ptile" data-mg="5" onclick="setMg(5)"><span>មធ្យម</span><small>5</small></button>
+  <button class="ptile" data-mg="10" onclick="setMg(10)"><span>ធំ</span><small>10</small></button>
+  <button class="ptile" data-mg="15" onclick="setMg(15)"><span>ធំបំផុត</span><small>15</small></button>
+ </div>
+ <div class="prow"><span class="pl">គែម</span><button class="pst" onclick="setMg(PV.mg-1)">−</button><div class="pbox"><input id="psMgV" type="number" step="1" onchange="setMg(this.value)"><span>mm</span></div><button class="pst" onclick="setMg(PV.mg+1)">+</button></div>
+ <div class="pse">អក្សរ និងក្រឡា</div>
+ <div class="prow"><span class="pl">អក្សរ</span><button class="pst" onclick="setFs(PV.fs-5)">−</button><div class="pbox"><input id="psFsV" type="number" step="5" onchange="setFs(this.value)"><span>%</span></div><button class="pst" onclick="setFs(PV.fs+5)">+</button></div>
+ <div class="prow"><span class="pl">កម្ពស់ជួរ</span><button class="pst" onclick="setRh(rhMM()-0.2)">−</button><div class="pbox" id="psRhB"><input id="psRhV" type="number" step="0.2" onchange="setRh(this.value)"><span>mm</span></div><button class="pst" onclick="setRh(rhMM()+0.2)">+</button><span class="pn" id="psRhN" onclick="PV.rh=null;psSave()" style="text-decoration:underline dotted;cursor:pointer"></span></div>
+</div>
+<div class="scr" id="pvScr" onclick="document.getElementById('pvMenu').classList.remove('show')"><div id="pvScale"><div id="paper"></div></div></div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -639,8 +663,22 @@ function saveRes(next){const c=calc();const ni=next?students.findIndex(x=>x.id==
 function headLines(){const d=PROF||{},school=(d.school_name||'').trim()||'សាលាបឋមសិក្សាកំពង់ល្ពៅ',t=d.head_type||'oc',L=[];
   if(t==='doc'&&d.dept)L.push(d.dept);if(t!=='s'&&d.office)L.push(d.office);if((t==='oc'||t==='doc')&&d.cluster)L.push(d.cluster);L.push(school);return L}
 function dateKh(iso){if(!iso)return '';const p=iso.split('-');if(p.length<3)return '';const M=['មករា','កុម្ភៈ','មីនា','មេសា','ឧសភា','មិថុនា','កក្កដា','សីហា','កញ្ញា','តុលា','វិច្ឆិកា','ធ្នូ'];return 'ថ្ងៃទី'+kn(+p[2])+' ខែ'+M[+p[1]-1]+' ឆ្នាំ'+kn(p[0])}
-let PV={or:'p',fs:12,rh:7,dt:'',dd:''};
-function rowsRpt(){return students.map((x,i)=>{const w=wpmOf(x.id),p=pass(w),r=recs()[x.id]||{};return{i:i+1,name:x.name,sex:x.sex,w:w==null?'':w,res:p===true?'ដល់':p===false?'មិនទាន់ដល់':'',d:w==null?'':(r.d||(D.date||{})[PH]||document.getElementById('dtIn').value||'')}})}
+let PV={paper:'A4',or:'p',mg:12,fs:100,rh:null,dt:'',dd:''};
+try{Object.assign(PV,JSON.parse(localStorage.getItem('krou_rt_ps')||'{}'))}catch(e){}
+const clampN=(v,a,b)=>Math.max(a,Math.min(b,+v||0));
+function pageDim(){const b=PV.paper==='F4'?{w:216,h:330}:{w:210,h:297};return PV.or==='l'?{w:b.h,h:b.w}:b}
+function rhMM(){return PV.rh==null?+(7*PV.fs/100).toFixed(1):PV.rh}
+function psSave(){try{localStorage.setItem('krou_rt_ps',JSON.stringify({paper:PV.paper,or:PV.or,mg:PV.mg,fs:PV.fs,rh:PV.rh}))}catch(e){}psRender();renderPv()}
+function setPaper(v){PV.paper=v;psSave()}function setOrient(v){PV.or=v;psSave()}
+function setMg(v){PV.mg=clampN(v,0,30);psSave()}function setFs(v){PV.fs=clampN(v,60,150);psSave()}
+function setRh(v){PV.rh=+clampN(v,4,25).toFixed(1);psSave()}
+function psReset(){PV.paper='A4';PV.or='p';PV.mg=12;PV.fs=100;PV.rh=null;psSave()}
+function psRender(){document.querySelectorAll('#pvMenu [data-paper]').forEach(b=>b.classList.toggle('on',b.dataset.paper===PV.paper));
+  document.querySelectorAll('#pvMenu [data-or]').forEach(b=>b.classList.toggle('on',b.dataset.or===PV.or));
+  document.querySelectorAll('#pvMenu [data-mg]').forEach(b=>b.classList.toggle('on',+b.dataset.mg===PV.mg));
+  const set=(id,v)=>{const e=document.getElementById(id);if(e&&document.activeElement!==e)e.value=v};set('psMgV',PV.mg);set('psFsV',PV.fs);set('psRhV',rhMM());
+  document.getElementById('psRhB').classList.toggle('auto',PV.rh==null);document.getElementById('psRhN').textContent=PV.rh==null?'តាមអក្សរ':'កំណត់ដោយដៃ · ចុចដើម្បីតាមអក្សរ'}
+function rowsRpt(){return students.map((x,i)=>{const w=wpmOf(x.id),p=pass(w),r=recs()[x.id]||{};return{i:i+1,name:x.name,sex:x.sex,w:w==null?'':w,rd:r.read==null?'':r.read,er:r.read==null?'':(r.err||0),ok:r.read==null?'':Math.max(0,r.read-(r.err||0)),res:p===true?'ដល់':p===false?'មិនទាន់ដល់':'',d:w==null?'':(r.d||(D.date||{})[PH]||document.getElementById('dtIn').value||'')}})}
 function dshort(iso){if(!iso)return '';const p=iso.split('-');return p.length<3?'':kn(+p[2])+'/'+kn(+p[1])+'/'+kn(p[0])}
 function printRpt(){
   PV.dt=PV.dt||document.getElementById('dtIn').value||new Date().toISOString().slice(0,10);
@@ -668,22 +706,22 @@ function wFrameOn(){frameOn(wSaved,false);document.documentElement.classList.add
 function wFrameOff(){frameOff(wSaved);document.documentElement.classList.remove('wopen')}
 function closePv(){document.getElementById('pv').classList.remove('show');document.getElementById('pvMenu').classList.remove('show');
   pvFrameOff();}
-function togglePvMenu(ev){ev.stopPropagation();const m=document.getElementById('pvMenu'),r=ev.currentTarget.getBoundingClientRect();m.style.left=Math.max(8,Math.min(r.left,innerWidth-260))+'px';m.style.top=(r.bottom+6)+'px';m.classList.toggle('show')}
+function togglePvMenu(ev){ev.stopPropagation();const m=document.getElementById('pvMenu'),r=ev.currentTarget.getBoundingClientRect();psRender();m.classList.toggle('show');const w=m.offsetWidth;m.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px';m.style.top=(r.bottom+6)+'px'}
 function pvFit(){const sc=document.getElementById('pvScale'),pg=document.querySelector('#paper .pg');if(!pg)return;sc.style.transform='none';sc.style.width='';sc.style.height='';
   const w=pg.offsetWidth,h=pg.offsetHeight,avail=document.getElementById('pvScr').clientWidth-16,k=Math.min(1,avail/w);
   sc.style.transform='scale('+k+')';sc.style.width=w+'px';sc.style.height=h+'px';sc.style.marginBottom=(h*k-h)+'px';sc.style.marginRight=(w*k-w)+'px'}
 window.addEventListener('resize',()=>{if(document.getElementById('pv').classList.contains('show'))pvFit()});
 function placeDate(iso){return 'កំពង់ល្ពៅ '+(iso?dateKh(iso):'ថ្ងៃទី......... ខែ......... ឆ្នាំ២០.........')}
 function renderPv(){
-  const rows=rowsRpt(),std=stdVal(),o=PV.or;
-  let st='<style id="pgSz">@page{size:A4 '+(o==='l'?'landscape':'portrait')+';margin:0}</style>';
+  const rows=rowsRpt(),std=stdVal(),o=PV.or,dm=pageDim();
+  let st='<style id="pgSz">@page{size:'+dm.w+'mm '+dm.h+'mm;margin:0}</style>';
   const old=document.getElementById('pgSz');if(old)old.remove();document.head.insertAdjacentHTML('beforeend',st);
   const tested=rows.filter(r=>r.w!=='').length,ok=rows.filter(r=>r.res==='ដល់').length;
-  document.getElementById('paper').innerHTML='<div class="pg '+o+'" style="font-size:'+PV.fs+'pt"><div class="c m" style="font-size:15pt">ព្រះរាជាណាចក្រកម្ពុជា</div><div class="c m" style="font-size:12.5pt">ជាតិ សាសនា ព្រះមហាក្សត្រ</div><div class="c">────── ❖ ──────</div>'
+  document.getElementById('paper').innerHTML='<div class="pg '+o+'" style="width:'+dm.w+'mm;min-height:'+dm.h+'mm;padding:'+PV.mg+'mm;font-size:'+(12*PV.fs/100)+'pt"><div class="c m" style="font-size:15pt">ព្រះរាជាណាចក្រកម្ពុជា</div><div class="c m" style="font-size:12.5pt">ជាតិ សាសនា ព្រះមហាក្សត្រ</div><div class="c">────── ❖ ──────</div>'
    +'<div class="m" style="font-size:11.5pt;line-height:1.9;margin-top:1mm">'+headLines().map(esc).join('<br>')+'<br>ថ្នាក់ទី'+esc(curClass)+'</div>'
    +'<div class="c m" style="font-size:15pt;margin-top:2mm">របាយការណ៍តេស្តល្បឿនអំណាន'+(PH==='a'?'ដើមឆ្នាំ':'ដំណាច់ឆ្នាំ')+'</div><div class="c">ឆ្នាំសិក្សា '+kn(schoolYear())+(std!=null?' · ស្តង់ដារ ≥ '+kn(std)+' ពាក្យ/នាទី':'')+'</div>'
-   +'<table><thead><tr><th style="width:7%">ល.រ</th><th style="width:9%">ថ្នាក់</th><th>ឈ្មោះ</th><th style="width:8%">ភេទ</th><th style="width:13%">ពាក្យ/នាទី</th><th style="width:15%">តាមស្តង់ដារ</th><th style="width:15%">ថ្ងៃធ្វើតេស្ត</th></tr></thead><tbody>'
-   +(rows.length?rows.map(r=>'<tr style="height:'+PV.rh+'mm"><td>'+kn(r.i)+'</td><td>'+esc(curClass)+'</td><td class="l">'+esc(r.name)+'</td><td>'+esc(r.sex)+'</td><td>'+(r.w===''?'':kn(r.w))+'</td><td>'+r.res+'</td><td>'+dshort(r.d)+'</td></tr>').join(''):'<tr><td colspan="7">មិនទាន់មានលទ្ធផលតេស្តអំណានសម្រាប់ឆ្នាំនេះទេ។</td></tr>')+'</tbody></table>'
+   +'<table><thead><tr><th style="width:5%">ល.រ</th><th style="width:7%">ថ្នាក់</th><th>ឈ្មោះ</th><th style="width:6%">ភេទ</th><th style="width:9%">ពាក្យអាន</th><th style="width:9%">អានខុស</th><th style="width:9%">អានត្រូវ</th><th style="width:9%">ពាក្យ/នាទី</th><th style="width:11%">តាមស្តង់ដារ</th><th style="width:11%">ថ្ងៃធ្វើតេស្ត</th></tr></thead><tbody>'
+   +(rows.length?rows.map(r=>'<tr style="height:'+rhMM()+'mm"><td>'+kn(r.i)+'</td><td>'+esc(curClass)+'</td><td class="l">'+esc(r.name)+'</td><td>'+esc(r.sex)+'</td><td>'+(r.rd===''?'':kn(r.rd))+'</td><td>'+(r.er===''?'':kn(r.er))+'</td><td>'+(r.ok===''?'':kn(r.ok))+'</td><td>'+(r.w===''?'':kn(r.w))+'</td><td>'+r.res+'</td><td>'+dshort(r.d)+'</td></tr>').join(''):'<tr><td colspan="10">មិនទាន់មានលទ្ធផលតេស្តអំណានសម្រាប់ឆ្នាំនេះទេ។</td></tr>')+'</tbody></table>'
    +'<div style="margin-top:3mm">សិស្សសរុប '+kn(rows.length)+' នាក់ · បានតេស្ត '+kn(tested)+' នាក់'+(std!=null?' · ដល់ស្តង់ដារ '+kn(ok)+' នាក់':'')+'</div>'
    +'<div class="sg"><div style="flex:1;text-align:center"><div>'+esc(placeDate(PV.dd))+'</div><div class="m" style="font-size:11pt;margin-top:1mm">បានឃើញនិងឯកភាព</div><div class="m" style="font-size:11pt">នាយកសាលា</div>'+(kitStamp()||'<div style="height:22mm"></div>')+(kitDirName()?'<div style="margin-top:2mm">'+esc(kitDirName())+'</div>':'')+'</div><div style="flex:1;text-align:center"><div>'+esc(placeDate(PV.dt))+'</div><div class="m" style="font-size:11pt;margin-top:1mm">អ្នកធ្វើ</div><div style="height:22mm;display:flex;align-items:center;justify-content:center">'+kitSig()+'</div><div>.......................................</div></div></div></div>';
   setTimeout(pvFit,30);
@@ -693,11 +731,11 @@ function dlPdf(){
   if(typeof html2pdf==='undefined'){toast('❌ មិនទាន់ផ្ទុក PDF engine — សាកម្តងទៀត ឬប្រើបោះពុម្ព');return}
   const sc=document.getElementById('pvScale'),tr=sc.style.transform,mb=sc.style.marginBottom,mr=sc.style.marginRight;sc.style.transform='none';sc.style.marginBottom='0';sc.style.marginRight='0';
   const rest=()=>{sc.style.transform=tr;sc.style.marginBottom=mb;sc.style.marginRight=mr};
-  html2pdf().from(el).set({margin:0,filename:'reading_'+curClass+'_'+PH+'.pdf',image:{type:'jpeg',quality:.98},html2canvas:{scale:2,useCORS:true,backgroundColor:'#fff',scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:'a4',orientation:PV.or==='l'?'landscape':'portrait'},pagebreak:{mode:['css','legacy'],avoid:['tr']}}).save().then(rest).catch(e=>{rest();toast('❌ PDF៖ '+(e&&e.message||e))});
+  html2pdf().from(el).set({margin:0,filename:'reading_'+curClass+'_'+PH+'.pdf',image:{type:'jpeg',quality:.98},html2canvas:{scale:2,useCORS:true,backgroundColor:'#fff',scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:[pageDim().w,pageDim().h],orientation:PV.or==='l'?'landscape':'portrait'},pagebreak:{mode:['css','legacy'],avoid:['tr']}}).save().then(rest).catch(e=>{rest();toast('❌ PDF៖ '+(e&&e.message||e))});
 }
 function dlExcel(){const rows=rowsRpt();
-  let h='<html><head><meta charset="UTF-8"></head><body><table border="1"><tr><th>ល.រ</th><th>ឈ្មោះ</th><th>ភេទ</th><th>ពាក្យ/នាទី</th><th>តាមស្តង់ដារ</th></tr>';
-  rows.forEach(r=>{h+='<tr><td>'+r.i+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.sex)+'</td><td>'+r.w+'</td><td>'+r.res+'</td></tr>'});h+='</table></body></html>';
+  let h='<html><head><meta charset="UTF-8"></head><body><table border="1"><tr><th>ល.រ</th><th>ឈ្មោះ</th><th>ភេទ</th><th>ពាក្យអាន</th><th>អានខុស</th><th>អានត្រូវ</th><th>ពាក្យ/នាទី</th><th>តាមស្តង់ដារ</th></tr>';
+  rows.forEach(r=>{h+='<tr><td>'+r.i+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.sex)+'</td><td>'+r.rd+'</td><td>'+r.er+'</td><td>'+r.ok+'</td><td>'+r.w+'</td><td>'+r.res+'</td></tr>'});h+='</table></body></html>';
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+h],{type:'application/vnd.ms-excel'}));a.download='reading_'+curClass+'_'+PH+'.xls';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 init();
 </script>
