@@ -236,7 +236,8 @@ textarea.tx{width:100%;min-height:190px;border-radius:14px;border:1.5px solid va
 #paper .c{text-align:center}
 #paper .m{font-family:'Moul','Khmer OS Muol Light',serif;font-weight:400}
 #paper table{width:100%;border-collapse:collapse;margin-top:4mm}
-#paper th,#paper td{border:1px solid #000;padding:1.2mm 2mm;text-align:center;font-size:inherit}
+#paper th,#paper td{border:1px solid #000;padding:0 1.5mm;text-align:center;font-size:inherit;line-height:1.2;vertical-align:middle;box-sizing:border-box}
+#paper thead th{padding:1mm 1.5mm}
 #paper td.l{text-align:left}
 #paper th{background:#eaf1fb}
 #paper tr{break-inside:avoid}
@@ -752,7 +753,7 @@ function renderPv(){
   document.getElementById('paper').innerHTML='<div class="pg '+o+'" style="width:'+dm.w+'mm;min-height:'+dm.h+'mm;padding:'+PV.mg+'mm;font-size:'+(12*PV.fs/100)+'pt"><div class="c m" style="font-size:15pt">ព្រះរាជាណាចក្រកម្ពុជា</div><div class="c m" style="font-size:12.5pt">ជាតិ សាសនា ព្រះមហាក្សត្រ</div><div class="c">────── ❖ ──────</div>'
    +'<div class="m" style="font-size:11.5pt;line-height:1.9;margin-top:1mm">'+headLines().map(esc).join('<br>')+'<br>ថ្នាក់ទី'+esc(clsKh(curClass))+'</div>'
    +'<div class="c m" style="font-size:15pt;margin-top:2mm">របាយការណ៍តេស្តល្បឿនអំណាន'+phRpt(PH)+'</div><div class="c">ឆ្នាំសិក្សា '+kn(schoolYear())+(std!=null?' · ស្តង់ដារ ≥ '+kn(std)+' ពាក្យ/នាទី':'')+'</div>'
-   +'<table><thead><tr><th style="width:5%">ល.រ</th><th style="width:7%">ថ្នាក់</th><th style="width:1%;white-space:nowrap">ឈ្មោះ</th><th style="width:6%">ភេទ</th><th style="width:9%">ពាក្យអាន</th><th style="width:9%">អានខុស</th><th style="width:9%">អានត្រូវ</th><th style="width:9%">ពាក្យ/នាទី</th><th style="width:11%">តាមស្តង់ដារ</th><th style="width:11%">ថ្ងៃធ្វើតេស្ត</th></tr></thead><tbody>'
+   +'<table style="font-size:'+Math.min(12*PV.fs/100,rhMM()/1.25*2.835).toFixed(2)+'pt"><thead><tr><th style="width:5%">ល.រ</th><th style="width:7%">ថ្នាក់</th><th style="width:1%;white-space:nowrap">ឈ្មោះ</th><th style="width:6%">ភេទ</th><th style="width:9%">ពាក្យអាន</th><th style="width:9%">អានខុស</th><th style="width:9%">អានត្រូវ</th><th style="width:9%">ពាក្យ/នាទី</th><th style="width:11%">តាមស្តង់ដារ</th><th style="width:11%">ថ្ងៃធ្វើតេស្ត</th></tr></thead><tbody>'
    +(rows.length?rows.map(r=>'<tr style="height:'+rhMM()+'mm"><td>'+kn(r.i)+'</td><td>'+esc(clsKh(curClass))+'</td><td class="l" style="white-space:nowrap">'+esc(r.name)+'</td><td>'+esc(r.sex)+'</td><td>'+(r.rd===''?'':kn(r.rd))+'</td><td>'+(r.er===''?'':kn(r.er))+'</td><td>'+(r.ok===''?'':kn(r.ok))+'</td><td>'+(r.w===''?'':kn(r.w))+'</td><td>'+r.res+'</td><td>'+dshort(r.d)+'</td></tr>').join(''):'<tr><td colspan="10">មិនទាន់មានលទ្ធផលតេស្តអំណានសម្រាប់ឆ្នាំនេះទេ។</td></tr>')+'</tbody></table>'
    +'<div style="margin-top:3mm">សិស្សសរុប '+kn(rows.length)+' នាក់ · បានតេស្ត '+kn(tested)+' នាក់'+(std!=null?' · ដល់ស្តង់ដារ '+kn(ok)+' នាក់':'')+'</div>'
    +'<div class="sg"><div style="flex:1;text-align:center"><div>'+esc(placeDate(PV.dd))+'</div><div class="m" style="font-size:11pt;margin-top:1mm">បានឃើញនិងឯកភាព</div><div class="m" style="font-size:11pt">នាយកសាលា</div>'+(kitStamp()||'<div style="height:22mm"></div>')+(kitDirName()?'<div style="margin-top:2mm">'+esc(kitDirName())+'</div>':'')+'</div><div style="flex:1;text-align:center"><div>'+esc(placeDate(PV.dt))+'</div><div class="m" style="font-size:11pt;margin-top:1mm">អ្នកធ្វើ</div><div style="height:22mm;display:flex;align-items:center;justify-content:center">'+kitSig()+'</div><div>.......................................</div></div></div></div>';
