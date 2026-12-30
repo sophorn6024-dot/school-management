@@ -759,13 +759,17 @@ function renderPv(){
    +'<div class="sg"><div style="flex:1;text-align:center"><div>'+esc(placeDate(PV.dd))+'</div><div class="m" style="font-size:11pt;margin-top:1mm">បានឃើញនិងឯកភាព</div><div class="m" style="font-size:11pt">នាយកសាលា</div>'+(kitStamp()||'<div style="height:22mm"></div>')+(kitDirName()?'<div style="margin-top:2mm">'+esc(kitDirName())+'</div>':'')+'</div><div style="flex:1;text-align:center"><div>'+esc(placeDate(PV.dt))+'</div><div class="m" style="font-size:11pt;margin-top:1mm">អ្នកធ្វើ</div><div style="height:22mm;display:flex;align-items:center;justify-content:center">'+kitSig()+'</div><div>.......................................</div></div></div></div>';
   setTimeout(pvFit,30);
 }
-function printPv(){
-  const pg=document.querySelector('#paper .pg');if(!pg){return}
+function pvPrintHtml(){
+  const pg=document.querySelector('#paper .pg');if(!pg)return '';
   let css='';
   for(const sh of document.styleSheets){let rules;try{rules=sh.cssRules}catch(e){continue}
-    for(const r of rules){if(r.cssText&&(/^#paper|^@page/.test(r.cssText)))css+=r.cssText+'\n'}}
-  const dm=pageDim();
-  const html='<!DOCTYPE html><html><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Moul&display=swap" rel="stylesheet"><style>@page{size:'+dm.w+'mm '+dm.h+'mm;margin:0}html,body{margin:0;padding:0;background:#fff}#paper{display:block;box-shadow:none}#paper .pg{margin:0}'+css+'</style></head><body><div id="paper">'+pg.outerHTML+'</div></body></html>';
+    for(const r of rules){if(r.cssText&&(/^#paper/.test(r.cssText)))css+=r.cssText+'\n'}}
+  const dm=pageDim(),mg=PV.mg;
+  return '<!DOCTYPE html><html><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Moul&display=swap" rel="stylesheet"><style>@page{size:'+dm.w+'mm '+dm.h+'mm;margin:'+mg+'mm}html,body{margin:0;padding:0;background:#fff}'+css
+   +'#paper{display:block;box-shadow:none}#paper .pg{margin:0!important;padding:0!important;width:'+(dm.w-2*mg)+'mm!important;min-height:0!important}thead{display:table-header-group}tfoot{display:table-footer-group}tr{break-inside:avoid;page-break-inside:avoid}.sg{break-inside:avoid;page-break-inside:avoid}</style></head><body><div id="paper">'+pg.outerHTML+'</div></body></html>';
+}
+function printPv(){
+  const html=pvPrintHtml();if(!html)return;const dm=pageDim();
   const old=document.getElementById('prFrame');if(old)old.remove();
   const fr=document.createElement('iframe');fr.id='prFrame';fr.style.cssText='position:fixed;left:-99999px;top:0;width:'+dm.w+'mm;height:'+dm.h+'mm;border:0';
   document.body.appendChild(fr);
