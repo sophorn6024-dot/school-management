@@ -733,10 +733,23 @@ function frameOn(store,hideSib){
     keep(fe,[['position','fixed'],['inset','0'],['top','0'],['left','0'],['width','100vw'],['height','100vh'],['max-width','none'],['max-height','none'],['z-index','2147483000'],['border','0'],['margin','0'],['border-radius','0'],['animation','none'],['transform','none'],['background','transparent']]);
   }catch(e){console.warn('frame',e)}}
 function frameOff(store){try{store.reverse().forEach(([el,st])=>{if(st===null)el.removeAttribute('style');else el.setAttribute('style',st)})}catch(e){}store.length=0}
-function pvFrameOn(){frameOn(pvSaved,true)}
-function pvFrameOff(){frameOff(pvSaved)}
-function wFrameOn(){frameOn(wSaved,false);document.documentElement.classList.add('wopen')}
-function wFrameOff(){frameOff(wSaved);document.documentElement.classList.remove('wopen')}
+let OVS=0,IGN=0;
+function ovOpen(){if(OVS)return;OVS=1;try{history.pushState({rtov:1},'')}catch(e){OVS=0}}
+function ovClose(){if(!OVS)return;OVS=0;IGN=1;try{history.back()}catch(e){IGN=0}setTimeout(()=>{IGN=0},600)}
+function pvFrameOn(){frameOn(pvSaved,true);ovOpen()}
+function pvFrameOff(){frameOff(pvSaved);ovClose()}
+function wFrameOn(){frameOn(wSaved,false);document.documentElement.classList.add('wopen');ovOpen()}
+function wFrameOff(){frameOff(wSaved);document.documentElement.classList.remove('wopen');ovClose()}
+window.addEventListener('popstate',()=>{
+  if(IGN){IGN=0;return}
+  if(!OVS)return;OVS=0;
+  /* ចុច Back ពេល overlay បើក → បិទ overlay ហើយស្ដារ index */
+  try{if(W){stopTimer();W=null}}catch(e){}
+  try{document.getElementById('wModal').classList.remove('full');document.getElementById('wBg').classList.remove('show')}catch(e){}
+  try{document.getElementById('pv').classList.remove('show');document.getElementById('pvMenu').classList.remove('show')}catch(e){}
+  frameOff(wSaved);frameOff(pvSaved);document.documentElement.classList.remove('wopen');
+});
+['pagehide','beforeunload'].forEach(ev=>window.addEventListener(ev,()=>{try{frameOff(wSaved);frameOff(pvSaved);document.documentElement.classList.remove('wopen')}catch(e){}}));
 function closePv(){document.getElementById('pv').classList.remove('show');document.getElementById('pvMenu').classList.remove('show');
   pvFrameOff();}
 function togglePvMenu(ev){ev.stopPropagation();const m=document.getElementById('pvMenu'),r=ev.currentTarget.getBoundingClientRect();psRender();m.classList.toggle('show');const w=m.offsetWidth;m.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px';m.style.top=(r.bottom+6)+'px'}
