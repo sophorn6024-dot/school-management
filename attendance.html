@@ -3141,9 +3141,35 @@ exports.default = {
     function pad2(n) { return String(n).padStart(2, '0'); }
 
     /* ឆ្នាំសិក្សា៖ ចាប់ពីខែ SCHOOL_YEAR_START_MONTH រហូតដល់ខែមុនវា នៅឆ្នាំបន្ទាប់ */
+    /* 🌟 ឆ្នាំសិក្សារបស់ថ្នាក់សកម្ម (ពី staff_class_list.school_year) — បើមាន ប្រើវា ជំនួសការគណនាពីកាលបរិច្ឆេទ */
+    var ACTIVE_SY = 0;   /* ឆ្នាំចាប់ផ្តើម ឧ. 2026 */
+    async function loadActiveSchoolYear() {
+      try {
+        var pw = ''; try { pw = localStorage.getItem('krou_pw') || ''; } catch (e) {}
+        if (!CURRENT_USER || !CURRENT_USER.username || !pw) return;
+        var r = await sb.rpc('staff_class_list', { p_u: CURRENT_USER.username, p_p: pw });
+        var d = r && r.data;
+        if (!d || d.error || !d.rows) return;
+        var act = String(d.active || '').toLowerCase(), found = null;
+        d.rows.forEach(function(x) {
+          if (String(x.name || '').replace(/^ថ្នាក់ទី\s*/, '').trim().toLowerCase() === act) found = x;
+        });
+        var m = found && String(found.school_year || '').match(/(\d{4})/);
+        var y = m ? parseInt(m[1], 10) : 0;
+        if (y && y !== ACTIVE_SY) {
+          ACTIVE_SY = y;
+          if (typeof currentClassName !== 'undefined' && currentClassName && typeof loadAttendanceSummary === 'function') loadAttendanceSummary();
+        }
+      } catch (e) { console.warn('active school year', e); }
+    }
+    function schoolYearLabelKh() {
+      var l = getSchoolYearRange(selectedDate).label;
+      return String(l).replace(/\d/g, function(d) { return KHMER_DIGITS[d]; });
+    }
+    loadActiveSchoolYear();
     function getSchoolYearRange(dateObj) {
       var y = dateObj.getFullYear(), m = dateObj.getMonth() + 1;
-      var startY = (m >= SCHOOL_YEAR_START_MONTH) ? y : y - 1;
+      var startY = ACTIVE_SY || ((m >= SCHOOL_YEAR_START_MONTH) ? y : y - 1);
       var endLastDay = new Date(startY + 1, SCHOOL_YEAR_START_MONTH - 1, 0);
       return {
         label: startY + '-' + (startY + 1),
@@ -4003,9 +4029,9 @@ exports.default = {
                 ${(kitHasProf() ? schoolHeadLines(PROF) : ['សាលាបឋមសិក្សាកំពង់ល្ពៅ']).map(t => '<div class="f-moul">' + escapeHtml(t) + '</div>').join('')}
                 <div class="f-moul">ថ្នាក់ទី ${__kc(currentClassName)}</div>
               </div>
-              <div style="text-align:center;">
+              <div style="text-align:center; align-self:stretch; display:flex; flex-direction:column;">
                 <div class="f-moul" style="font-size:14.5px; margin-bottom:2px;">បញ្ជីវត្តមានប្រចាំខែ ${mName} ឆ្នាំ ${toKhmerNum(currentYear)}</div>
-                <div class="f-moul" style="font-size:12px;">ឆ្នាំសិក្សា ២០២៦-២០២៧</div>
+                <div class="f-moul" style="font-size:14.5px; margin-top:auto; padding-top:4px;">ឆ្នាំសិក្សា ${schoolYearLabelKh()}</div>
               </div>
               ${(window.RPT_SPLIT && daysCount >= 20) ? '<div></div>' : `<div class="att-cnt-top" style="align-self:end; text-align:right; font-size:13px; font-weight:700; line-height:1.6; white-space:nowrap;">សិស្សសរុប&nbsp;<strong>${totalStudents} នាក់</strong> / ស្រី&nbsp;<strong>${femaleCount} នាក់</strong> / ប្រុស&nbsp;<strong>${totalStudents - femaleCount} នាក់</strong></div>`}
             </div>
@@ -4199,9 +4225,9 @@ exports.default = {
                 ${(kitHasProf() ? schoolHeadLines(PROF) : ['សាលាបឋមសិក្សាកំពង់ល្ពៅ']).map(t => '<div class="f-moul">' + escapeHtml(t) + '</div>').join('')}
                 <div class="f-moul">ថ្នាក់ទី ${__kc(currentClassName)}</div>
               </div>
-              <div style="text-align:center;">
+              <div style="text-align:center; align-self:stretch; display:flex; flex-direction:column;">
                 <div class="f-moul" style="font-size:14.5px; margin-bottom:2px;">តារាងសរុបអវត្តមានប្រចាំឆ្នាំ</div>
-                <div class="f-moul" style="font-size:12px;">ឆ្នាំសិក្សា ២០២៦-២០២៧</div>
+                <div class="f-moul" style="font-size:14.5px; margin-top:auto; padding-top:4px;">ឆ្នាំសិក្សា ${schoolYearLabelKh()}</div>
               </div>
               <div></div>
             </div>

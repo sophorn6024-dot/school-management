@@ -378,7 +378,15 @@ async function rpc(fn,args){
   if(data&&data.error){if(data.error==='auth'){try{localStorage.removeItem('krou_pw')}catch(e){}}throw new Error(data.error==='forbidden'?'គ្មានសិទ្ធិលើថ្នាក់នេះ':data.error==='auth'?'ពាក្យសម្ងាត់មិនត្រឹមត្រូវ — ចូលប្រព័ន្ធឡើងវិញ':String(data.error))}
   return data;
 }
-function schoolYear(){const d=new Date(),s=d.getMonth()>=10?d.getFullYear():d.getFullYear()-1;return s+'-'+(s+1)}
+let SYMAP={},ACTSY='';
+function schoolYear(){
+  const k=String(curClass||'').toLowerCase();if(SYMAP[k])return SYMAP[k];if(ACTSY)return ACTSY;
+  const d=new Date(),s=d.getMonth()>=10?d.getFullYear():d.getFullYear()-1;return s+'-'+(s+1)}
+async function loadYears(){
+  try{const d=await rpc('staff_class_list',{});
+    if(d&&!d.error&&d.rows){const act=String(d.active||'').toLowerCase();
+      d.rows.forEach(r=>{const n=cleanGrade(String(r.name||'')).toLowerCase();if(r.school_year){SYMAP[n]=String(r.school_year);if(n===act||String(r.name).replace(/^ថ្នាក់ទី\s*/,'').toLowerCase()===act)ACTSY=String(r.school_year)}})}
+  }catch(e){}}
 
 let curClass='',students=[],D={},dirty=false,seq=0,PH='a',TAB='all',PROF=null;
 const MON=['មករា','កុម្ភៈ','មីនា','មេសា','ឧសភា','មិថុនា','កក្កដា','សីហា','កញ្ញា','តុលា','វិច្ឆិកា','ធ្នូ'];
@@ -394,7 +402,7 @@ async function init(){
   if(!USER||!USER.username){document.getElementById('main').style.display='none';document.getElementById('auth').style.display='block';return}
   document.getElementById('dtIn').value=new Date().toISOString().slice(0,10);
   const sel=document.getElementById('clsSel'),mine=cleanGrade(USER_CLASS.split?USER_CLASS.split(/[,;،]/)[0]:USER_CLASS);
-  loadKit();
+  loadKit();await loadYears();
   if(!IS_ADMIN){
     if(!mine){document.getElementById('list').innerHTML='<div class="empty">⚠️ អ្នកមិនទាន់មានថ្នាក់ — សូមបង្កើតថ្នាក់ក្នុង «ថ្នាក់របស់ខ្ញុំ» ជាមុន</div>';return}
     curClass=mine;await load();return;

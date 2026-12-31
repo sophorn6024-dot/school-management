@@ -3899,7 +3899,8 @@ function renderSidebarProfile() {
   if (nameEl) nameEl.innerText = TEACHER_NAME || (IS_ADMIN ? "អ្នកគ្រប់គ្រង" : "លោកគ្រូ/អ្នកគ្រូ");
   if (roleEl) roleEl.innerText = IS_ADMIN ? "អ្នកគ្រប់គ្រងប្រព័ន្ធ" : "គ្រូបង្រៀន";
   const currentYear = new Date().getFullYear();
-  const academicYear = CLASS_YEAR || `${currentYear}-${currentYear + 1}`;
+  const _sy = new Date().getMonth() >= 10 ? currentYear : currentYear - 1;
+  const academicYear = CLASS_YEAR || `${_sy}-${_sy + 1}`;
   if (classYearEl) {
     if (IS_ADMIN) classYearEl.innerText = `គ្រប់ថ្នាក់ · ${academicYear}`;
     else { const cls = cleanGrade(ASSIGNED_CLASS); classYearEl.innerText = cls ? `ថ្នាក់ទី ${cls} · ${academicYear}` : `ទូទៅ · ${academicYear}`; }
@@ -4170,7 +4171,8 @@ function navigate(page, el) {
   overlay.classList.add('show');
   const currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
   const themeConfig = dayCfg();
-  frame.src = `${page}.html?theme=${encodeURIComponent(currentTheme)}&primary=${encodeURIComponent(softPalette(themeConfig, currentTheme === 'dark').primary)}${(PENDING_VIEW && page === PENDING_PAGE) ? '&view=' + encodeURIComponent(PENDING_VIEW) : ''}${(function(){try{var b=sessionStorage.getItem('krou_bust');return b?'&_v='+b:''}catch(e){return ''}})()}`;
+  { const _u = `${page}.html?theme=${encodeURIComponent(currentTheme)}&primary=${encodeURIComponent(softPalette(themeConfig, currentTheme === 'dark').primary)}${(PENDING_VIEW && page === PENDING_PAGE) ? '&view=' + encodeURIComponent(PENDING_VIEW) : ''}${(function(){try{var b=sessionStorage.getItem('krou_bust');return b?'&_v='+b:''}catch(e){return ''}})()}`;
+    try { frame.contentWindow.location.replace(new URL(_u, window.location.href).href); } catch (e) { frame.src = _u; } }
   if (!SOLO) PENDING_VIEW = '';   /* tab របាយការណ៍ (SOLO) រក្សាទុក ព្រោះ navigate ត្រូវបានហៅច្រើនដង */
   /* លាក់ «កំពុងផ្ទុក» ភ្លាមពេលទំព័រកូនអាចប្រើបាន (មិនរង់ចាំ font/CDN ចប់) */
   const want = page + '.html';
@@ -4224,7 +4226,9 @@ window.addEventListener('message', (ev) => {
 });
 window.addEventListener('hashchange', () => {
   const h = window.location.hash.replace('#', '');
-  if (h && h !== currentPage && CURRENT_USER && CURRENT_USER.username) navigate(h, null);
+  if (!(CURRENT_USER && CURRENT_USER.username)) return;
+  if (!h) { if (currentPage !== 'dashboard') navigate('dashboard', null); return; }
+  if (h !== currentPage) navigate(h, null);
 });
 function alignCollapseBtn() {
   try {
