@@ -3923,9 +3923,9 @@ exports.default = {
               <td class="att-nm" style="text-align:left; padding-left:4px; font-weight:bold;">${s.name}${dropTag}</td>
               <td${['ស្រី','f','female'].indexOf(String(s.sex || '').trim().toLowerCase()) > -1 ? ' style="color:#dc2626; font-weight:bold;"' : ''}>${s.sex || 'ប្រុស'}</td>`,
             days: dArr,
-            tail: `<td style="font-weight:bold; color:#2563eb;">${studentPermCount > 0 ? studentPermCount : ''}</td>
-              <td style="font-weight:bold; color:#dc2626;">${studentAbsCount > 0 ? studentAbsCount : ''}</td>
-              <td style="font-weight:bold;">${(studentPermCount + studentAbsCount) > 0 ? (studentPermCount + studentAbsCount) : ''}</td>`
+            tail: `<td style="font-weight:bold; color:#2563eb;">${studentPermCount}</td>
+              <td style="font-weight:bold; color:#dc2626;">${studentAbsCount}</td>
+              <td style="font-weight:bold;">${studentPermCount + studentAbsCount}</td>`
           });
         });
 
@@ -3937,8 +3937,8 @@ exports.default = {
             tdT[d] = `<td class="${isHol ? 'holiday-cell' : 'weekend-col'}"></td>`;
             tdF[d] = `<td class="${isHol ? 'holiday-cell' : 'weekend-col'}"></td>`;
           } else {
-            var tVal = dailyTotalAbsence[d] > 0 ? dailyTotalAbsence[d] : '';
-            var fVal = dailyFemaleAbsence[d] > 0 ? dailyFemaleAbsence[d] : '';
+            var tVal = dailyTotalAbsence[d] > 0 ? dailyTotalAbsence[d] : 0;
+            var fVal = dailyFemaleAbsence[d] > 0 ? dailyFemaleAbsence[d] : 0;
             tdT[d] = `<td style="font-weight:bold; font-size:9px;">${tVal}</td>`;
             tdF[d] = `<td style="font-weight:bold; font-size:9px; color:#dc2626;">${fVal}</td>`;
           }
@@ -4005,7 +4005,7 @@ exports.default = {
               </div>
               <div style="text-align:center;">
                 <div class="f-moul" style="font-size:14.5px; margin-bottom:2px;">បញ្ជីវត្តមានប្រចាំខែ ${mName} ឆ្នាំ ${toKhmerNum(currentYear)}</div>
-                <div style="font-size:12px; font-weight:bold;">ឆ្នាំសិក្សា ២០២៦-២០២៧</div>
+                <div class="f-moul" style="font-size:12px;">ឆ្នាំសិក្សា ២០២៦-២០២៧</div>
               </div>
               ${(window.RPT_SPLIT && daysCount >= 20) ? '<div></div>' : `<div class="att-cnt-top" style="align-self:end; text-align:right; font-size:13px; font-weight:700; line-height:1.6; white-space:nowrap;">សិស្សសរុប&nbsp;<strong>${totalStudents} នាក់</strong> / ស្រី&nbsp;<strong>${femaleCount} នាក់</strong> / ប្រុស&nbsp;<strong>${totalStudents - femaleCount} នាក់</strong></div>`}
             </div>
@@ -4201,7 +4201,7 @@ exports.default = {
               </div>
               <div style="text-align:center;">
                 <div class="f-moul" style="font-size:14.5px; margin-bottom:2px;">តារាងសរុបអវត្តមានប្រចាំឆ្នាំ</div>
-                <div style="font-size:12px; font-weight:bold;">ឆ្នាំសិក្សា ២០២៦-២០២៧</div>
+                <div class="f-moul" style="font-size:12px;">ឆ្នាំសិក្សា ២០២៦-២០២៧</div>
               </div>
               <div></div>
             </div>
