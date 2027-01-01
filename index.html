@@ -1616,7 +1616,7 @@ document.addEventListener('DOMContentLoaded',function(){ var f=document.getEleme
                 <div class="hero-sub-meta" id="dashHeroSubMeta">ថ្នាក់ទី... · សិស្ស 0 នាក់</div>
               </div>
             </div>
-            <div class="dash-clock" id="dashClock"><div class="ck-time"><span class="ck-hm" id="ckHm">--:--</span><span class="ck-s" id="ckS">00</span><span class="ck-p" id="ckP"></span></div><div class="ck-line"><div id="ckLunar"></div><div id="ckSolar"></div></div></div>
+            <div class="dash-clock" id="dashClock"><div class="ck-time"><span class="ck-hm" id="ckHm">--:--</span><span class="ck-s" id="ckS">00</span><span class="ck-p" id="ckP"></span></div><div class="ck-line"><div id="ckLunar"></div><div id="ckSolar"></div><div id="ckHol" style="display:none;font-weight:800;color:#ef4444;-webkit-text-fill-color:#ef4444"></div></div></div>
             <div class="hero-banner-right">
               <div class="hero-stat-card">
                 <div class="h-stat-top"><span class="lbl">សិស្ស</span><span class="chip g"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.2 2.7-5.5 6-5.5s6 2.3 6 5.5"/><path d="M16 5.2a3 3 0 0 1 0 5.6M18 14.8c1.8.7 3 2.4 3 5.2"/></svg></span></div>
@@ -4611,6 +4611,17 @@ async function checkDashboardTasks(targetCls, currentMonth, todayDay, totalClass
     const attDescEl = document.getElementById('taskAttendanceDesc');
     const todayStatusEl = document.getElementById('dashTodayStatus');
     const todaySubEl = document.getElementById('dashTodaySub');
+    /* 🚫 ថ្ងៃឈប់សម្រាក៖ ថ្ងៃអាទិត្យ + ថ្ងៃបុណ្យ/ឈប់សម្រាក (តារាង school_holidays តាមថ្នាក់) */
+    let _hol = null;
+    try {
+      if (curPure) {
+        const _hr = await sb.from('school_holidays').select('day, reason').eq('year', now.getFullYear()).eq('month', KHMER_MONTHS[now.getMonth()]).eq('assigned_class', curPure);
+        _hol = ((_hr && _hr.data) || []).find(h => Number(h.day) === now.getDate()) || null;
+      }
+    } catch (e) { _hol = null; }
+    const _isSun = now.getDay() === 0;
+    const _isHol = !!_hol || _isSun;
+    try { const _ck = document.getElementById('ckHol'); if (_ck) { _ck.style.display = _isHol ? '' : 'none'; _ck.textContent = _isHol ? ('🚫 ឈប់សម្រាក' + ((_hol && _hol.reason) ? ' · ' + _hol.reason : '')) : ''; } } catch (e) {}
     if (isAttRecordedToday) {
       if (attDescEl) { attDescEl.className = "task-desc-green"; attDescEl.innerText = "✅ បានកត់រួចរាល់ (ថ្ងៃនេះ)"; }
       if (todayStatusEl) { todayStatusEl.style.color = "#34d399"; todayStatusEl.innerText = "កត់រួច"; }
@@ -4623,18 +4634,10 @@ async function checkDashboardTasks(targetCls, currentMonth, todayDay, totalClass
         if (todaySubEl) todaySubEl.style.display = 'none';
       } catch (e) {}
     } else {
-      /* 🚫 ថ្ងៃឈប់សម្រាក (តារាង school_holidays តាមថ្នាក់) */
-      let _hol = null;
-      try {
-        if (curPure) {
-          const _hr = await sb.from('school_holidays').select('day, reason').eq('year', now.getFullYear()).eq('month', KHMER_MONTHS[now.getMonth()]).eq('assigned_class', curPure);
-          _hol = ((_hr && _hr.data) || []).find(h => Number(h.day) === now.getDate()) || null;
-        }
-      } catch (e) { _hol = null; }
-      if (_hol) {
-        if (attDescEl) { attDescEl.className = "task-desc-amber"; attDescEl.innerText = "🚫 ថ្ងៃឈប់សម្រាក" + (_hol.reason ? " · " + _hol.reason : ""); }
+      if (_isHol) {
+        if (attDescEl) { attDescEl.className = "task-desc-amber"; attDescEl.innerText = "🚫 ថ្ងៃឈប់សម្រាក" + ((_hol && _hol.reason) ? " · " + _hol.reason : (_isSun ? " · ថ្ងៃអាទិត្យ" : "")); }
         if (todayStatusEl) { todayStatusEl.style.color = "#ef4444"; todayStatusEl.innerText = "ឈប់សម្រាក"; }
-        if (todaySubEl) { todaySubEl.style.color = "#ef4444"; todaySubEl.innerText = _hol.reason || "មិនបាច់កត់វត្តមាន"; todaySubEl.style.display = ''; }
+        if (todaySubEl) { todaySubEl.style.color = "#ef4444"; todaySubEl.innerText = (_hol && _hol.reason) || (_isSun ? "ថ្ងៃអាទិត្យ" : "មិនបាច់កត់វត្តមាន"); todaySubEl.style.display = ''; }
       } else {
       if (attDescEl) { attDescEl.className = "task-desc-amber"; attDescEl.innerText = "មិនទាន់កត់ · ចុចដើម្បីកត់"; }
       if (todayStatusEl) { todayStatusEl.style.color = ""; todayStatusEl.innerText = "រង់ចាំ"; }
