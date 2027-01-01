@@ -1418,7 +1418,7 @@ function qrStampLogo(box){
 .dc-sheet{border-radius:26px!important;max-height:calc(100dvh - 32px)!important;padding:16px 14px 18px!important;animation:dcPop .3s cubic-bezier(.2,.9,.3,1.15) both!important}
 @keyframes dcPop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
 </style>
-<style id="holCenterCss">.hero-today-card .h-today-status.hol{text-align:center;width:100%;margin:auto 0;align-self:center}#ckHol,#ckSil{text-align:center}</style>
+<style id="holCenterCss">.hero-today-card .h-today-status.hol{text-align:center;width:100%;margin:auto 0;align-self:center}#ckHol,#ckSil{text-align:center}.hero-today-card .h-today-sub.hol-sub{display:block!important;text-align:center;width:100%;font-size:12px;line-height:1.3;margin-top:2px}.hero-today-card .h-today-status.hol{margin:auto 0 0;line-height:1.15}@media (min-width:769px){.hero-banner-card .dash-clock .ck-hm{font-size:clamp(38px,4.2vw,56px)!important;line-height:1!important}.hero-banner-card .dash-clock .ck-s{font-size:clamp(17px,1.7vw,22px)!important}.hero-banner-card .dash-clock .ck-p{font-size:clamp(14px,1.4vw,17px)!important}.hero-banner-card .dash-clock{padding-top:8px!important;padding-bottom:8px!important}.hero-banner-card .dash-clock .ck-line{margin-top:6px!important;padding-top:6px!important;line-height:1.45!important}}</style>
 <style id="heroEqualCss">.hero-banner-right{align-items:stretch!important}.hero-stat-card,.hero-today-card{justify-content:space-between;box-sizing:border-box}.hero-today-card{cursor:pointer}</style>
 <style id="clockGradCss">
 .dash-clock .ck-hm{background:linear-gradient(120deg,var(--primary,#0284c7) 0%,#8b5cf6 55%,#ec4899 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;filter:drop-shadow(0 2px 6px rgba(139,92,246,.25))}
@@ -4650,7 +4650,7 @@ async function checkDashboardTasks(targetCls, currentMonth, todayDay, totalClass
     if (isAttRecordedToday) {
       if (attDescEl) { attDescEl.className = "task-desc-green"; attDescEl.innerText = "✅ បានកត់រួចរាល់ (ថ្ងៃនេះ)"; }
       if (todayStatusEl) { todayStatusEl.style.color = "#34d399"; todayStatusEl.classList.remove("hol"); todayStatusEl.innerText = "កត់រួច"; }
-      if (todaySubEl) { todaySubEl.style.color = "#34d399"; todaySubEl.innerText = "បានកត់វត្តមានថ្ងៃនេះ"; }
+      if (todaySubEl) { todaySubEl.classList.remove("hol-sub"); todaySubEl.style.color = "#34d399"; todaySubEl.innerText = "បានកត់វត្តមានថ្ងៃនេះ"; }
       try {
         let _p = 0, _pf = 0, _a = 0, _af = 0; const _sg = window.__stuGender || {};
         todayAtt.forEach(r => { const st = String(r.status || '').toUpperCase(); if (st === 'P' || st === 'L') { _p++; if (_sg[String(r.student_id)] === 'F') _pf++; } else if (st === 'A' || st === 'C') { _a++; if (_sg[String(r.student_id)] === 'F') _af++; } });
@@ -4662,11 +4662,11 @@ async function checkDashboardTasks(targetCls, currentMonth, todayDay, totalClass
       if (_isHol) {
         if (attDescEl) { attDescEl.className = "task-desc-amber"; attDescEl.innerText = "🚫 ថ្ងៃឈប់សម្រាក" + ((_hol && _hol.reason) ? " · " + _hol.reason : (_isSun ? " · ថ្ងៃអាទិត្យ" : "")); }
         if (todayStatusEl) { todayStatusEl.style.color = "#ef4444"; todayStatusEl.classList.add("hol"); todayStatusEl.innerText = "ឈប់សម្រាក"; }
-        if (todaySubEl) { todaySubEl.style.color = "#ef4444"; todaySubEl.innerText = (_hol && _hol.reason) || (_isSun ? "ថ្ងៃអាទិត្យ" : "មិនបាច់កត់វត្តមាន"); todaySubEl.style.display = ''; }
+        if (todaySubEl) { todaySubEl.classList.add("hol-sub"); todaySubEl.style.color = "#ef4444"; todaySubEl.innerText = (_hol && _hol.reason) || (_isSun ? "ថ្ងៃអាទិត្យ" : "មិនបាច់កត់វត្តមាន"); todaySubEl.style.display = ''; }
       } else {
       if (attDescEl) { attDescEl.className = "task-desc-amber"; attDescEl.innerText = "មិនទាន់កត់ · ចុចដើម្បីកត់"; }
       if (todayStatusEl) { todayStatusEl.style.color = ""; todayStatusEl.classList.remove("hol"); todayStatusEl.innerText = "រង់ចាំ"; }
-      if (todaySubEl) { todaySubEl.style.color = ""; todaySubEl.innerText = "ត្រូវកត់វត្តមាន"; todaySubEl.style.display = ''; }
+      if (todaySubEl) { todaySubEl.classList.remove("hol-sub"); todaySubEl.style.color = ""; todaySubEl.innerText = "ត្រូវកត់វត្តមាន"; todaySubEl.style.display = ''; }
       }
       const _ce2 = document.getElementById('dashTodayCnt'); if (_ce2) _ce2.style.display = 'none';
     }
