@@ -1418,6 +1418,7 @@ function qrStampLogo(box){
 .dc-sheet{border-radius:26px!important;max-height:calc(100dvh - 32px)!important;padding:16px 14px 18px!important;animation:dcPop .3s cubic-bezier(.2,.9,.3,1.15) both!important}
 @keyframes dcPop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
 </style>
+<style id="holCenterCss">.hero-today-card .h-today-status.hol{text-align:center;width:100%;margin:auto 0;align-self:center}#ckHol,#ckSil{text-align:center}</style>
 <style id="heroEqualCss">.hero-banner-right{align-items:stretch!important}.hero-stat-card,.hero-today-card{justify-content:space-between;box-sizing:border-box}.hero-today-card{cursor:pointer}</style>
 <style id="clockGradCss">
 .dash-clock .ck-hm{background:linear-gradient(120deg,var(--primary,#0284c7) 0%,#8b5cf6 55%,#ec4899 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;filter:drop-shadow(0 2px 6px rgba(139,92,246,.25))}
@@ -1616,7 +1617,7 @@ document.addEventListener('DOMContentLoaded',function(){ var f=document.getEleme
                 <div class="hero-sub-meta" id="dashHeroSubMeta">ថ្នាក់ទី... · សិស្ស 0 នាក់</div>
               </div>
             </div>
-            <div class="dash-clock" id="dashClock"><div class="ck-time"><span class="ck-hm" id="ckHm">--:--</span><span class="ck-s" id="ckS">00</span><span class="ck-p" id="ckP"></span></div><div class="ck-line"><div id="ckLunar"></div><div id="ckSolar"></div><div id="ckHol" style="display:none;font-weight:800;color:#ef4444;-webkit-text-fill-color:#ef4444"></div></div></div>
+            <div class="dash-clock" id="dashClock"><div class="ck-time"><span class="ck-hm" id="ckHm">--:--</span><span class="ck-s" id="ckS">00</span><span class="ck-p" id="ckP"></span></div><div class="ck-line"><div id="ckLunar"></div><div id="ckSolar"></div><div id="ckHol" style="display:none;width:100%;text-align:center;font-weight:800;color:#ef4444;-webkit-text-fill-color:#ef4444"></div><div id="ckSil" style="display:none;width:100%;text-align:center;font-weight:800;color:#7c3aed;-webkit-text-fill-color:#7c3aed"></div></div></div>
             <div class="hero-banner-right">
               <div class="hero-stat-card">
                 <div class="h-stat-top"><span class="lbl">សិស្ស</span><span class="chip g"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.2 2.7-5.5 6-5.5s6 2.3 6 5.5"/><path d="M16 5.2a3 3 0 0 1 0 5.6M18 14.8c1.8.7 3 2.4 3 5.2"/></svg></span></div>
@@ -4648,7 +4649,7 @@ async function checkDashboardTasks(targetCls, currentMonth, todayDay, totalClass
     try { const _ck = document.getElementById('ckHol'); if (_ck) { _ck.style.display = _isHol ? '' : 'none'; _ck.textContent = _isHol ? ('🚫 ឈប់សម្រាក' + ((_hol && _hol.reason) ? ' · ' + _hol.reason : '')) : ''; } } catch (e) {}
     if (isAttRecordedToday) {
       if (attDescEl) { attDescEl.className = "task-desc-green"; attDescEl.innerText = "✅ បានកត់រួចរាល់ (ថ្ងៃនេះ)"; }
-      if (todayStatusEl) { todayStatusEl.style.color = "#34d399"; todayStatusEl.innerText = "កត់រួច"; }
+      if (todayStatusEl) { todayStatusEl.style.color = "#34d399"; todayStatusEl.classList.remove("hol"); todayStatusEl.innerText = "កត់រួច"; }
       if (todaySubEl) { todaySubEl.style.color = "#34d399"; todaySubEl.innerText = "បានកត់វត្តមានថ្ងៃនេះ"; }
       try {
         let _p = 0, _pf = 0, _a = 0, _af = 0; const _sg = window.__stuGender || {};
@@ -4660,11 +4661,11 @@ async function checkDashboardTasks(targetCls, currentMonth, todayDay, totalClass
     } else {
       if (_isHol) {
         if (attDescEl) { attDescEl.className = "task-desc-amber"; attDescEl.innerText = "🚫 ថ្ងៃឈប់សម្រាក" + ((_hol && _hol.reason) ? " · " + _hol.reason : (_isSun ? " · ថ្ងៃអាទិត្យ" : "")); }
-        if (todayStatusEl) { todayStatusEl.style.color = "#ef4444"; todayStatusEl.innerText = "ឈប់សម្រាក"; }
+        if (todayStatusEl) { todayStatusEl.style.color = "#ef4444"; todayStatusEl.classList.add("hol"); todayStatusEl.innerText = "ឈប់សម្រាក"; }
         if (todaySubEl) { todaySubEl.style.color = "#ef4444"; todaySubEl.innerText = (_hol && _hol.reason) || (_isSun ? "ថ្ងៃអាទិត្យ" : "មិនបាច់កត់វត្តមាន"); todaySubEl.style.display = ''; }
       } else {
       if (attDescEl) { attDescEl.className = "task-desc-amber"; attDescEl.innerText = "មិនទាន់កត់ · ចុចដើម្បីកត់"; }
-      if (todayStatusEl) { todayStatusEl.style.color = ""; todayStatusEl.innerText = "រង់ចាំ"; }
+      if (todayStatusEl) { todayStatusEl.style.color = ""; todayStatusEl.classList.remove("hol"); todayStatusEl.innerText = "រង់ចាំ"; }
       if (todaySubEl) { todaySubEl.style.color = ""; todaySubEl.innerText = "ត្រូវកត់វត្តមាន"; todaySubEl.style.display = ''; }
       }
       const _ce2 = document.getElementById('dashTodayCnt'); if (_ce2) _ce2.style.display = 'none';
@@ -5400,6 +5401,10 @@ setInterval(function () { const el = document.getElementById('dashRoleTopTag'); 
       try{
         var k=momentkh.fromGregorian(n.getFullYear(),n.getMonth()+1,n.getDate()).khmer;
         document.getElementById('ckLunar').textContent='ថ្ងៃ'+DW[n.getDay()]+' '+kh(k.day)+(k.moonPhase===0?'កើត':'រោច')+' ខែ'+(LMc[k.monthIndex]||k.monthName)+' ឆ្នាំ'+k.animalYearName+' '+k.sakName+' ពុទ្ធសករាជ '+kh(k.beYear);
+      
+        var tm=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1),kn=momentkh.fromGregorian(tm.getFullYear(),tm.getMonth()+1,tm.getDate()).khmer;
+        var holy=(k.day===8)||(k.moonPhase===0&&k.day===15)||(kn.day===1&&kn.moonPhase===0);
+        var se=document.getElementById('ckSil'); if(se){se.style.display=holy?'':'none';se.textContent=holy?'🙏 ថ្ងៃសីល':'';}
       }catch(e){}
     }
   }
