@@ -4623,9 +4623,23 @@ async function checkDashboardTasks(targetCls, currentMonth, todayDay, totalClass
         if (todaySubEl) todaySubEl.style.display = 'none';
       } catch (e) {}
     } else {
+      /* 🚫 ថ្ងៃឈប់សម្រាក (តារាង school_holidays តាមថ្នាក់) */
+      let _hol = null;
+      try {
+        if (curPure) {
+          const _hr = await sb.from('school_holidays').select('day, reason').eq('year', now.getFullYear()).eq('month', KHMER_MONTHS[now.getMonth()]).eq('assigned_class', curPure);
+          _hol = ((_hr && _hr.data) || []).find(h => Number(h.day) === now.getDate()) || null;
+        }
+      } catch (e) { _hol = null; }
+      if (_hol) {
+        if (attDescEl) { attDescEl.className = "task-desc-amber"; attDescEl.innerText = "🚫 ថ្ងៃឈប់សម្រាក" + (_hol.reason ? " · " + _hol.reason : ""); }
+        if (todayStatusEl) { todayStatusEl.style.color = "#ef4444"; todayStatusEl.innerText = "ឈប់សម្រាក"; }
+        if (todaySubEl) { todaySubEl.style.color = "#ef4444"; todaySubEl.innerText = _hol.reason || "មិនបាច់កត់វត្តមាន"; todaySubEl.style.display = ''; }
+      } else {
       if (attDescEl) { attDescEl.className = "task-desc-amber"; attDescEl.innerText = "មិនទាន់កត់ · ចុចដើម្បីកត់"; }
       if (todayStatusEl) { todayStatusEl.style.color = ""; todayStatusEl.innerText = "រង់ចាំ"; }
       if (todaySubEl) { todaySubEl.style.color = ""; todaySubEl.innerText = "ត្រូវកត់វត្តមាន"; todaySubEl.style.display = ''; }
+      }
       const _ce2 = document.getElementById('dashTodayCnt'); if (_ce2) _ce2.style.display = 'none';
     }
     let scoreQuery = tbq('scores').select('student_id, scores, assigned_class, average, result').eq('score_type', 'monthly').eq('period', currentMonth);
