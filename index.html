@@ -4595,6 +4595,29 @@ async function refreshStats() {
 }
 function onAdminClassCardClick(className) { navigate('attendance', null); }
 
+/* 🎌 ថ្ងៃបុណ្យជាតិ (ដូច attendance.html)៖ សុរិយគតិថេរ + ចន្ទគតិតាម momentkh — ត្រឡប់មូលហេតុ ឬ '' */
+const NH_FIXED = {
+      '1-1': 'ចូលឆ្នាំសកល', '1-7': 'ជ័យជម្នះ ៧មករា', '3-8': 'ទិវានារី',
+      '4-14': 'ចូលឆ្នាំខ្មែរ', '4-15': 'ចូលឆ្នាំខ្មែរ', '4-16': 'ចូលឆ្នាំខ្មែរ',
+      '5-1': 'ទិវាពលកម្ម', '5-14': 'ព្រះរាជពិធីចម្រើនព្រះជន្ម', '6-18': 'ចម្រើនព្រះជន្មព្រះមាតា',
+      '9-24': 'ទិវារដ្ឋធម្មនុញ្ញ', '10-15': 'ព្រះវិញ្ញាណក្ខន្ធ', '10-29': 'ព្រះរាជពិធីគ្រងរាជ្យ', '11-9': 'បុណ្យឯករាជ្យ', '12-29': 'ទិវាសន្តិភាព'
+    };
+const NH_LM = {0:'មិគសិរ',1:'បុស្ស',2:'មាឃ',3:'ផល្គុន',4:'ចេត្រ',5:'ពិសាខ',6:'ជេស្ឋ',7:'អាសាឍ',8:'ស្រាពណ៍',9:'ភទ្របទ',10:'អស្សុជ',11:'កត្តិក',12:'បឋមាសាឍ',13:'ទុតិយាសាឍ'};
+function natHolReason(y, mIdx, d) {
+  function inf(yy, mm, dd) { const t = new Date(yy, mm, dd); try { const r = momentkh.fromGregorian(t.getFullYear(), t.getMonth() + 1, t.getDate()).khmer; return { kd: r.day, ph: r.moonPhase, mname: NH_LM[r.monthIndex] || r.monthName }; } catch (e) { return null; } }
+  function is(o, kd, ph, mi) { return o && o.kd === kd && o.ph === ph && o.mname === NH_LM[mi]; }
+  let reason = NH_FIXED[(mIdx + 1) + '-' + d] || '', lun = '';
+  const o = inf(y, mIdx, d);
+  if (o) {
+    if (is(o, 15, 0, 5)) lun = 'បុណ្យវិសាខបូជា';
+    else if (is(o, 4, 1, 5)) lun = 'ព្រះរាជពិធីច្រត់ព្រះនង្គ័ល';
+    else if (is(inf(y, mIdx, d), 1, 0, 10) || is(inf(y, mIdx, d + 1), 1, 0, 10) || is(inf(y, mIdx, d + 2), 1, 0, 10)) lun = 'បុណ្យភ្ជុំបិណ្ឌ';
+    else if (is(inf(y, mIdx, d - 1), 15, 0, 11) || is(o, 15, 0, 11) || is(inf(y, mIdx, d + 1), 15, 0, 11)) lun = 'បុណ្យអុំទូក';
+  }
+  if (lun) reason = reason ? reason + ' · ' + lun : lun;
+  return reason;
+}
+
 async function checkDashboardTasks(targetCls, currentMonth, todayDay, totalClassStudents) {
   try {
     const now = new Date();
@@ -4619,6 +4642,7 @@ async function checkDashboardTasks(targetCls, currentMonth, todayDay, totalClass
         _hol = ((_hr && _hr.data) || []).find(h => Number(h.day) === now.getDate()) || null;
       }
     } catch (e) { _hol = null; }
+    try { if (!_hol) { const _nr = natHolReason(now.getFullYear(), now.getMonth(), now.getDate()); if (_nr) _hol = { day: now.getDate(), reason: _nr }; } } catch (e) {}
     const _isSun = now.getDay() === 0;
     const _isHol = !!_hol || _isSun;
     try { const _ck = document.getElementById('ckHol'); if (_ck) { _ck.style.display = _isHol ? '' : 'none'; _ck.textContent = _isHol ? ('🚫 ឈប់សម្រាក' + ((_hol && _hol.reason) ? ' · ' + _hol.reason : '')) : ''; } } catch (e) {}
